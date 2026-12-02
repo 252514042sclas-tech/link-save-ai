@@ -1,0 +1,74 @@
+{
+  "model_name": "LinkSafe AI Phishing Decision Tree",
+  "algorithm": "DecisionTreeClassifier",
+  "criterion": "entropy",
+  "max_depth": 7,
+  "min_samples_split": 20,
+  "min_samples_leaf": 8,
+  "train_samples": 9571,
+  "test_samples": 2393,
+  "feature_count": 14,
+  "features": [
+    "url_length",
+    "domain_length",
+    "path_length",
+    "dot_count",
+    "slash_count",
+    "hyphen_count",
+    "special_char_count",
+    "has_https",
+    "has_ip",
+    "has_at_symbol",
+    "subdomain_count",
+    "prefix_suffix_hyphen",
+    "tiny_url",
+    "keyword_count"
+  ],
+  "metrics": {
+    "accuracy": 0.9294,
+    "precision": 0.9532,
+    "recall": 0.903,
+    "f1_score": 0.9274,
+    "roc_auc": 0.9723,
+    "confusion_matrix": [
+      [
+        1144,
+        53
+      ],
+      [
+        116,
+        1080
+      ]
+    ]
+  },
+  "top_features": [
+    [
+      "has_https",
+      0.34576014844588027
+    ],
+    [
+      "url_length",
+      0.21415635553828732
+    ],
+    [
+      "keyword_count",
+      0.15131005049345939
+    ],
+    [
+      "path_length",
+      0.08817548508101668
+    ],
+    [
+      "domain_length",
+      0.06222900074411246
+    ],
+    [
+      "dot_count",
+      0.051229527831567256
+    ],
+    [
+      "special_char_count",
+      0.026563166108523023
+    ]
+  ]
+}
