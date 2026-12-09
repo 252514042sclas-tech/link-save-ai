@@ -10,21 +10,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Help
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -47,9 +42,6 @@ import com.example.linksaveai.data.SecurityAlert
 import com.example.linksaveai.data.SecurityReportItemDto
 import com.example.linksaveai.data.SessionManager
 import com.example.linksaveai.ui.components.CyberBackground
-import com.example.linksaveai.ui.components.CyberBadge
-import com.example.linksaveai.ui.components.CyberButton
-import com.example.linksaveai.ui.components.CyberOutlinedButton
 import com.example.linksaveai.ui.theme.*
 import com.example.linksaveai.util.UrlExtractor
 import java.text.SimpleDateFormat
@@ -77,6 +69,8 @@ fun HomeScreen(
     lastMonitoringActivity: String? = null,
     myReports: List<SecurityReportItemDto> = emptyList(),
     onNavigateToMessageScanner: () -> Unit = {},
+    onNavigateToIncomingLinks: () -> Unit = {},
+    pendingIncomingCount: Int = 0,
     onNavigateToReports: () -> Unit = {},
     onNavigateToPrivacy: () -> Unit = {},
     onNavigateToWeeklyReport: () -> Unit = {},
@@ -88,8 +82,6 @@ fun HomeScreen(
     var urlInput by remember { mutableStateOf("") }
     var inputError by remember { mutableStateOf<String?>(null) }
     var showScoreExplanationDialog by remember { mutableStateOf(false) }
-    var selectedThreatForDialog by remember { mutableStateOf<LinkItem?>(null) }
-    var showAllThreatsDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val themeColors = CyberTheme.colors
@@ -113,7 +105,7 @@ fun HomeScreen(
     }
 
     val suspiciousCount = if (history.isNotEmpty()) {
-        history.count { it.isSuspicious }
+        history.count { it.isThreat }
     } else {
         dashboardData?.suspiciousScans ?: 0
     }
@@ -142,41 +134,7 @@ fun HomeScreen(
         emptyList()
     }
 
-    val detectedThreats = remember(history, securityAlerts) {
-        val fromHistory = history.filter { it.isSuspicious }
-        if (fromHistory.isNotEmpty()) {
-            fromHistory
-        } else {
-            securityAlerts.map { it.toLinkItem() }.filter { it.isSuspicious }
-        }
-    }
-
-    // ─── Threat Details Dialog (Issue #3) ──────────────────────────────────
-    if (selectedThreatForDialog != null) {
-        val threat = selectedThreatForDialog!!
-        ThreatDetailsDialog(
-            threat = threat,
-            onDismiss = { selectedThreatForDialog = null },
-            onViewFullReport = {
-                selectedThreatForDialog = null
-                onReviewThreat(threat)
-            }
-        )
-    }
-
-    // ─── Multiple Threat Review Selection Dialog ───────────────────────────
-    if (showAllThreatsDialog) {
-        ThreatListSelectionDialog(
-            threats = detectedThreats,
-            onDismiss = { showAllThreatsDialog = false },
-            onSelectThreat = { item ->
-                showAllThreatsDialog = false
-                selectedThreatForDialog = item
-            }
-        )
-    }
-
-    // ─── Security Score Explanation Dialog (Issue #2) ──────────────────────
+    // ─── Security Score Explanation Dialog ──────────────────────────────────
     if (showScoreExplanationDialog) {
         SecurityScoreExplanationDialog(
             score = securityScore,
@@ -202,6 +160,7 @@ fun HomeScreen(
                 userName = userName,
                 monitoringStatus = radarMonitoringStatus,
                 isDark = themeColors.isDark,
+                onPrivacyClick = onNavigateToPrivacy,
                 onSettingsClick = onNavigateToSettings
             )
 
@@ -210,10 +169,10 @@ fun HomeScreen(
             // ─── Main Scrollable Dashboard Content ──────────────────────────
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
                 contentPadding = PaddingValues(bottom = 28.dp)
             ) {
-                // 0. Auto-Captured Notification Link (if available)
+                // 0. Auto-Captured Notification Link (only visible when intercepted)
                 if (latestCapturedLink != null) {
                     item {
                         CapturedNotificationAlertCard(
@@ -225,38 +184,9 @@ fun HomeScreen(
                     }
                 }
 
-                // 1. Circular Security Score Component (Issue #2)
+                // 1. Compact Quick Scan Box right at the top for instant link analysis
                 item {
-                    CircularSecurityScoreCard(
-                        score = securityScore,
-                        totalCount = totalCount,
-                        safeCount = safeCount,
-                        suspiciousCount = suspiciousCount,
-                        unverifiedCount = unverifiedCount,
-                        onInfoClick = { showScoreExplanationDialog = true }
-                    )
-                }
-
-                // 2. Threat Alert Card (Issue #3)
-                item {
-                    ThreatAlertCard(
-                        suspiciousCount = suspiciousCount,
-                        securityAlertsCount = securityAlerts.size,
-                        onReviewClick = {
-                            if (detectedThreats.size == 1) {
-                                selectedThreatForDialog = detectedThreats.first()
-                            } else if (detectedThreats.size > 1) {
-                                showAllThreatsDialog = true
-                            } else {
-                                onNavigateToAlerts()
-                            }
-                        }
-                    )
-                }
-
-                // 3. Autonomous URL Scanner Card (Issue #4)
-                item {
-                    AutonomousScannerCard(
+                    QuickLinkScanCard(
                         urlInput = urlInput,
                         inputError = inputError,
                         isLoading = isLoading,
@@ -272,7 +202,7 @@ fun HomeScreen(
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             val clip = clipboard?.primaryClip?.getItemAt(0)?.text?.toString()
                             if (!clip.isNullOrBlank()) {
-                                val extracted = UrlExtractor.extractUrls(clip).firstOrNull() ?: clip.trim()
+                                val extracted = UrlExtractor.extractUniversalUrls(clip).firstOrNull() ?: UrlExtractor.normalizeUrl(clip)
                                 urlInput = extracted
                                 inputError = null
                             } else {
@@ -280,28 +210,28 @@ fun HomeScreen(
                             }
                         },
                         onScanClick = {
-                            val raw = urlInput.trim()
+                            val raw = UrlExtractor.normalizeUrl(urlInput)
                             if (raw.isBlank()) {
                                 inputError = "Please enter or paste a valid URL to scan."
-                                return@AutonomousScannerCard
+                                return@QuickLinkScanCard
                             }
-                            val normalized = if (!raw.startsWith("http://", ignoreCase = true) && !raw.startsWith("https://", ignoreCase = true)) {
-                                if (raw.contains(".") && !raw.contains(" ")) {
-                                    "https://$raw"
-                                } else {
-                                    inputError = "Please enter a valid web domain or URL (e.g. https://example.com)"
-                                    return@AutonomousScannerCard
-                                }
-                            } else {
+                            if (!UrlExtractor.isValidUniversalInput(raw)) {
+                                inputError = "Please enter a valid web URL, domain, IP, or .onion address."
+                                return@QuickLinkScanCard
+                            }
+                            val normalized = if (
+                                UrlExtractor.isOnionUrl(raw) ||
+                                UrlExtractor.isUnsupportedProtocol(raw) ||
+                                raw.startsWith("http://", ignoreCase = true) ||
+                                raw.startsWith("https://", ignoreCase = true)
+                            ) {
                                 raw
-                            }
-                            if (!UrlExtractor.isValidWebUrl(normalized)) {
-                                inputError = "Please enter a valid web URL with a host domain."
-                                return@AutonomousScannerCard
+                            } else {
+                                "https://$raw"
                             }
                             if (isLoading) {
                                 inputError = "Scan already in progress. Please wait..."
-                                return@AutonomousScannerCard
+                                return@QuickLinkScanCard
                             }
                             inputError = null
                             urlInput = ""
@@ -310,62 +240,43 @@ fun HomeScreen(
                     )
                 }
 
-                // 4. Statistics Counters (Issue #1: All-Time vs 7-day kept separate, includes unverified)
+                // 2. Circular Security Score Hero Card
+                item {
+                    CircularSecurityScoreCard(
+                        score = securityScore,
+                        totalCount = totalCount,
+                        safeCount = safeCount,
+                        suspiciousCount = suspiciousCount,
+                        unverifiedCount = unverifiedCount,
+                        onInfoClick = { showScoreExplanationDialog = true },
+                        onReportClick = onNavigateToWeeklyReport
+                    )
+                }
+
+                // 2. Compact 3-Metric Summary Strip
                 item {
                     DashboardStatisticsRow(
                         totalCount = totalCount,
                         safeCount = safeCount,
                         suspiciousCount = suspiciousCount,
-                        unverifiedCount = unverifiedCount,
-                        todayScans = dashboardData?.todayScans ?: 0,
-                        weekScans = dashboardData?.weekScans ?: 0,
-                        httpsPercentage = dashboardData?.httpsPercentage ?: (
-                            if (history.isNotEmpty()) ((history.count { it.isHttps } * 100) / history.size) else 0
-                        )
+                        onHistoryClick = onNavigateToHistory,
+                        onAlertsClick = onNavigateToAlerts
                     )
                 }
 
-                // 5. Quick Action Cards (Message Scanner, URL Scanner, Saved Links, Reports, Tips, Privacy, History)
+                // 4. Essential Shortcuts (Screens without a dedicated bottom bar tab)
                 item {
                     DashboardQuickActionsRow(
-                        onNavigateToScanner = onNavigateToScanner,
+                        onNavigateToIncomingLinks = onNavigateToIncomingLinks,
+                        pendingIncomingCount = pendingIncomingCount,
                         onNavigateToMessageScanner = onNavigateToMessageScanner,
                         onNavigateToSaved = onNavigateToSaved,
-                        onNavigateToTips = onNavigateToTips,
-                        onNavigateToHistory = onNavigateToHistory,
                         onNavigateToReports = onNavigateToReports,
-                        onNavigateToPrivacy = onNavigateToPrivacy
+                        onNavigateToTips = onNavigateToTips
                     )
                 }
 
-                // 5b. Privacy & Monitoring Status Card + Recent Reports + Security Recommendations
-                item {
-                    PrivacyMonitoringStatusCard(
-                        monitoringStatus = radarMonitoringStatus,
-                        lastActivity = lastMonitoringActivity,
-                        lastCapturedUrl = latestCapturedLink?.url,
-                        onManageClick = onNavigateToPrivacy
-                    )
-                }
-
-                item {
-                    val displayReports = if (myReports.isNotEmpty()) myReports else (dashboardData?.recentReports ?: emptyList())
-                    RecentSecurityReportsCard(
-                        reports = displayReports,
-                        totalReportsCount = maxOf(displayReports.size, dashboardData?.reportsCount ?: 0),
-                        onClick = onNavigateToReports
-                    )
-                }
-
-                item {
-                    SecurityRecommendationBanner(
-                        suspiciousCount = suspiciousCount,
-                        monitoringStatus = radarMonitoringStatus,
-                        onOpenTips = onNavigateToTips
-                    )
-                }
-
-                // 6. Security Report Bar Chart with 7D/30D/All-Time filters (Issue #5)
+                // 5. Weekly / Monthly / All-Time Security Report Bar Chart
                 item {
                     WeeklySecurityReportCard(
                         history = history,
@@ -445,6 +356,7 @@ private fun DashboardHeader(
     userName: String,
     monitoringStatus: String,
     isDark: Boolean,
+    onPrivacyClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     val themeColors = CyberTheme.colors
@@ -493,7 +405,13 @@ private fun DashboardHeader(
                     fontWeight = FontWeight.Bold,
                     color = themeColors.textPrimary
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = onPrivacyClick)
+                        .padding(vertical = 2.dp)
+                ) {
                     Surface(
                         shape = CircleShape,
                         color = statusColor,
@@ -540,7 +458,8 @@ private fun CircularSecurityScoreCard(
     safeCount: Int,
     suspiciousCount: Int,
     unverifiedCount: Int = 0,
-    onInfoClick: () -> Unit = {}
+    onInfoClick: () -> Unit = {},
+    onReportClick: () -> Unit = {}
 ) {
     val themeColors = CyberTheme.colors
     val isDark = themeColors.isDark
@@ -716,136 +635,40 @@ private fun CircularSecurityScoreCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
-                    text = if (suspiciousCount > 0) "$suspiciousCount suspicious link(s) detected" else "0 security threats detected",
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (suspiciousCount > 0) Color(0xFFEF4444) else Color(0xFF10B981)
-                )
-            }
-        }
-    }
-}
-
-
-// ============================================================================
-// 4. THREAT ALERT CARD (Design Improvement #4)
-// ============================================================================
-
-@Composable
-private fun ThreatAlertCard(
-    suspiciousCount: Int,
-    securityAlertsCount: Int,
-    onReviewClick: () -> Unit
-) {
-    val themeColors = CyberTheme.colors
-    val isDark = themeColors.isDark
-    val hasThreats = suspiciousCount > 0 || securityAlertsCount > 0
-
-    val alertColor = if (hasThreats) Color(0xFFEF4444) else Color(0xFF10B981)
-    val alertBg = if (hasThreats) {
-        if (isDark) Color(0xFF1E1420) else Color(0xFFFEF2F2)
-    } else {
-        if (isDark) Color(0xFF0E1A2E) else Color.White
-    }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(if (!isDark) 3.dp else 0.dp, RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = alertBg),
-        border = BorderStroke(
-            1.2.dp,
-            if (hasThreats) alertColor.copy(alpha = 0.5f) else (if (isDark) Color(0xFF1E3352) else Color(0xFFE2E8F0))
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = alertColor.copy(alpha = if (isDark) 0.16f else 0.12f),
-                border = BorderStroke(1.dp, alertColor.copy(alpha = 0.35f)),
-                modifier = Modifier.size(44.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (hasThreats) Icons.Default.Warning else Icons.Default.VerifiedUser,
-                        contentDescription = null,
-                        tint = alertColor,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = if (hasThreats) "Threat Alert" else "Shield Clear",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = if (hasThreats) alertColor else themeColors.textPrimary
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = alertColor.copy(alpha = if (isDark) 0.16f else 0.10f)
-                    ) {
-                        Text(
-                            text = if (hasThreats) "HIGH RISK" else "LOW RISK",
-                            fontSize = 8.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = alertColor,
-                            letterSpacing = 0.4.sp,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Text(
-                    text = if (hasThreats) {
-                        "$suspiciousCount suspicious link(s) detected by AI lexical analysis."
-                    } else {
-                        "Zero active threats. All scanned domains verified clean."
-                    },
-                    fontSize = 11.5.sp,
-                    color = themeColors.textSecondary,
-                    lineHeight = 16.sp
-                )
-            }
-
-            if (hasThreats) {
-                TextButton(
-                    onClick = onReviewClick,
-                    contentPadding = PaddingValues(horizontal = 8.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Review",
-                        color = alertColor,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        text = if (suspiciousCount > 0) "$suspiciousCount suspicious link(s) detected" else "0 security threats detected",
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (suspiciousCount > 0) Color(0xFFEF4444) else Color(0xFF10B981)
+                    )
+                    Text(
+                        text = "Report ›",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isDark) CyanAccent else Color(0xFF0284C7),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable(onClick = onReportClick)
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
                     )
                 }
             }
         }
     }
 }
+
+
 // ============================================================================
-// 5. AUTONOMOUS URL SCANNER CARD (Design Improvement #5)
+// 2b. COMPACT QUICK LINK SCAN BAR (Front-screen Instant Analysis)
 // ============================================================================
 
 @Composable
-private fun AutonomousScannerCard(
+private fun QuickLinkScanCard(
     urlInput: String,
     inputError: String?,
     isLoading: Boolean = false,
@@ -860,42 +683,34 @@ private fun AutonomousScannerCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(if (!isDark) 4.dp else 0.dp, RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
+            .shadow(if (!isDark) 3.dp else 0.dp, RoundedCornerShape(18.dp)),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isDark) Color(0xFF0E1A2E) else Color.White
         ),
         border = BorderStroke(
-            1.2.dp,
-            if (isDark) CyanAccent.copy(alpha = 0.40f) else Color(0xFFBAE6FD)
+            1.dp,
+            if (isDark) CyanAccent.copy(alpha = 0.35f) else Color(0xFFBAE6FD)
         )
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = CircleShape,
-                        color = if (isDark) CyanAccent.copy(alpha = 0.15f) else Color(0xFFE0F2FE),
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Radar,
-                                contentDescription = null,
-                                tint = if (isDark) CyanAccent else Color(0xFF0284C7),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Icon(
+                        imageVector = Icons.Default.Radar,
+                        contentDescription = null,
+                        tint = if (isDark) CyanAccent else Color(0xFF0284C7),
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Autonomous URL Scanner",
+                        text = "Scan Link",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        fontSize = 14.5.sp,
                         color = themeColors.textPrimary
                     )
                 }
@@ -905,7 +720,7 @@ private fun AutonomousScannerCard(
                     color = if (isDark) CyanAccent.copy(alpha = 0.14f) else Color(0xFFE0F2FE)
                 ) {
                     Text(
-                        text = "LINEAR SVM (ONNX)",
+                        text = "LINEAR SVM",
                         fontSize = 9.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = if (isDark) CyanAccent else Color(0xFF0284C7),
@@ -915,27 +730,19 @@ private fun AutonomousScannerCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            Text(
-                text = "Analyze any web link in real-time with on-device machine learning inference and SSL domain validation.",
-                fontSize = 12.sp,
-                color = themeColors.textSecondary,
-                lineHeight = 16.5.sp
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // URL input field with clear and paste
             OutlinedTextField(
                 value = urlInput,
                 onValueChange = onUrlChange,
                 isError = inputError != null,
                 placeholder = {
                     Text(
-                        "Paste or type URL to verify (e.g. https://...)",
+                        "Paste or type URL to verify (https://...)",
                         color = themeColors.textMuted,
-                        fontSize = 12.5.sp
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 leadingIcon = {
@@ -943,12 +750,12 @@ private fun AutonomousScannerCard(
                         imageVector = Icons.Default.Language,
                         contentDescription = null,
                         tint = if (isDark) CyanAccent else Color(0xFF0284C7),
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = if (isDark) CyanAccent else Color(0xFF0284C7),
                     unfocusedBorderColor = if (isDark) Color(0xFF1E3352) else Color(0xFFE2E8F0),
@@ -962,7 +769,7 @@ private fun AutonomousScannerCard(
                         IconButton(onClick = onClearInput) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Clear Input",
+                                contentDescription = "Clear URL",
                                 tint = themeColors.textSecondary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -970,7 +777,7 @@ private fun AutonomousScannerCard(
                     } else {
                         TextButton(
                             onClick = onPaste,
-                            contentPadding = PaddingValues(horizontal = 10.dp)
+                            contentPadding = PaddingValues(horizontal = 8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ContentPaste,
@@ -1000,17 +807,15 @@ private fun AutonomousScannerCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Modern Gradient Button with Loading State
             Button(
                 onClick = onScanClick,
                 enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .shadow(4.dp, RoundedCornerShape(14.dp)),
-                shape = RoundedCornerShape(14.dp),
+                    .height(44.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Transparent,
                     disabledContainerColor = Color.Transparent
@@ -1035,36 +840,33 @@ private fun AutonomousScannerCard(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (isLoading) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (isLoading) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(15.dp),
                                 color = Color.White,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Running AI Inference...",
-                                fontSize = 13.5.sp,
+                                text = "Scanning...",
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
-                        }
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        } else {
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = null,
                                 tint = Color.White,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(17.dp)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Analyze Link with AI",
-                                fontSize = 13.5.sp,
+                                text = "Analyze Link",
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                letterSpacing = 0.3.sp
+                                color = Color.White
                             )
                         }
                     }
@@ -1075,7 +877,7 @@ private fun AutonomousScannerCard(
 }
 
 // ============================================================================
-// 6. STATISTICS CARDS ROW (Issue #1: Complete 4-Metric Unified Classifications)
+// 3. COMPACT STATISTICS SUMMARY STRIP (Total / Safe / Threats)
 // ============================================================================
 
 @Composable
@@ -1083,64 +885,42 @@ private fun DashboardStatisticsRow(
     totalCount: Int,
     safeCount: Int,
     suspiciousCount: Int,
-    unverifiedCount: Int,
-    todayScans: Int = 0,
-    weekScans: Int = 0,
-    httpsPercentage: Int = 0
+    onHistoryClick: () -> Unit,
+    onAlertsClick: () -> Unit
 ) {
     val themeColors = CyberTheme.colors
     val isDark = themeColors.isDark
 
-    val safePercent = if (totalCount > 0) ((safeCount.toDouble() / totalCount.toDouble()) * 100).toInt() else 100
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        ModernMetricCard(
+            title = "Total Scans",
+            count = totalCount.toString(),
+            icon = Icons.Default.Radar,
+            tint = if (isDark) CyanAccent else Color(0xFF0284C7),
+            onClick = onHistoryClick,
+            modifier = Modifier.weight(1f)
+        )
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Row 1: Total Scans & Safe Links
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ModernMetricCard(
-                title = "Total Scans",
-                count = totalCount.toString(),
-                subtitle = "$todayScans today • $weekScans 7d",
-                icon = Icons.Default.Radar,
-                tint = if (isDark) CyanAccent else Color(0xFF0284C7),
-                modifier = Modifier.weight(1f)
-            )
+        ModernMetricCard(
+            title = "Safe Links",
+            count = safeCount.toString(),
+            icon = Icons.Default.Shield,
+            tint = Color(0xFF10B981),
+            onClick = onHistoryClick,
+            modifier = Modifier.weight(1f)
+        )
 
-            ModernMetricCard(
-                title = "Safe Links",
-                count = safeCount.toString(),
-                subtitle = "$safePercent% clean • $httpsPercentage% HTTPS",
-                icon = Icons.Default.Shield,
-                tint = Color(0xFF10B981),
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Row 2: Threats Flagged & Unable to Verify
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ModernMetricCard(
-                title = "Threats",
-                count = suspiciousCount.toString(),
-                subtitle = if (suspiciousCount > 0) "Flagged threats" else "0 threats",
-                icon = Icons.Default.Warning,
-                tint = if (suspiciousCount > 0) Color(0xFFEF4444) else themeColors.textMuted,
-                modifier = Modifier.weight(1f)
-            )
-
-            ModernMetricCard(
-                title = "Unverified",
-                count = unverifiedCount.toString(),
-                subtitle = if (unverifiedCount > 0) "Needs review" else "0 unverified",
-                icon = Icons.AutoMirrored.Filled.HelpOutline,
-                tint = if (unverifiedCount > 0) Color(0xFFF59E0B) else themeColors.textMuted,
-                modifier = Modifier.weight(1f)
-            )
-        }
+        ModernMetricCard(
+            title = "Threats",
+            count = suspiciousCount.toString(),
+            icon = Icons.Default.Warning,
+            tint = if (suspiciousCount > 0) Color(0xFFEF4444) else themeColors.textMuted,
+            onClick = onAlertsClick,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -1148,16 +928,19 @@ private fun DashboardStatisticsRow(
 private fun ModernMetricCard(
     title: String,
     count: String,
-    subtitle: String,
     icon: ImageVector,
     tint: Color,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val themeColors = CyberTheme.colors
     val isDark = themeColors.isDark
 
     Card(
-        modifier = modifier.shadow(if (!isDark) 2.dp else 0.dp, RoundedCornerShape(16.dp)),
+        modifier = modifier
+            .shadow(if (!isDark) 2.dp else 0.dp, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isDark) Color(0xFF0E1A2E) else Color.White
@@ -1168,29 +951,31 @@ private fun ModernMetricCard(
         )
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
                 shape = CircleShape,
                 color = tint.copy(alpha = if (isDark) 0.16f else 0.10f),
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(30.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = title,
                         tint = tint,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = count,
-                fontSize = 20.sp,
+                fontSize = 19.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = themeColors.textPrimary
             )
@@ -1198,101 +983,67 @@ private fun ModernMetricCard(
             Text(
                 text = title,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = themeColors.textSecondary,
-                maxLines = 1
-            )
-
-            Spacer(modifier = Modifier.height(2.dp))
-
-            Text(
-                text = subtitle,
-                fontSize = 9.5.sp,
-                color = tint,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1
+                color = themeColors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
 }
 
 // ============================================================================
-// 7. QUICK ACTION CARDS (Design Improvement #7)
+// 4. ESSENTIAL QUICK ACTION SHORTCUTS (No Duplicate Bottom-Tab Shortcuts)
 // ============================================================================
 
 @Composable
 private fun DashboardQuickActionsRow(
-    onNavigateToScanner: () -> Unit,
+    onNavigateToIncomingLinks: () -> Unit = {},
+    pendingIncomingCount: Int = 0,
     onNavigateToMessageScanner: () -> Unit,
     onNavigateToSaved: () -> Unit,
-    onNavigateToTips: () -> Unit,
-    onNavigateToHistory: () -> Unit,
     onNavigateToReports: () -> Unit,
-    onNavigateToPrivacy: () -> Unit
+    onNavigateToTips: () -> Unit
 ) {
-    val isDark = CyberTheme.colors.isDark
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ModernQuickActionCard(
-                icon = Icons.Default.Search,
-                label = "URL Scanner",
-                tint = if (isDark) CyanAccent else Color(0xFF0284C7),
-                onClick = onNavigateToScanner,
-                modifier = Modifier.weight(1f)
-            )
-            ModernQuickActionCard(
-                icon = Icons.Default.Sms,
-                label = "Msg Scanner",
-                tint = Color(0xFF0EA5E9),
-                onClick = onNavigateToMessageScanner,
-                modifier = Modifier.weight(1f)
-            )
-            ModernQuickActionCard(
-                icon = Icons.Default.Bookmark,
-                label = "Saved Links",
-                tint = Color(0xFF6366F1),
-                onClick = onNavigateToSaved,
-                modifier = Modifier.weight(1f)
-            )
-            ModernQuickActionCard(
-                icon = Icons.Default.Flag,
-                label = "My Reports",
-                tint = Color(0xFFEF4444),
-                onClick = onNavigateToReports,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ModernQuickActionCard(
-                icon = Icons.Default.Lightbulb,
-                label = "Security Tips",
-                tint = Color(0xFFF59E0B),
-                onClick = onNavigateToTips,
-                modifier = Modifier.weight(1f)
-            )
-            ModernQuickActionCard(
-                icon = Icons.Default.PrivacyTip,
-                label = "Privacy",
-                tint = Color(0xFF8B5CF6),
-                onClick = onNavigateToPrivacy,
-                modifier = Modifier.weight(1f)
-            )
-            ModernQuickActionCard(
-                icon = Icons.Default.History,
-                label = "All Activity",
-                tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
-                onClick = onNavigateToHistory,
-                modifier = Modifier.weight(1f)
-            )
-        }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        ModernQuickActionCard(
+            icon = Icons.Default.Inbox,
+            label = if (pendingIncomingCount > 0) "Incoming ($pendingIncomingCount)" else "Incoming",
+            tint = Color(0xFF0284C7),
+            onClick = onNavigateToIncomingLinks,
+            modifier = Modifier.weight(1f)
+        )
+        ModernQuickActionCard(
+            icon = Icons.Default.Sms,
+            label = "Msg Scan",
+            tint = Color(0xFF0EA5E9),
+            onClick = onNavigateToMessageScanner,
+            modifier = Modifier.weight(1f)
+        )
+        ModernQuickActionCard(
+            icon = Icons.Default.Bookmark,
+            label = "Saved",
+            tint = Color(0xFF6366F1),
+            onClick = onNavigateToSaved,
+            modifier = Modifier.weight(1f)
+        )
+        ModernQuickActionCard(
+            icon = Icons.Default.Flag,
+            label = "Reports",
+            tint = Color(0xFFEF4444),
+            onClick = onNavigateToReports,
+            modifier = Modifier.weight(1f)
+        )
+        ModernQuickActionCard(
+            icon = Icons.Default.Lightbulb,
+            label = "Tips",
+            tint = Color(0xFFF59E0B),
+            onClick = onNavigateToTips,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -1322,7 +1073,9 @@ private fun ModernQuickActionCard(
         )
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -1354,7 +1107,7 @@ private fun ModernQuickActionCard(
 }
 
 // ============================================================================
-// 8. SECURITY REPORT BAR CHART (Issue #5: 7D, 30D, All-Time Filters & Accurate Math)
+// 5. WEEKLY / MONTHLY / ALL-TIME SECURITY REPORT CARD & HELPER
 // ============================================================================
 
 @Composable
@@ -1452,7 +1205,6 @@ fun WeeklySecurityReportCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Timeframe Filter Selector Tabs
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1493,11 +1245,10 @@ fun WeeklySecurityReportCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Bar Chart
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(96.dp),
+                    .wrapContentHeight(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom
             ) {
@@ -1522,7 +1273,6 @@ fun WeeklySecurityReportCard(
 
                         Spacer(modifier = Modifier.height(4.dp))
 
-                        // Vertical Bar Canvas
                         Canvas(
                             modifier = Modifier
                                 .width(14.dp)
@@ -1532,14 +1282,12 @@ fun WeeklySecurityReportCard(
                             val totalBarHeight = size.height
                             val fillHeight = totalBarHeight * animatedHeight
 
-                            // Background Track Bar
                             drawRoundRect(
                                 color = if (isDark) Color(0xFF16253D) else Color(0xFFE2E8F0),
                                 size = Size(barWidth, totalBarHeight),
                                 cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
                             )
 
-                            // Active Fill Bar
                             if (count > 0) {
                                 drawRoundRect(
                                     brush = Brush.verticalGradient(
@@ -1570,7 +1318,6 @@ fun WeeklySecurityReportCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Classification breakdown badges for the selected timeframe
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1640,27 +1387,50 @@ data class PeriodReportResult(
 )
 
 fun computePeriodScanReport(history: List<LinkItem>, filter: String): PeriodReportResult {
-    val sdfCandidates = listOf(
-        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()),
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault()),
-        SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()),
-        SimpleDateFormat("MMM dd, yyyy, hh:mm a", Locale.getDefault()),
-        SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()),
-        SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault()),
-        SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-    )
+    val now = Calendar.getInstance()
+    fun parseFull(pattern: String, raw: String, locale: Locale): Date? {
+        return try {
+            val sdf = SimpleDateFormat(pattern, locale).apply { isLenient = false }
+            val pos = java.text.ParsePosition(0)
+            val parsed = sdf.parse(raw, pos)
+            if (parsed != null && pos.index == raw.length) parsed else null
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun parseDate(item: LinkItem): Date {
-        for (sdf in sdfCandidates) {
-            try {
-                val d = sdf.parse(item.timestamp)
-                if (d != null) return d
-            } catch (_: Exception) {}
+        val raw = item.timestamp.trim()
+        val formatsWithYear = listOf(
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd'T'HH:mm:ss",
+            "yyyy-MM-dd",
+            "MMM dd, yyyy, hh:mm a",
+            "MMM dd, yyyy",
+            "dd/MM/yyyy HH:mm"
+        )
+        for (pattern in formatsWithYear) {
+            val d = parseFull(pattern, raw, Locale.US) ?: parseFull(pattern, raw, Locale.getDefault())
+            if (d != null) return d
+        }
+        // Formats without year (e.g. "Nov 30, 12:52 PM") must match full string;
+        // assign current year (or previous year if that would land in the future).
+        for (locale in listOf(Locale.US, Locale.getDefault())) {
+            val d = parseFull("MMM dd, hh:mm a", raw, locale)
+                ?: parseFull("MMM d, hh:mm a", raw, locale)
+                ?: parseFull("MMM dd, h:mm a", raw, locale)
+            if (d != null) {
+                val cal = Calendar.getInstance().apply { time = d }
+                val currentYear = now.get(Calendar.YEAR)
+                cal.set(Calendar.YEAR, currentYear)
+                if (cal.timeInMillis > now.timeInMillis + 24L * 60 * 60 * 1000) {
+                    cal.set(Calendar.YEAR, currentYear - 1)
+                }
+                return cal.time
+            }
         }
         return Date()
     }
-
-    val now = Calendar.getInstance()
 
     return when (filter) {
         "30 Days" -> {
@@ -1679,7 +1449,7 @@ fun computePeriodScanReport(history: List<LinkItem>, filter: String): PeriodRepo
 
             val total = filtered.size
             val safe = filtered.count { it.isSafe }
-            val suspicious = filtered.count { it.isSuspicious }
+            val suspicious = filtered.count { it.isThreat }
             val unverified = filtered.count { it.isUnableToVerify }
             val cleanRate = if (total > 0) ((safe.toDouble() / total.toDouble()) * 100).toInt() else 100
 
@@ -1698,7 +1468,7 @@ fun computePeriodScanReport(history: List<LinkItem>, filter: String): PeriodRepo
             // All recorded scan history grouped into 5 equal buckets or months
             val total = history.size
             val safe = history.count { it.isSafe }
-            val suspicious = history.count { it.isSuspicious }
+            val suspicious = history.count { it.isThreat }
             val unverified = history.count { it.isUnableToVerify }
             val cleanRate = if (total > 0) ((safe.toDouble() / total.toDouble()) * 100).toInt() else 100
 
@@ -1778,7 +1548,7 @@ fun computePeriodScanReport(history: List<LinkItem>, filter: String): PeriodRepo
 
             val total = filtered.size
             val safe = filtered.count { it.isSafe }
-            val suspicious = filtered.count { it.isSuspicious }
+            val suspicious = filtered.count { it.isThreat }
             val unverified = filtered.count { it.isUnableToVerify }
             val cleanRate = if (total > 0) ((safe.toDouble() / total.toDouble()) * 100).toInt() else 100
 
@@ -2044,7 +1814,7 @@ private fun EmptyScanActivityCard() {
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Scan or paste any link above to inspect its cybersecurity rating.",
+                text = "Open the Scan tab below to inspect any web link or suspicious message.",
                 color = themeColors.textSecondary,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center
@@ -2206,314 +1976,8 @@ private fun CapturedNotificationAlertCard(
 }
 
 // ============================================================================
-// 11. THREAT DETAILS & EXPLANATION DIALOGS (Issue #2 & #3)
+// 11. SECURITY SCORE EXPLANATION DIALOG
 // ============================================================================
-
-@Composable
-private fun ThreatDetailsDialog(
-    threat: LinkItem,
-    onDismiss: () -> Unit,
-    onViewFullReport: () -> Unit
-) {
-    val themeColors = CyberTheme.colors
-    val isDark = themeColors.isDark
-    val confPercent = (threat.confidence * 100).toInt()
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = if (isDark) Color(0xFF0E1A2E) else Color.White,
-        shape = RoundedCornerShape(20.dp),
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = CircleShape,
-                    color = Color(0xFFEF4444).copy(alpha = 0.16f),
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = null,
-                            tint = Color(0xFFEF4444),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = "Threat Alert Details",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        color = themeColors.textPrimary
-                    )
-                    Text(
-                        text = "QUARANTINED MALICIOUS LINK",
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 9.sp,
-                        color = Color(0xFFEF4444),
-                        letterSpacing = 0.5.sp
-                    )
-                }
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Target URL Box
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (isDark) Color(0xFF16101E) else Color(0xFFFEF2F2),
-                    border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.35f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Text(
-                            text = "FLAGGED URL",
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFEF4444),
-                            letterSpacing = 0.4.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = threat.url,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = themeColors.textPrimary,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                // Detection Meta & Date
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Schedule,
-                            contentDescription = null,
-                            tint = themeColors.textMuted,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "Detected: ${threat.timestamp.ifBlank { "Recent" }}",
-                            fontSize = 11.sp,
-                            color = themeColors.textSecondary
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = Color(0xFFEF4444).copy(alpha = 0.14f)
-                    ) {
-                        Text(
-                            text = "$confPercent% Confidence",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFEF4444),
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-
-                // Model Analysis findings
-                Card(
-                    shape = RoundedCornerShape(10.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isDark) Color(0xFF152238) else Color(0xFFF1F5F9)
-                    ),
-                    border = BorderStroke(0.8.dp, if (isDark) Color(0xFF1E3352) else Color(0xFFE2E8F0))
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Text(
-                            text = "AI Model Inspection Analysis",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
-                            color = if (isDark) CyanAccent else Color(0xFF0284C7)
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Engine: ${threat.detectionMethod.ifBlank { "Linear SVM (ONNX)" }}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = themeColors.textPrimary
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = threat.details.ifBlank {
-                                "High-risk lexical signatures and anomalous redirection patterns detected by on-device Linear SVM classifier."
-                            },
-                            fontSize = 11.sp,
-                            color = themeColors.textSecondary,
-                            lineHeight = 15.sp
-                        )
-                    }
-                }
-
-                // Safety Recommendations (Issue #3)
-                Card(
-                    shape = RoundedCornerShape(10.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isDark) Color(0xFF16101E) else Color(0xFFFFFBEB)
-                    ),
-                    border = BorderStroke(0.8.dp, Color(0xFFF59E0B).copy(alpha = 0.4f))
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Shield,
-                                contentDescription = null,
-                                tint = Color(0xFFF59E0B),
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Safety Recommendations",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                color = Color(0xFFF59E0B)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "• Do not open or click this link in any browser.\n• Never enter passwords, banking data, or phone numbers.\n• Block the sender and delete the suspicious message.",
-                            fontSize = 10.5.sp,
-                            color = themeColors.textPrimary,
-                            lineHeight = 15.sp
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = onViewFullReport,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text("Deep Forensic Report", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close", color = themeColors.textSecondary, fontSize = 12.sp)
-            }
-        }
-    )
-}
-
-@Composable
-private fun ThreatListSelectionDialog(
-    threats: List<LinkItem>,
-    onDismiss: () -> Unit,
-    onSelectThreat: (LinkItem) -> Unit
-) {
-    val themeColors = CyberTheme.colors
-    val isDark = themeColors.isDark
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = if (isDark) Color(0xFF0E1A2E) else Color.White,
-        shape = RoundedCornerShape(20.dp),
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = Color(0xFFEF4444),
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Detected Threats (${threats.size})",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = themeColors.textPrimary
-                )
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Select any suspicious link below to review its forensic analysis and safety guidance:",
-                    fontSize = 12.sp,
-                    color = themeColors.textSecondary
-                )
-
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 260.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(threats) { threat ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onSelectThreat(threat) },
-                            shape = RoundedCornerShape(10.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isDark) Color(0xFF152238) else Color(0xFFF8FAFC)
-                            ),
-                            border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.3f))
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = threat.domain.ifBlank { "Suspicious Target" },
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        color = themeColors.textPrimary
-                                    )
-                                    Text(
-                                        text = threat.url,
-                                        fontSize = 11.sp,
-                                        color = Color(0xFFEF4444),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = threat.timestamp.ifBlank { "Recent" },
-                                        fontSize = 9.5.sp,
-                                        color = themeColors.textMuted
-                                    )
-                                }
-                                Icon(
-                                    imageVector = Icons.Default.ChevronRight,
-                                    contentDescription = "Review",
-                                    tint = themeColors.textMuted,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close", color = themeColors.textSecondary)
-            }
-        }
-    )
-}
 
 @Composable
 private fun SecurityScoreExplanationDialog(
@@ -2663,226 +2127,6 @@ private fun SecurityScoreExplanationDialog(
             }
         }
     )
-}
-
-@Composable
-private fun PrivacyMonitoringStatusCard(
-    monitoringStatus: String,
-    lastActivity: String?,
-    lastCapturedUrl: String?,
-    onManageClick: () -> Unit
-) {
-    val themeColors = CyberTheme.colors
-    val isDark = themeColors.isDark
-    val isActive = monitoringStatus.equals("Active", true) || monitoringStatus.equals("Monitoring", true)
-    val accent = if (isActive) Color(0xFF10B981) else Color(0xFFF59E0B)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(if (!isDark) 2.dp else 0.dp, RoundedCornerShape(18.dp))
-            .clickable(onClick = onManageClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDark) Color(0xFF0E1A2E) else Color.White),
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF1E3352) else Color(0xFFE2E8F0))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = accent.copy(alpha = 0.14f),
-                modifier = Modifier.size(38.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (isActive) Icons.Default.NotificationsActive else Icons.Default.PrivacyTip,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Privacy & Monitoring: $monitoringStatus",
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = themeColors.textPrimary
-                )
-                Text(
-                    text = lastCapturedUrl?.let { "Last URL: $it" }
-                        ?: lastActivity?.let { "Last activity: $it" }
-                        ?: "URL-only extraction • OTPs & message bodies excluded",
-                    fontSize = 11.5.sp,
-                    color = themeColors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = "Manage",
-                tint = themeColors.textMuted
-            )
-        }
-    }
-}
-
-@Composable
-private fun RecentSecurityReportsCard(
-    reports: List<SecurityReportItemDto>,
-    totalReportsCount: Int,
-    onClick: () -> Unit
-) {
-    val themeColors = CyberTheme.colors
-    val isDark = themeColors.isDark
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(if (!isDark) 2.dp else 0.dp, RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDark) Color(0xFF0E1A2E) else Color.White),
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF1E3352) else Color(0xFFE2E8F0))
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Flag,
-                        contentDescription = null,
-                        tint = Color(0xFFEF4444),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Recent Security Reports ($totalReportsCount)",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = themeColors.textPrimary
-                    )
-                }
-                Text(
-                    text = "Manage",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isDark) CyanAccent else Color(0xFF0284C7)
-                )
-            }
-
-            if (reports.isEmpty()) {
-                Text(
-                    text = "No suspicious links reported yet. Tap to submit a link or view report statuses.",
-                    fontSize = 12.sp,
-                    color = themeColors.textSecondary
-                )
-            } else {
-                reports.take(2).forEach { rep ->
-                    val stColor = when (rep.status) {
-                        "Confirmed" -> themeColors.danger
-                        "Under Review" -> themeColors.warning
-                        "Rejected" -> themeColors.textMuted
-                        else -> themeColors.accentCyan
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = rep.domain.ifBlank { rep.url },
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = themeColors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = stColor.copy(alpha = 0.14f)
-                        ) {
-                            Text(
-                                text = rep.status,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = stColor,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SecurityRecommendationBanner(
-    suspiciousCount: Int,
-    monitoringStatus: String,
-    onOpenTips: () -> Unit
-) {
-    val themeColors = CyberTheme.colors
-    val isDark = themeColors.isDark
-    val recommendation = when {
-        suspiciousCount > 0 -> "Review your $suspiciousCount flagged link(s) in Alerts and report phishing domains to prevent repeat attacks."
-        !monitoringStatus.equals("Active", true) -> "Enable Notification Access in Privacy & Monitoring to detect suspicious SMS and WhatsApp links before tapping."
-        else -> "Keep 2FA enabled with an authenticator app and verify shortened links before signing into accounts."
-    }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(if (!isDark) 2.dp else 0.dp, RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDark) Color(0xFF0E1A2E) else Color.White),
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF1E3352) else Color(0xFFE2E8F0))
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.TipsAndUpdates,
-                        contentDescription = null,
-                        tint = Color(0xFFF59E0B),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Security Recommendation",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = themeColors.textPrimary
-                    )
-                }
-                TextButton(onClick = onOpenTips, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                    Text("Security Tips", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (isDark) CyanAccent else Color(0xFF0284C7))
-                }
-            }
-            Text(
-                text = recommendation,
-                fontSize = 12.sp,
-                color = themeColors.textSecondary,
-                lineHeight = 17.sp
-            )
-        }
-    }
 }
 
 

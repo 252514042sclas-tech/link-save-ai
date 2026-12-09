@@ -13,8 +13,8 @@ require_once __DIR__ . '/../../models/UserSettings.php';
 handleCors();
 
 $method = $_SERVER['REQUEST_METHOD'];
-$currentUser = AuthMiddleware::getCurrentUser();
-$userId = $currentUser ? (int)$currentUser['id'] : 1;
+$currentUser = AuthMiddleware::requireAuth();
+$userId = (int)$currentUser['id'];
 
 if ($method === 'GET') {
     try {

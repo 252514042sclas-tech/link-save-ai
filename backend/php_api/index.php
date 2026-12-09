@@ -67,7 +67,12 @@ if ($path === '/' || $path === '') {
             'GET  /api/learning',
             'GET  /api/learning/{id}',
             'GET  /api/faqs',
-            'GET  /api/intel/status'
+            'GET  /api/intel/status',
+            'GET  /api/incoming-links',
+            'POST /api/incoming-links',
+            'POST /api/incoming-links/{id}/scan',
+            'POST /api/incoming-links/{id}/save',
+            'DELETE /api/incoming-links/{id}'
         ]
     ], "LinkSafe AI API Gateway Online");
 }
@@ -118,6 +123,23 @@ if (preg_match('#^/api/scans/(\d+)$#', $path, $matches)) {
     $_GET['id'] = $matches[1];
     require __DIR__ . '/controllers/scans.php';
     handleScans($method, (int)$matches[1]);
+    exit;
+}
+
+// 4b. Incoming Links Routes (Notification-Captured URLs)
+if ($path === '/api/incoming-links') {
+    require __DIR__ . '/controllers/incoming_links.php';
+    handleIncomingLinks($method, null, null);
+    exit;
+}
+if (preg_match('#^/api/incoming-links/(\d+)/(scan|save)$#', $path, $matches)) {
+    require __DIR__ . '/controllers/incoming_links.php';
+    handleIncomingLinks($method, (int)$matches[1], $matches[2]);
+    exit;
+}
+if (preg_match('#^/api/incoming-links/(\d+)$#', $path, $matches)) {
+    require __DIR__ . '/controllers/incoming_links.php';
+    handleIncomingLinks($method, (int)$matches[1], null);
     exit;
 }
 

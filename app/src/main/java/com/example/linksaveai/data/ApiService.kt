@@ -13,7 +13,10 @@ interface ApiService {
     suspend fun login(@Body request: LoginRequest): Response<ApiResponse<AuthResponseData>>
 
     @POST("api/auth/logout")
-    suspend fun logout(@Query("auth_token") authToken: String? = null): Response<ApiResponse<Unit>>
+    suspend fun logout(
+        @Query("auth_token") authToken: String? = null,
+        @Header("Authorization") authHeader: String? = null
+    ): Response<ApiResponse<Unit>>
 
     @POST("api/auth/forgot-password")
     suspend fun forgotPassword(@Body request: ForgotPasswordRequest): Response<ApiResponse<ForgotPasswordDto>>
@@ -82,6 +85,12 @@ interface ApiService {
     @GET("api/notifications")
     suspend fun getNotifications(): Response<ApiResponse<NotificationsResponseData>>
 
+    @PUT("api/notifications/{id}/read")
+    suspend fun markNotificationAsRead(@Path("id") id: Int): Response<ApiResponse<Map<String, Any>>>
+
+    @PUT("api/notifications/read-all")
+    suspend fun markAllNotificationsAsRead(): Response<ApiResponse<Unit>>
+
     @DELETE("api/notifications")
     suspend fun clearNotifications(): Response<ApiResponse<Unit>>
 
@@ -104,4 +113,39 @@ interface ApiService {
     // FAQs
     @GET("api/faqs")
     suspend fun getFaqs(): Response<ApiResponse<FaqsResponseData>>
+
+    // Incoming Links (Notification Monitoring Queue)
+    @GET("api/incoming-links")
+    suspend fun getIncomingLinks(
+        @Query("status") status: String? = null,
+        @Query("search") search: String? = null,
+        @Query("limit") limit: Int = 150
+    ): Response<ApiResponse<IncomingLinksResponseData>>
+
+    @POST("api/incoming-links")
+    suspend fun createIncomingLink(
+        @Body request: CreateIncomingLinkRequest
+    ): Response<ApiResponse<CreateIncomingLinkResponseData>>
+
+    @POST("api/incoming-links/{id}/scan")
+    suspend fun scanIncomingLink(
+        @Path("id") id: Int
+    ): Response<ApiResponse<ScanIncomingLinkResponseData>>
+
+    @POST("api/incoming-links/{id}/save")
+    suspend fun saveIncomingLink(
+        @Path("id") id: Int,
+        @Body request: Map<String, String> = emptyMap()
+    ): Response<ApiResponse<SaveIncomingLinkResponseData>>
+
+    @DELETE("api/incoming-links/{id}")
+    suspend fun deleteIncomingLink(
+        @Path("id") id: Int
+    ): Response<ApiResponse<Map<String, Int>>>
+
+    @DELETE("api/incoming-links")
+    suspend fun clearIncomingLinks(): Response<ApiResponse<Map<String, Int>>>
+
+    @GET("api/intel/status")
+    suspend fun getIntelStatus(): Response<ApiResponse<IntelStatusResponseData>>
 }

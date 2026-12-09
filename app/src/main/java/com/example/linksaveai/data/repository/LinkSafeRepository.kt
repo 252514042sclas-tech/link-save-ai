@@ -4,7 +4,14 @@ import com.example.linksaveai.data.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class LinkSafeRepository(private val apiService: ApiService = RetrofitClient.apiService) {
+class LinkSafeRepository(
+    private val apiServiceProvider: () -> ApiService = { RetrofitClient.apiService }
+) {
+    constructor(apiService: ApiService) : this({ apiService })
+
+    // Resolved inside withContext(Dispatchers.IO) so OkHttp/Retrofit reflection never runs on the main thread
+    private val apiService: ApiService
+        get() = apiServiceProvider()
 
     suspend fun getDashboard(): Resource<DashboardDto> = withContext(Dispatchers.IO) {
         try {
@@ -242,7 +249,8 @@ class LinkSafeRepository(private val apiService: ApiService = RetrofitClient.api
 
     suspend fun logout(authToken: String? = null): Resource<Boolean> = withContext(Dispatchers.IO) {
         try {
-            val response = apiService.logout(authToken)
+            val bearerHeader = authToken?.takeIf { it.isNotBlank() }?.let { "Bearer $it" }
+            val response = apiService.logout(authToken = authToken, authHeader = bearerHeader)
             if (response.isSuccessful) {
                 Resource.Success(true)
             } else {
@@ -334,6 +342,26 @@ class LinkSafeRepository(private val apiService: ApiService = RetrofitClient.api
         }
     }
 
+    suspend fun markNotificationAsRead(notificationId: Int): Resource<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.markNotificationAsRead(notificationId)
+            if (response.isSuccessful) Resource.Success(true)
+            else Resource.Error(response.body()?.message ?: "Failed to update notification")
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    suspend fun markAllNotificationsAsRead(): Resource<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.markAllNotificationsAsRead()
+            if (response.isSuccessful) Resource.Success(true)
+            else Resource.Error(response.body()?.message ?: "Failed to update notifications")
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
     suspend fun getSecurityTips(): Resource<List<SecurityTipDto>> = withContext(Dispatchers.IO) {
         try {
             val response = apiService.getSecurityTips()
@@ -367,6 +395,99 @@ class LinkSafeRepository(private val apiService: ApiService = RetrofitClient.api
                 Resource.Success(response.body()!!.data!!.faqs)
             } else {
                 Resource.Error(response.body()?.message ?: "Failed to load FAQs")
+            }
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    // Incoming Links (Notification Monitoring Queue)
+    suspend fun getIncomingLinks(status: String? = null, search: String? = null): Resource<IncomingLinksResponseData> =
+        withContext(Dispatchers.IO) {
+            try {
+                val response = apiService.getIncomingLinks(status = status, search = search)
+                if (response.isSuccessful && response.body()?.data != null) {
+                    Resource.Success(response.body()!!.data!!)
+                } else {
+                    Resource.Error(parseErrorBodyMessage(response.errorBody()?.string()) ?: "Failed to load incoming links")
+                }
+            } catch (e: Exception) {
+                Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+            }
+        }
+
+    suspend fun createIncomingLink(
+        url: String,
+        sourceApp: String,
+        packageName: String? = null
+    ): Resource<CreateIncomingLinkResponseData> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.createIncomingLink(
+                CreateIncomingLinkRequest(url = url, sourceApp = sourceApp, packageName = packageName)
+            )
+            if (response.isSuccessful && response.body()?.data != null) {
+                Resource.Success(response.body()!!.data!!)
+            } else {
+                Resource.Error(parseErrorBodyMessage(response.errorBody()?.string()) ?: "Failed to queue incoming link")
+            }
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    suspend fun scanIncomingLink(id: Int): Resource<ScanIncomingLinkResponseData> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.scanIncomingLink(id)
+            if (response.isSuccessful && response.body()?.data != null) {
+                Resource.Success(response.body()!!.data!!)
+            } else {
+                Resource.Error(parseErrorBodyMessage(response.errorBody()?.string()) ?: "Failed to scan incoming link")
+            }
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    suspend fun toggleSaveIncomingLink(id: Int): Resource<SaveIncomingLinkResponseData> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.saveIncomingLink(id)
+            if (response.isSuccessful && response.body()?.data != null) {
+                Resource.Success(response.body()!!.data!!)
+            } else {
+                Resource.Error(parseErrorBodyMessage(response.errorBody()?.string()) ?: "Failed to update saved incoming link")
+            }
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    suspend fun deleteIncomingLink(id: Int): Resource<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.deleteIncomingLink(id)
+            if (response.isSuccessful) Resource.Success(true)
+            else Resource.Error(parseErrorBodyMessage(response.errorBody()?.string()) ?: "Failed to delete incoming link")
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    suspend fun clearIncomingLinks(): Resource<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.clearIncomingLinks()
+            if (response.isSuccessful) Resource.Success(true)
+            else Resource.Error(parseErrorBodyMessage(response.errorBody()?.string()) ?: "Failed to clear incoming links")
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    suspend fun getIntelStatus(): Resource<Map<String, IntelEngineStatusDto>> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.getIntelStatus()
+            if (response.isSuccessful && response.body()?.data != null) {
+                Resource.Success(response.body()!!.data!!.engines)
+            } else {
+                Resource.Error("Failed to fetch intel status")
             }
         } catch (e: Exception) {
             Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)

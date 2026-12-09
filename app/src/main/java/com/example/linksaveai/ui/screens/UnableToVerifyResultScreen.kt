@@ -89,16 +89,20 @@ fun UnableToVerifyResultScreen(
                     }
                 }
 
+                val isOnionOrUnsupported = linkItem.url.contains(".onion", ignoreCase = true) ||
+                    linkItem.details.contains("Unable to Fully Verify", ignoreCase = true) ||
+                    linkItem.detectionMethod.contains("Offline", ignoreCase = true)
+
                 // Status Badge
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = amberWarning.copy(alpha = if (themeColors.isDark) 0.16f else 0.12f),
                     border = BorderStroke(1.dp, amberWarning.copy(alpha = 0.5f))
                 ) {
-                    val badgeLabel = if (linkItem.hasVerifiedConfidence) {
-                        "UNABLE TO VERIFY • INCONCLUSIVE (${confPercent}%)"
-                    } else {
-                        "UNABLE TO VERIFY • INCONCLUSIVE"
+                    val badgeLabel = when {
+                        isOnionOrUnsupported -> "UNABLE TO FULLY VERIFY • OFFLINE CHECK"
+                        linkItem.hasVerifiedConfidence -> "UNABLE TO VERIFY • INCONCLUSIVE (${confPercent}%)"
+                        else -> "UNABLE TO VERIFY • INCONCLUSIVE"
                     }
                     Text(
                         text = badgeLabel,
@@ -111,7 +115,7 @@ fun UnableToVerifyResultScreen(
                 }
 
                 Text(
-                    text = "Safety Could Not Be Verified",
+                    text = if (isOnionOrUnsupported) "Unable to Fully Verify" else "Safety Could Not Be Verified",
                     fontSize = 21.sp,
                     fontWeight = FontWeight.Bold,
                     color = themeColors.textPrimary,

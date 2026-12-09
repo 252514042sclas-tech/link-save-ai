@@ -7,12 +7,12 @@ import com.google.gson.reflect.TypeToken
 
 /**
  * Persists captured notification links across app closures and device reboots
- * using Android SharedPreferences and Gson.
+ * using Android SharedPreferences and Gson, with deduplication & sync support.
  */
 object CapturedLinkStorage {
     private const val PREFS_NAME = "linksafe_captured_links_prefs"
     private const val KEY_LINKS_JSON = "captured_links_json"
-    private const val MAX_SAVED_LINKS = 50
+    private const val MAX_SAVED_LINKS = 100
 
     private var prefs: SharedPreferences? = null
     private val gson = Gson()
@@ -31,37 +31,32 @@ object CapturedLinkStorage {
     }
 
     /**
-     * Saves a newly captured link. Returns true if saved, or false if it is a duplicate.
+     * Saves a newly captured link. Returns true if newly stored, false if recent duplicate.
      */
     @Synchronized
     fun saveCapturedLink(item: CapturedLinkItem, context: Context? = null): Boolean {
         val sp = getSharedPreferences(context) ?: return false
         val currentList = getCapturedLinks(context).toMutableList()
 
-        // Deduplication check: ignore if URL was captured within the last 10 minutes or exists at the top
-        val isRecentDuplicate = currentList.take(10).any { existing ->
+        // Deduplication check: ignore if identical URL was already captured recently (within 10 minutes)
+        val isRecentDuplicate = currentList.take(15).any { existing ->
             existing.url.equals(item.url, ignoreCase = true) &&
-                    (System.currentTimeMillis() - existing.timestamp < 10 * 60 * 1000L)
+                (System.currentTimeMillis() - existing.timestamp < 10 * 60 * 1000L)
         }
         if (isRecentDuplicate) {
             return false
         }
 
-        // Remove exact same URL if already exists anywhere in list, so it moves to top
+        // Preserve any prior scan metadata if identical URL existed older in list, or move newest to top
         currentList.removeAll { it.url.equals(item.url, ignoreCase = true) }
-
-        // Insert at the front (most recent)
         currentList.add(0, item)
 
-        // Limit maximum history size
         val trimmedList = currentList.take(MAX_SAVED_LINKS)
-
-        try {
-            val json = gson.toJson(trimmedList)
-            sp.edit().putString(KEY_LINKS_JSON, json).apply()
-            return true
+        return try {
+            sp.edit().putString(KEY_LINKS_JSON, gson.toJson(trimmedList)).apply()
+            true
         } catch (_: Exception) {
-            return false
+            false
         }
     }
 
@@ -83,14 +78,55 @@ object CapturedLinkStorage {
     }
 
     @Synchronized
+    fun updateFromRemoteSync(remoteItems: List<CapturedLinkItem>, context: Context? = null) {
+        val sp = getSharedPreferences(context) ?: return
+        val localOnly = getCapturedLinks(context).filter { local ->
+            local.remoteId == null && remoteItems.none { remote -> remote.url.equals(local.url, ignoreCase = true) }
+        }
+        val merged = (remoteItems + localOnly).take(MAX_SAVED_LINKS)
+        try {
+            sp.edit().putString(KEY_LINKS_JSON, gson.toJson(merged)).apply()
+        } catch (_: Exception) {}
+    }
+
+    @Synchronized
+    fun updateCapturedItem(updated: CapturedLinkItem, context: Context? = null) {
+        val sp = getSharedPreferences(context) ?: return
+        val currentList = getCapturedLinks(context).toMutableList()
+        val idx = currentList.indexOfFirst {
+            (updated.remoteId != null && it.remoteId == updated.remoteId) ||
+                it.id == updated.id ||
+                it.url.equals(updated.url, ignoreCase = true)
+        }
+        if (idx >= 0) {
+            currentList[idx] = updated
+        } else {
+            currentList.add(0, updated)
+        }
+        try {
+            sp.edit().putString(KEY_LINKS_JSON, gson.toJson(currentList.take(MAX_SAVED_LINKS))).apply()
+        } catch (_: Exception) {}
+    }
+
+    @Synchronized
     fun markAnalysed(url: String, context: Context? = null) {
         val sp = getSharedPreferences(context) ?: return
         val currentList = getCapturedLinks(context).map {
             if (it.url.equals(url, ignoreCase = true)) it.copy(isAnalysed = true) else it
         }
         try {
-            val json = gson.toJson(currentList)
-            sp.edit().putString(KEY_LINKS_JSON, json).apply()
+            sp.edit().putString(KEY_LINKS_JSON, gson.toJson(currentList)).apply()
+        } catch (_: Exception) {}
+    }
+
+    @Synchronized
+    fun removeCapturedLink(urlOrId: String, context: Context? = null) {
+        val sp = getSharedPreferences(context) ?: return
+        val filtered = getCapturedLinks(context).filterNot {
+            it.id == urlOrId || it.url.equals(urlOrId, ignoreCase = true) || it.remoteId?.toString() == urlOrId
+        }
+        try {
+            sp.edit().putString(KEY_LINKS_JSON, gson.toJson(filtered)).apply()
         } catch (_: Exception) {}
     }
 

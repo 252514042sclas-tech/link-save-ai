@@ -73,7 +73,7 @@ data class SpamRecord(
             originalMessage: String = "",
             sourceApp: String = "Scanner"
         ): SpamRecord? {
-            if (item.isSafe || !item.isSuspicious) return null
+            if (item.isSafe || !item.isThreat) return null
             val threat = computeThreatLevel(item.riskScore, item.confidence, item.prediction)
             val resolvedTime = if (item.timestamp.isBlank() || item.timestamp.equals("Just now", ignoreCase = true)) {
                 formatCurrentTimestamp()

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.linksaveai.data.CapturedLinkStorage
+import com.example.linksaveai.data.MonitoringPreferences
 import com.example.linksaveai.ui.components.CyberBackground
 import com.example.linksaveai.ui.components.CyberButton
 import com.example.linksaveai.ui.components.CyberTopAppBar
@@ -32,7 +33,8 @@ import com.example.linksaveai.util.UrlExtractor
 
 @Composable
 fun NotificationMonitoringSetupScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenIncomingLinks: (() -> Unit)? = null
 ) {
     val themeColors = CyberTheme.colors
     val context = LocalContext.current
@@ -45,6 +47,20 @@ fun NotificationMonitoringSetupScreen(
     var capturedLinksCount by remember {
         mutableStateOf(CapturedLinkStorage.getCapturedLinks(context).size)
     }
+    var isMonitoringEnabled by remember {
+        mutableStateOf(MonitoringPreferences.isMonitoringEnabled(context))
+    }
+    var appToggleStates by remember {
+        mutableStateOf(
+            MonitoringPreferences.MONITORED_APP_CATEGORIES.associate { cat ->
+                cat.key to MonitoringPreferences.isAppCategoryEnabled(cat.key, context)
+            }
+        )
+    }
+    var customServerUrl by remember {
+        mutableStateOf(MonitoringPreferences.getCustomServerHttpsUrl(context) ?: "")
+    }
+    var serverSavedMessage by remember { mutableStateOf<String?>(null) }
 
     // Refresh permission status whenever screen resumes (e.g. returning from Android Settings)
     DisposableEffect(lifecycleOwner) {
@@ -208,8 +224,8 @@ fun NotificationMonitoringSetupScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         PrivacyPointItem(
                             icon = Icons.Default.PhonelinkLock,
-                            title = "100% On-Device Processing",
-                            description = "Notification contents are processed locally on your phone. Nothing is ever uploaded to external servers or logged."
+                            title = "On-Device Privacy Filtering",
+                            description = "Notification message bodies are filtered on-device and discarded. Only extracted HTTP/HTTPS URLs, source app name, and timestamp are synced to your LinkSafe AI backend."
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         PrivacyPointItem(
@@ -220,48 +236,150 @@ fun NotificationMonitoringSetupScreen(
                     }
                 }
 
-                // 4. Supported Messaging Apps Card
+                // 4. Master Monitoring Toggle & Select Apps to Monitor
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = themeColors.card),
                     border = BorderStroke(1.dp, themeColors.border)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Enable Notification Monitoring",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    color = themeColors.textPrimary
+                                )
+                                Text(
+                                    text = "Turn monitoring ON/OFF at any time without revoking permission.",
+                                    fontSize = 11.sp,
+                                    color = themeColors.textSecondary
+                                )
+                            }
+                            Switch(
+                                checked = isMonitoringEnabled,
+                                onCheckedChange = { enabled ->
+                                    isMonitoringEnabled = enabled
+                                    MonitoringPreferences.setMonitoringEnabled(enabled, context)
+                                }
+                            )
+                        }
+
+                        HorizontalDivider(color = themeColors.borderSubtle)
+
                         Text(
-                            text = "Supported Messaging Apps",
+                            text = "Select Apps to Monitor",
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             color = themeColors.textPrimary
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        val apps = listOf(
-                            "WhatsApp & WA Business",
-                            "Google Messages (SMS / RCS)",
-                            "Samsung & System SMS",
-                            "Telegram & Telegram X",
-                            "Facebook Messenger",
-                            "Instagram Direct Messages",
-                            "Gmail & Email Clients"
+                        Text(
+                            text = "Choose which apps LinkSafe AI may inspect for HTTP/HTTPS URLs:",
+                            fontSize = 11.sp,
+                            color = themeColors.textSecondary
                         )
-                        apps.forEach { appName ->
+
+                        MonitoringPreferences.MONITORED_APP_CATEGORIES.forEach { category ->
+                            val enabled = appToggleStates[category.key] ?: true
                             Row(
-                                modifier = Modifier.padding(vertical = 3.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = themeColors.accentCyan,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = appName,
-                                    fontSize = 12.sp,
-                                    color = themeColors.textSecondary
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = category.label,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = themeColors.textPrimary
+                                    )
+                                    Text(
+                                        text = category.description,
+                                        fontSize = 11.sp,
+                                        color = themeColors.textMuted
+                                    )
+                                }
+                                Checkbox(
+                                    checked = enabled,
+                                    onCheckedChange = { checked ->
+                                        appToggleStates = appToggleStates + (category.key to checked)
+                                        MonitoringPreferences.setAppCategoryEnabled(category.key, checked, context)
+                                    }
                                 )
                             }
+                        }
+                    }
+                }
+
+                // 5. Optional HTTPS Server Endpoint Configuration
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = themeColors.card),
+                    border = BorderStroke(1.dp, themeColors.border)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Production HTTPS API Server (Optional)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = themeColors.textPrimary
+                        )
+                        Text(
+                            text = "Leave blank for local XAMPP development endpoints, or enter your production https:// URL.",
+                            fontSize = 11.sp,
+                            color = themeColors.textSecondary
+                        )
+                        OutlinedTextField(
+                            value = customServerUrl,
+                            onValueChange = {
+                                customServerUrl = it
+                                serverSavedMessage = null
+                            },
+                            placeholder = { Text("https://api.example.com/linksafe_api/", fontSize = 12.sp) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    val clean = customServerUrl.trim()
+                                    if (clean.isNotEmpty() && !clean.startsWith("https://", ignoreCase = true)) {
+                                        serverSavedMessage = "Production endpoint must use HTTPS."
+                                    } else {
+                                        MonitoringPreferences.setCustomServerHttpsUrl(clean.ifBlank { null }, context)
+                                        serverSavedMessage = if (clean.isBlank()) "Reset to default local endpoints." else "HTTPS server saved."
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Save Endpoint", fontSize = 12.sp)
+                            }
+                            if (onOpenIncomingLinks != null) {
+                                OutlinedButton(
+                                    onClick = onOpenIncomingLinks,
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text("Open Incoming Links", fontSize = 12.sp)
+                                }
+                            }
+                        }
+                        if (serverSavedMessage != null) {
+                            Text(
+                                text = serverSavedMessage!!,
+                                fontSize = 11.sp,
+                                color = if (serverSavedMessage!!.contains("must use HTTPS")) themeColors.danger else themeColors.success
+                            )
                         }
                     }
                 }

@@ -38,7 +38,7 @@ fun HistoryDetailsScreen(
     val scrollState = rememberScrollState()
     val isSafe = linkItem.isSafe
     val isUnableToVerify = linkItem.isUnableToVerify
-    val isSuspicious = linkItem.isSuspicious
+    val isSuspicious = linkItem.isThreat
     val bannerText = when {
         isSafe -> "VERIFIED LEGITIMATE"
         isSuspicious -> "FLAGGED PHISHING THREAT"

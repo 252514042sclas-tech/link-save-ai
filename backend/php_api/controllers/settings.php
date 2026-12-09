@@ -11,8 +11,8 @@ require_once __DIR__ . '/../services/response_helper.php';
 
 function handleSettings(string $method): void {
     $pdo = Database::getConnection();
-    $currentUser = AuthMiddleware::getCurrentUser();
-    $userId = $currentUser ? (int)$currentUser['id'] : 1;
+    $currentUser = AuthMiddleware::requireAuth();
+    $userId = (int)$currentUser['id'];
 
     if ($method === 'GET') {
         $stmt = $pdo->prepare("SELECT notifications_enabled, auto_scan_clipboard, dark_mode_enabled FROM user_settings WHERE user_id = :uid LIMIT 1");

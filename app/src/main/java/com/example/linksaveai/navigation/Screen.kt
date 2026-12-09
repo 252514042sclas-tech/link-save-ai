@@ -22,6 +22,7 @@ sealed class Screen(val route: String) {
     object HistoryDetails : Screen("history_details")
     object SavedLinkDetails : Screen("saved_link_details")
     object NotificationCenter : Screen("notification_center")
+    object IncomingLinks : Screen("incoming_links")
     object NotificationMonitoringSetup : Screen("notification_monitoring_setup")
     object DetectedLinkAlert : Screen("detected_link_alert")
     object ReportLink : Screen("report_link")

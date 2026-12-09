@@ -18,11 +18,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.linksaveai.data.AppThemeMode
 import com.example.linksaveai.data.CapturedLinkStorage
 import com.example.linksaveai.data.LinkItem
 import com.example.linksaveai.data.MonitoringPreferences
 import com.example.linksaveai.data.SessionManager
+import com.example.linksaveai.data.SecurityAlertStorage
+import com.example.linksaveai.data.SpamHistoryStorage
 import com.example.linksaveai.data.ThemePreferences
 import com.example.linksaveai.navigation.LinkSafeNavGraph
 import com.example.linksaveai.service.LinkSafeNotificationService
@@ -30,6 +33,8 @@ import com.example.linksaveai.service.NotificationAlertManager
 import com.example.linksaveai.service.SharedLinkHolder
 import com.example.linksaveai.ui.theme.LinkSaveAiTheme
 import com.example.linksaveai.util.UrlExtractor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -47,17 +52,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // 1. Initialize core managers and notification channels
-        SessionManager.init(applicationContext)
-        MonitoringPreferences.init(applicationContext)
+        // 1. Initialize fast UI preferences synchronously; defer Keystore/crypto, Gson storage,
+        // and notification channel binder IPC to Dispatchers.IO so Frame 1 renders without delay.
         ThemePreferences.init(applicationContext)
-        CapturedLinkStorage.init(applicationContext)
-        com.example.linksaveai.data.SpamHistoryStorage.init(applicationContext)
-        com.example.linksaveai.data.SecurityAlertStorage.init(applicationContext)
-        NotificationAlertManager.init(applicationContext)
+        MonitoringPreferences.init(applicationContext)
+        val appCtx = applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            SessionManager.ensureInitialized(appCtx)
+            CapturedLinkStorage.init(appCtx)
+            SpamHistoryStorage.init(appCtx)
+            SecurityAlertStorage.init(appCtx)
+            NotificationAlertManager.init(appCtx)
+        }
 
-        // 2. Request POST_NOTIFICATIONS runtime permission on Android 13+ (API 33+)
-        requestNotificationPermissionIfNeeded()
+        // 2. Request POST_NOTIFICATIONS runtime permission after first frame is drawn
+        window.decorView.post {
+            requestNotificationPermissionIfNeeded()
+        }
 
         // 3. Handle any initial intent (Phishing Alert tap, Sharesheet, or Captured notification)
         handleIncomingIntent(intent)
@@ -115,9 +126,10 @@ class MainActivity : ComponentActivity() {
                     domain = extractDomain(url),
                     status = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_STATUS) ?: "Suspicious",
                     timestamp = "Just now",
-                    details = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_DETAILS) ?: "Phishing threat detected by Linear SVM ONNX model.",
+                    details = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_DETAILS) ?: "Threat flagged by LinkSafe AI detection engine.",
                     prediction = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_PREDICTION) ?: "phishing",
-                    confidence = 0.95f
+                    confidence = 0f,
+                    confidenceCalibrated = false
                 )
                 Log.i(TAG, "Opening suspicious result analysis for URL: ${itemToOpen.url}")
                 SharedLinkHolder.onOpenScanResult(itemToOpen)
@@ -125,11 +137,14 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // 2. Sharesheet send action
+        // 2. Universal Sharesheet send action (WhatsApp, Instagram, Telegram, Facebook, Chrome, other apps)
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             intent.getStringExtra(Intent.EXTRA_TEXT)?.let { sharedText ->
-                val url = extractUrl(sharedText) ?: sharedText
-                SharedLinkHolder.onUrlCaptured(url, "Sharesheet")
+                val url = UrlExtractor.extractUniversalUrls(sharedText).firstOrNull()
+                    ?: extractUrl(sharedText)
+                    ?: UrlExtractor.normalizeUrl(sharedText)
+                val sourceName = resolveShareSource(intent)
+                SharedLinkHolder.onUrlCaptured(url, sourceName)
             }
             return
         }
@@ -141,6 +156,24 @@ class MainActivity : ComponentActivity() {
             if (!url.isNullOrBlank()) {
                 SharedLinkHolder.onUrlCaptured(url, source)
             }
+        }
+    }
+
+    private fun resolveShareSource(intent: Intent): String {
+        val pkgFromReferrer = try {
+            val ref = referrer ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_REFERRER)
+            } else null
+            ref?.host?.takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        } ?: callingPackage
+
+        return if (!pkgFromReferrer.isNullOrBlank()) {
+            UrlExtractor.getFriendlyAppName(this, pkgFromReferrer)
+        } else {
+            "Sharesheet"
         }
     }
 

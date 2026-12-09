@@ -8,20 +8,12 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../middleware/auth_middleware.php';
 require_once __DIR__ . '/../services/response_helper.php';
+require_once __DIR__ . '/scans.php';
 
 function handleProfile(string $method): void {
     $pdo = Database::getConnection();
-    $currentUser = AuthMiddleware::getCurrentUser();
-    $headerUserId = $_SERVER['HTTP_X_USER_ID'] ?? null;
-    if ($currentUser) {
-        $userId = (int)$currentUser['id'];
-    } elseif ($headerUserId && is_numeric($headerUserId)) {
-        $userId = (int)$headerUserId;
-    } else {
-        $fallbackStmt = $pdo->query("SELECT id FROM users ORDER BY id DESC LIMIT 1");
-        $fallback = $fallbackStmt ? $fallbackStmt->fetch() : null;
-        $userId = $fallback ? (int)$fallback['id'] : 1;
-    }
+    $currentUser = AuthMiddleware::requireAuth();
+    $userId = (int)$currentUser['id'];
 
     if ($method === 'GET') {
         $stmt = $pdo->prepare("
@@ -48,15 +40,15 @@ function handleProfile(string $method): void {
         $safeStmt->execute([':uid' => $userId]);
         $safeScans = (int)$safeStmt->fetchColumn();
 
-        // Threat scans count
-        $threatStmt = $pdo->prepare("SELECT COUNT(*) FROM scans WHERE user_id = :uid AND scan_status = 'Suspicious'");
+        // Threat scans count (Suspicious + Malicious)
+        $threatStmt = $pdo->prepare("SELECT COUNT(*) FROM scans WHERE user_id = :uid AND scan_status IN ('Suspicious', 'Malicious')");
         $threatStmt->execute([':uid' => $userId]);
         $threatScans = (int)$threatStmt->fetchColumn();
 
         // Fetch recent scan history records for user profile
         $histStmt = $pdo->prepare("
             SELECT 
-                s.id, s.original_url AS url, s.domain, s.scan_status AS status, s.prediction,
+                s.id, s.original_url AS url, s.normalized_url, s.domain, s.scan_status AS status, s.prediction,
                 s.risk_score, s.confidence, s.detection_method, s.is_https,
                 s.explanation AS details, s.source, s.created_at,
                 DATE_FORMAT(s.created_at, '%b %d, %h:%i %p') AS formatted_time,
@@ -70,23 +62,7 @@ function handleProfile(string $method): void {
         $histStmt->execute([':uid' => $userId, ':uid_saved' => $userId]);
         $rawHistory = $histStmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $recentHistory = array_map(function ($item) {
-            return [
-                'id'              => (string)$item['id'],
-                'url'             => $item['url'],
-                'domain'          => $item['domain'],
-                'status'          => $item['status'],
-                'prediction'      => $item['prediction'] ?? ($item['status'] === 'Suspicious' ? 'phishing' : ($item['status'] === 'Safe' ? 'legitimate' : 'unknown')),
-                'risk_score'      => $item['risk_score'] !== null ? (float)$item['risk_score'] : null,
-                'confidence'      => (float)$item['confidence'],
-                'detection_method'=> $item['detection_method'],
-                'isHttps'         => (bool)$item['is_https'],
-                'timestamp'       => $item['formatted_time'] ?: $item['created_at'],
-                'isSaved'         => (bool)$item['is_saved'],
-                'details'         => $item['details'],
-                'source'          => $item['source']
-            ];
-        }, $rawHistory);
+        $recentHistory = array_map(fn($item) => formatScanRecord($item), $rawHistory);
 
         ResponseHelper::json([
             'id'             => (int)$profile['id'],

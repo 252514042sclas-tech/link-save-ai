@@ -8,20 +8,22 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../middleware/auth_middleware.php';
 require_once __DIR__ . '/../services/response_helper.php';
+require_once __DIR__ . '/scans.php';
 
 function handleSaved(string $method, ?int $savedOrScanId = null): void {
     $pdo = Database::getConnection();
-    $currentUser = AuthMiddleware::getCurrentUser();
-    $userId = $currentUser ? (int)$currentUser['id'] : 1;
+    $currentUser = AuthMiddleware::requireAuth();
+    $userId = (int)$currentUser['id'];
 
     if ($method === 'GET') {
         $sql = "
             SELECT 
                 sl.id AS saved_id, sl.custom_title, sl.category, sl.created_at AS saved_at,
-                s.id AS scan_id, s.original_url AS url, s.domain, s.scan_status AS status,
+                s.id, s.original_url AS url, s.normalized_url, s.domain, s.scan_status AS status, s.prediction,
                 s.risk_score, s.confidence, s.detection_method, s.is_https,
-                s.explanation AS details, s.source,
-                DATE_FORMAT(sl.created_at, '%b %d, %h:%i %p') AS formatted_time
+                s.explanation AS details, s.source, s.created_at,
+                DATE_FORMAT(sl.created_at, '%b %d, %h:%i %p') AS formatted_time,
+                1 AS is_saved
             FROM saved_links sl
             INNER JOIN scans s ON sl.scan_id = s.id
             WHERE sl.user_id = :uid
@@ -32,22 +34,12 @@ function handleSaved(string $method, ?int $savedOrScanId = null): void {
         $rows = $stmt->fetchAll();
 
         $items = array_map(function ($row) {
-            return [
-                'id'              => (string)$row['scan_id'],
-                'saved_id'        => (int)$row['saved_id'],
-                'url'             => $row['url'],
-                'domain'          => $row['domain'],
-                'status'          => $row['status'],
-                'risk_score'      => $row['risk_score'] !== null ? (float)$row['risk_score'] : null,
-                'confidence'      => (float)$row['confidence'],
-                'detection_method'=> $row['detection_method'],
-                'isHttps'         => (bool)$row['is_https'],
-                'timestamp'       => $row['formatted_time'] ?: $row['saved_at'],
-                'isSaved'         => true,
-                'details'         => $row['details'],
-                'custom_title'    => $row['custom_title'],
-                'category'        => $row['category']
-            ];
+            $base = formatScanRecord($row);
+            $base['saved_id'] = (int)$row['saved_id'];
+            $base['custom_title'] = $row['custom_title'];
+            $base['category'] = $row['category'];
+            $base['isSaved'] = true;
+            return $base;
         }, $rows);
 
         ResponseHelper::json($items, "Saved links retrieved successfully");
@@ -62,11 +54,14 @@ function handleSaved(string $method, ?int $savedOrScanId = null): void {
             ResponseHelper::error("Valid scan_id is required.", 400);
         }
 
-        $checkScan = $pdo->prepare("SELECT id, domain FROM scans WHERE id = :id LIMIT 1");
+        $checkScan = $pdo->prepare("SELECT id, user_id, domain FROM scans WHERE id = :id LIMIT 1");
         $checkScan->execute([':id' => $scanId]);
         $scan = $checkScan->fetch();
         if (!$scan) {
             ResponseHelper::notFound("Scan record not found.");
+        }
+        if ($scan['user_id'] === null || (int)$scan['user_id'] !== $userId) {
+            ResponseHelper::forbidden("You do not have permission to save this scan record.");
         }
 
         $checkSaved = $pdo->prepare("SELECT id FROM saved_links WHERE user_id = :uid AND scan_id = :sid LIMIT 1");

@@ -68,7 +68,22 @@ class UrlExtractorTest {
         assertTrue(UrlExtractor.isSupportedApp("com.android.mms"))
         assertTrue(UrlExtractor.isSupportedApp("org.telegram.messenger"))
         assertTrue(UrlExtractor.isSupportedApp("com.facebook.orca"))
+        assertTrue(UrlExtractor.isSupportedApp("com.facebook.katana"))
+        assertTrue(UrlExtractor.isSupportedApp("com.instagram.android"))
+        assertTrue(UrlExtractor.isSupportedApp("com.android.chrome"))
         assertTrue(UrlExtractor.isSupportedApp("com.google.android.gm"))
         assertFalse(UrlExtractor.isSupportedApp("com.android.calculator2"))
+    }
+
+    @Test
+    fun testSensitiveOtpFilteringAndCategoryMapping() {
+        assertTrue(UrlExtractor.containsSensitiveContent(listOf("Your OTP is 492013. Visit https://bank.example/verify")))
+        assertFalse(UrlExtractor.containsSensitiveContent(listOf("Check out this article: https://kotlinlang.org")))
+
+        assertEquals("whatsapp", com.example.linksaveai.data.MonitoringPreferences.getCategoryKeyForPackage("com.whatsapp"))
+        assertEquals("instagram", com.example.linksaveai.data.MonitoringPreferences.getCategoryKeyForPackage("com.instagram.android"))
+        assertEquals("telegram", com.example.linksaveai.data.MonitoringPreferences.getCategoryKeyForPackage("org.telegram.messenger"))
+        assertEquals("facebook", com.example.linksaveai.data.MonitoringPreferences.getCategoryKeyForPackage("com.facebook.katana"))
+        assertEquals("chrome", com.example.linksaveai.data.MonitoringPreferences.getCategoryKeyForPackage("com.android.chrome"))
     }
 }

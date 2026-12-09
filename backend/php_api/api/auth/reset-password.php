@@ -79,9 +79,13 @@ try {
     $markUsed = $pdo->prepare("UPDATE password_resets SET used = 1 WHERE id = :id");
     $markUsed->execute([':id' => $reset['id']]);
 
-    // Invalidate existing sessions
+    // Invalidate existing sessions across all devices
     $clearSessions = $pdo->prepare("UPDATE users SET auth_token = NULL WHERE LOWER(TRIM(email)) = :email");
     $clearSessions->execute([':email' => $targetEmail]);
+    try {
+        $clearMulti = $pdo->prepare("DELETE ut FROM user_tokens ut INNER JOIN users u ON u.id = ut.user_id WHERE LOWER(TRIM(u.email)) = :email");
+        $clearMulti->execute([':email' => $targetEmail]);
+    } catch (Exception $e) {}
 
     $pdo->commit();
 

@@ -31,6 +31,7 @@ object RetrofitClient {
     private const val BASE_URL = "http://172.23.176.196/linksafe_api/"
     @Volatile
     private var activeHostIndex = 0
+    @Volatile
     private var authToken: String? = null
 
     fun setAuthToken(token: String?) {
@@ -39,7 +40,7 @@ object RetrofitClient {
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(4, TimeUnit.SECONDS)
+            .connectTimeout(2500, TimeUnit.MILLISECONDS)
             .readTimeout(12, TimeUnit.SECONDS)
             .writeTimeout(12, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
@@ -74,6 +75,23 @@ object RetrofitClient {
                 }
 
                 val finalRequest = requestBuilder.build()
+
+                // If user configured a strict HTTPS server URL (e.g. production PHP API domain),
+                // route exclusively over HTTPS without cleartext fallback.
+                val customHttps = MonitoringPreferences.getCustomServerHttpsUrl()
+                if (!customHttps.isNullOrBlank() && customHttps.startsWith("https://", ignoreCase = true)) {
+                    val parsedCustom = HttpUrl.parse(customHttps.trimEnd('/') + "/")
+                    if (parsedCustom != null) {
+                        val rewrittenUrl = finalRequest.url().newBuilder()
+                            .scheme("https")
+                            .host(parsedCustom.host())
+                            .port(parsedCustom.port())
+                            .build()
+                        val httpsRequest = finalRequest.newBuilder().url(rewrittenUrl).build()
+                        return@addInterceptor chain.proceed(httpsRequest)
+                    }
+                }
+
                 val startIndex = activeHostIndex
                 var lastException: IOException? = null
 
@@ -110,18 +128,17 @@ object RetrofitClient {
             .build()
     }
 
+    @Volatile
     private var _apiService: ApiService? = null
 
     val apiService: ApiService
-        get() {
-            if (_apiService == null) {
-                _apiService = Retrofit.Builder()
-                    .baseUrl(BASE_URL)
-                    .client(okHttpClient)
-                    .addConverterFactory(GsonConverterFactory.create())
-                    .build()
-                    .create(ApiService::class.java)
-            }
-            return _apiService!!
+        get() = _apiService ?: synchronized(this) {
+            _apiService ?: Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(ApiService::class.java)
+                .also { _apiService = it }
         }
 }

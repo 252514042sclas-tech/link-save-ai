@@ -7,27 +7,16 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../middleware/auth_middleware.php';
+require_once __DIR__ . '/../models/Notification.php';
 require_once __DIR__ . '/../services/url_analyzer.php';
 require_once __DIR__ . '/../services/response_helper.php';
 
 /**
- * Resolves user ID cleanly from Bearer token, X-User-Id header, or optional payload.
+ * Requires an authenticated user via Bearer token and returns their user ID.
  */
-function resolveScanUserId(PDO $pdo, array $input = []): ?int {
-    $currentUser = AuthMiddleware::getCurrentUser();
-    if ($currentUser) {
-        return (int)$currentUser['id'];
-    }
-    $headerUserId = $_SERVER['HTTP_X_USER_ID'] ?? null;
-    if ($headerUserId && is_numeric($headerUserId)) {
-        return (int)$headerUserId;
-    }
-    if (!empty($input['user_id']) && is_numeric($input['user_id'])) {
-        return (int)$input['user_id'];
-    }
-    $fallbackStmt = $pdo->query("SELECT id FROM users ORDER BY id DESC LIMIT 1");
-    $fallback = $fallbackStmt ? $fallbackStmt->fetch() : null;
-    return $fallback ? (int)$fallback['id'] : null;
+function resolveScanUserId(): int {
+    $currentUser = AuthMiddleware::requireAuth();
+    return (int)$currentUser['id'];
 }
 
 /**
@@ -54,56 +43,156 @@ function formatScanRecord(array $row, ?array $analysis = null): array {
         ? !empty($analysis['confidence_calibrated'])
         : ($rawConf !== null && $rawConf > 0.05 && stripos($detMethod, 'SVM') !== false && stripos($detMethod, 'Allowlist') === false);
 
+    $xaiReasons = ($analysis && !empty($analysis['xai_reasons'])) ? $analysis['xai_reasons'] : $riskIndicators;
+    if ($row['status'] === 'Safe') {
+        $safeChecks = UrlAnalyzer::buildSafeVerificationChecks($features);
+        $xaiReasons = array_values(array_unique(array_merge($xaiReasons, $safeChecks)));
+    }
+
+    $prediction = $row['prediction'] ?? (
+        $row['status'] === 'Malicious' ? 'malicious' : (
+            $row['status'] === 'Suspicious' ? 'phishing' : ($row['status'] === 'Safe' ? 'legitimate' : 'unknown')
+        )
+    );
+    $isDemoDomain = $analysis !== null
+        ? !empty($analysis['is_demonstration_domain'])
+        : UrlAnalyzer::isDemonstrationDomain($host);
+
+    $mlPredictionLabel = $analysis['ml_prediction_label'] ?? match ($prediction) {
+        'legitimate' => 'Low Risk (Legitimate)',
+        'phishing'   => 'Suspicious (Phishing)',
+        'malicious'  => 'Malicious',
+        default      => 'Inconclusive'
+    };
+
+    $verificationStatus = $analysis['verification_status'] ?? (
+        $isDemoDomain ? 'Demonstration Domain / Not Verified' : (
+            $row['status'] === 'Unable to Verify' ? 'Unable to Verify' : (
+                ($row['status'] === 'Suspicious' || $row['status'] === 'Malicious') ? 'Flagged Suspicious' : (
+                    $row['status'] === 'Safe' ? 'Verified Clean' : (
+                        !empty($analysis['threat_intel_checked']) ? 'Verified Clean' : 'Unable to Verify'
+                    )
+                )
+            )
+        )
+    );
+
     return [
-        'id'                    => (string)$row['id'],
-        'url'                   => $url,
-        'domain'                => $row['domain'],
-        'status'                => $row['status'],
-        'prediction'            => $row['prediction'] ?? ($row['status'] === 'Suspicious' ? 'phishing' : ($row['status'] === 'Safe' ? 'legitimate' : 'unknown')),
-        'risk_score'            => $row['risk_score'] !== null ? (float)$row['risk_score'] : null,
-        'confidence'            => ($isCalibrated && $rawConf !== null) ? $rawConf : null,
-        'confidence_calibrated' => $isCalibrated,
-        'detection_method'      => $detMethod,
-        'model_name'            => $analysis['model_name'] ?? 'Linear SVM (ONNX)',
-        'isHttps'               => $isHttps,
-        'timestamp'             => $row['formatted_time'] ?: $row['created_at'],
-        'isSaved'               => !empty($row['is_saved']),
-        'details'               => $row['details'],
-        'source'                => $row['source'] ?? 'Manual',
-        'features'              => $features,
-        'risk_indicators'       => $riskIndicators
+        'id'                      => (string)$row['id'],
+        'url'                     => $url,
+        'normalized_url'          => $row['normalized_url'] ?? $url,
+        'domain'                  => $row['domain'],
+        'status'                  => $row['status'],
+        'prediction'              => $prediction,
+        'ml_prediction_label'     => $mlPredictionLabel,
+        'verification_status'     => $verificationStatus,
+        'is_demonstration_domain' => $isDemoDomain,
+        'risk_score'              => $row['risk_score'] !== null ? (float)$row['risk_score'] : null,
+        'confidence'              => ($isCalibrated && $rawConf !== null) ? $rawConf : null,
+        'confidence_calibrated'   => $isCalibrated,
+        'detection_method'        => $detMethod,
+        'model_name'              => $analysis['model_name'] ?? 'Linear SVM (ONNX)',
+        'isHttps'                 => $isHttps,
+        'timestamp'               => $row['formatted_time'] ?: $row['created_at'],
+        'isSaved'                 => !empty($row['is_saved']),
+        'details'                 => $row['details'],
+        'source'                  => $row['source'] ?? 'Manual',
+        'features'                => $features,
+        'risk_indicators'         => $riskIndicators,
+        'xai_reasons'             => $xaiReasons
     ];
 }
 
 /**
- * Runs UrlAnalyzer::analyze(), persists the scan record to MySQL, and returns formatted payload.
+ * Runs UrlAnalyzer::analyze(), deduplicates repeat identical user URLs, persists to MySQL, and returns formatted payload.
  */
-function executeAndPersistUrlScan(PDO $pdo, ?int $userId, string $rawUrl, string $source = 'Manual'): array {
+function executeAndPersistUrlScan(PDO $pdo, int $userId, string $rawUrl, string $source = 'Manual'): array {
     $analysis = UrlAnalyzer::analyze($rawUrl);
+    $prediction = $analysis['prediction'] ?? (
+        $analysis['status'] === 'Malicious' ? 'malicious' : (
+            $analysis['status'] === 'Suspicious' ? 'phishing' : ($analysis['status'] === 'Safe' ? 'legitimate' : 'unknown')
+        )
+    );
+    $detMethod = substr($analysis['detection_method'], 0, 100);
+    $cleanSource = substr($source, 0, 50);
 
-    $stmt = $pdo->prepare("
-        INSERT INTO scans 
-            (user_id, original_url, normalized_url, domain, scan_status, prediction, risk_score, confidence, detection_method, is_https, explanation, source)
-        VALUES 
-            (:user_id, :original_url, :normalized_url, :domain, :scan_status, :prediction, :risk_score, :confidence, :detection_method, :is_https, :explanation, :source)
-    ");
-
-    $stmt->execute([
-        ':user_id'          => $userId,
-        ':original_url'     => $rawUrl,
-        ':normalized_url'   => $analysis['normalized_url'],
-        ':domain'           => $analysis['domain'],
-        ':scan_status'      => $analysis['status'],
-        ':prediction'       => $analysis['prediction'] ?? ($analysis['status'] === 'Suspicious' ? 'phishing' : ($analysis['status'] === 'Safe' ? 'legitimate' : 'unknown')),
-        ':risk_score'       => $analysis['risk_score'],
-        ':confidence'       => $analysis['confidence'],
-        ':detection_method' => substr($analysis['detection_method'], 0, 100),
-        ':is_https'         => $analysis['is_https'] ? 1 : 0,
-        ':explanation'      => $analysis['explanation'],
-        ':source'           => substr($source, 0, 50)
+    // Avoid duplicate scan records for the same user + normalized_url
+    $dupStmt = $pdo->prepare("SELECT id FROM scans WHERE user_id = :user_id AND normalized_url = :normalized_url ORDER BY id DESC LIMIT 1");
+    $dupStmt->execute([
+        ':user_id'        => $userId,
+        ':normalized_url' => $analysis['normalized_url']
     ]);
+    $existing = $dupStmt->fetch();
 
-    $newId = (int)$pdo->lastInsertId();
+    if ($existing) {
+        $newId = (int)$existing['id'];
+        $updStmt = $pdo->prepare("
+            UPDATE scans SET
+                original_url     = :original_url,
+                domain           = :domain,
+                scan_status      = :scan_status,
+                prediction       = :prediction,
+                risk_score       = :risk_score,
+                confidence       = :confidence,
+                detection_method = :detection_method,
+                is_https         = :is_https,
+                explanation      = :explanation,
+                source           = :source,
+                created_at       = CURRENT_TIMESTAMP
+            WHERE id = :id
+        ");
+        $updStmt->execute([
+            ':original_url'     => $rawUrl,
+            ':domain'           => $analysis['domain'],
+            ':scan_status'      => $analysis['status'],
+            ':prediction'       => $prediction,
+            ':risk_score'       => $analysis['risk_score'],
+            ':confidence'       => $analysis['confidence'],
+            ':detection_method' => $detMethod,
+            ':is_https'         => $analysis['is_https'] ? 1 : 0,
+            ':explanation'      => $analysis['explanation'],
+            ':source'           => $cleanSource,
+            ':id'               => $newId
+        ]);
+    } else {
+        $stmt = $pdo->prepare("
+            INSERT INTO scans 
+                (user_id, original_url, normalized_url, domain, scan_status, prediction, risk_score, confidence, detection_method, is_https, explanation, source)
+            VALUES 
+                (:user_id, :original_url, :normalized_url, :domain, :scan_status, :prediction, :risk_score, :confidence, :detection_method, :is_https, :explanation, :source)
+        ");
+
+        $stmt->execute([
+            ':user_id'          => $userId,
+            ':original_url'     => $rawUrl,
+            ':normalized_url'   => $analysis['normalized_url'],
+            ':domain'           => $analysis['domain'],
+            ':scan_status'      => $analysis['status'],
+            ':prediction'       => $prediction,
+            ':risk_score'       => $analysis['risk_score'],
+            ':confidence'       => $analysis['confidence'],
+            ':detection_method' => $detMethod,
+            ':is_https'         => $analysis['is_https'] ? 1 : 0,
+            ':explanation'      => $analysis['explanation'],
+            ':source'           => $cleanSource
+        ]);
+
+        $newId = (int)$pdo->lastInsertId();
+
+        // Persist a security notification in MySQL when a new scan detects a threat
+        if (in_array($analysis['status'], ['Suspicious', 'Malicious'], true)) {
+            $notifTitle = $analysis['status'] === 'Malicious'
+                ? 'Malicious Link Detected'
+                : 'Suspicious Link Detected';
+            $notifMsg = sprintf(
+                '%s scan (%s): %s',
+                $cleanSource ?: 'Scanner',
+                $analysis['status'],
+                $rawUrl
+            );
+            Notification::create($userId, $notifTitle, $notifMsg, 'ALERT');
+        }
+    }
 
     $fetchStmt = $pdo->prepare("
         SELECT 
@@ -121,17 +210,18 @@ function executeAndPersistUrlScan(PDO $pdo, ?int $userId, string $rawUrl, string
 
 function handleScans(string $method, ?int $scanId = null): void {
     $pdo = Database::getConnection();
+    $userId = resolveScanUserId();
     $input = ($method === 'POST') ? ResponseHelper::getJsonInput() : [];
-    $userId = resolveScanUserId($pdo, $input);
 
     // 1. Single scan operations: /api/scans/{id}
     if ($scanId !== null && $scanId > 0) {
         if ($method === 'GET') {
-            $savedJoin = ($userId !== null) ? "AND sl.user_id = :uid_saved" : "";
-            $params = [':id' => $scanId];
-            if ($userId !== null) {
-                $params[':uid_saved'] = $userId;
-            }
+            $savedJoin = "AND sl.user_id = :uid_saved";
+            $params = [
+                ':id'        => $scanId,
+                ':uid'       => $userId,
+                ':uid_saved' => $userId
+            ];
 
             $stmt = $pdo->prepare("
                 SELECT 
@@ -143,7 +233,7 @@ function handleScans(string $method, ?int $scanId = null): void {
                     CASE WHEN sl.id IS NOT NULL THEN 1 ELSE 0 END AS is_saved
                 FROM scans s
                 LEFT JOIN saved_links sl ON s.id = sl.scan_id $savedJoin
-                WHERE s.id = :id
+                WHERE s.id = :id AND s.user_id = :uid
                 LIMIT 1
             ");
             $stmt->execute($params);
@@ -164,7 +254,7 @@ function handleScans(string $method, ?int $scanId = null): void {
                 ResponseHelper::notFound("Scan record not found.");
             }
 
-            if ($userId !== null && $scan['user_id'] !== null && (int)$scan['user_id'] !== $userId) {
+            if ($scan['user_id'] === null || (int)$scan['user_id'] !== $userId) {
                 ResponseHelper::forbidden("You do not have permission to delete this scan record.");
             }
 
@@ -200,18 +290,15 @@ function handleScans(string $method, ?int $scanId = null): void {
             $search = trim($_GET['search'] ?? '');
             $limit = max(1, min(500, (int)($_GET['limit'] ?? 200)));
 
-            $where = [];
-            $params = [];
-
-            if ($userId !== null) {
-                $where[] = "s.user_id = :uid";
-                $params[':uid'] = $userId;
-            }
+            $where = ["s.user_id = :uid"];
+            $params = [':uid' => $userId];
 
             if ($filter === 'Safe') {
                 $where[] = "s.scan_status = 'Safe'";
             } elseif ($filter === 'Suspicious') {
                 $where[] = "s.scan_status = 'Suspicious'";
+            } elseif ($filter === 'Malicious') {
+                $where[] = "s.scan_status = 'Malicious'";
             } elseif ($filter === 'Unable to Verify') {
                 $where[] = "s.scan_status = 'Unable to Verify'";
             }
@@ -223,10 +310,8 @@ function handleScans(string $method, ?int $scanId = null): void {
 
             $whereClause = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
 
-            $savedUserJoin = ($userId !== null) ? "AND sl.user_id = :uid_saved" : "";
-            if ($userId !== null) {
-                $params[':uid_saved'] = $userId;
-            }
+            $savedUserJoin = "AND sl.user_id = :uid_saved";
+            $params[':uid_saved'] = $userId;
 
             $sql = "
                 SELECT 
@@ -255,12 +340,8 @@ function handleScans(string $method, ?int $scanId = null): void {
 
     } elseif ($method === 'DELETE') {
         try {
-            if ($userId !== null) {
-                $delStmt = $pdo->prepare("DELETE FROM scans WHERE user_id = :uid");
-                $delStmt->execute([':uid' => $userId]);
-            } else {
-                $pdo->exec("DELETE FROM scans");
-            }
+            $delStmt = $pdo->prepare("DELETE FROM scans WHERE user_id = :uid");
+            $delStmt->execute([':uid' => $userId]);
             ResponseHelper::json(null, "All scan history cleared successfully");
         } catch (Exception $e) {
             ResponseHelper::error("Failed to clear history: " . $e->getMessage(), 500);
@@ -293,16 +374,17 @@ function handleMessageScan(): void {
         ResponseHelper::error("Message text exceeds maximum allowed length (5000 characters).", 400);
     }
 
-    $userId = resolveScanUserId($pdo, $input);
+    $userId = resolveScanUserId();
 
     try {
-        $extractedUrls = UrlAnalyzer::extractHttpUrls($message, 10);
+        $extractedUrls = UrlAnalyzer::extractMessageCandidateUrls($message, 10);
         $messageAnalysis = UrlAnalyzer::analyzeMessageText($message, count($extractedUrls));
 
         $urlResults = [];
         $hasSuspiciousUrl = false;
         $hasUnverifiedUrl = false;
-        $hasSafeUrl = false;
+        $hasDemoUrl = false;
+        $hasLowRiskMlUrl = false;
 
         foreach ($extractedUrls as $url) {
             if ($saveUrlScans) {
@@ -328,26 +410,68 @@ function handleMessageScan(): void {
             }
 
             $urlResults[] = $scanResult;
-            if (strcasecmp($scanResult['status'], 'Suspicious') === 0) {
+            $uStatus = (string)($scanResult['status'] ?? '');
+            $uVerif = (string)($scanResult['verification_status'] ?? '');
+            $uPred = (string)($scanResult['prediction'] ?? '');
+
+            if (!empty($scanResult['is_demonstration_domain']) || stripos($uVerif, 'Demonstration Domain') !== false) {
+                $hasDemoUrl = true;
+            }
+            if ($uPred === 'legitimate') {
+                $hasLowRiskMlUrl = true;
+            }
+
+            if (strcasecmp($uStatus, 'Suspicious') === 0 || strcasecmp($uStatus, 'Malicious') === 0) {
                 $hasSuspiciousUrl = true;
-            } elseif (strcasecmp($scanResult['status'], 'Safe') === 0) {
-                $hasSafeUrl = true;
-            } else {
+            } elseif (
+                strcasecmp($uStatus, 'Unable to Verify') === 0 ||
+                stripos($uVerif, 'Unable to Verify') !== false ||
+                stripos($uVerif, 'Not Verified') !== false
+            ) {
                 $hasUnverifiedUrl = true;
             }
         }
 
-        // Overall status respects tri-state honesty:
-        // - Suspicious if any extracted URL was flagged by ML OR message has multi-signal High risk
-        // - Unable to Verify if any URL couldn't be verified, or no URLs & Medium scam indicators
-        // - Safe only if extracted URLs were verified Safe and message risk is Low (or no URLs & Low risk -> Unable to Verify if no link to verify)
+        // Task 2 Combined Risk Rules:
+        // 1. If message risk is HIGH -> Suspicious (even if URL ML model predicts Low Risk / Safe).
+        // 2. If URL risk is HIGH (Suspicious/Malicious) -> Suspicious (even if message wording is normal).
+        // 3. If both are LOW and analysis completed without unverified/demo URLs -> Low Risk.
+        // 4. If URL verification is incomplete / demonstration domain / Medium message risk -> Unable to Verify.
         $msgRisk = $messageAnalysis['message_risk_level'];
-        if ($hasSuspiciousUrl || $msgRisk === 'High') {
+        if ($msgRisk === 'High' || $hasSuspiciousUrl) {
             $overallStatus = 'Suspicious';
-        } elseif ($hasUnverifiedUrl || empty($extractedUrls) || $msgRisk === 'Medium') {
+        } elseif ($hasUnverifiedUrl || $hasDemoUrl || $msgRisk === 'Medium') {
             $overallStatus = 'Unable to Verify';
         } else {
-            $overallStatus = 'Safe';
+            $overallStatus = 'Low Risk';
+        }
+
+        $warningTitles = array_map(
+            fn($w) => strtolower(str_replace([' & ', ' / '], [' and ', ' / '], $w['category'])),
+            $messageAnalysis['message_warnings']
+        );
+        $warningSummaryText = !empty($warningTitles) ? implode(', ', $warningTitles) : '';
+
+        if ($msgRisk === 'High' && $hasSuspiciousUrl) {
+            $assessmentReason = "Your message contains suspicious wording ({$warningSummaryText}) and an extracted URL was also flagged as Suspicious by security analysis.";
+        } elseif ($msgRisk === 'High' && $hasDemoUrl) {
+            $assessmentReason = "Your message contains suspicious wording ({$warningSummaryText}). Although the URL model returned a low-risk prediction for a reserved demonstration domain that is not verified safe, the overall message is classified as Suspicious.";
+        } elseif ($msgRisk === 'High' && $hasLowRiskMlUrl) {
+            $assessmentReason = "Your message contains suspicious wording ({$warningSummaryText}). Although the URL model returned a low-risk lexical prediction, high-risk message wording takes precedence and the overall message is classified as Suspicious.";
+        } elseif ($msgRisk === 'High') {
+            $assessmentReason = "Your message contains high-risk suspicious wording ({$warningSummaryText}) even without an embedded link, so the overall assessment is Suspicious.";
+        } elseif ($hasSuspiciousUrl) {
+            $assessmentReason = "Although the message wording appears normal, URL security analysis and the Linear SVM (ONNX) model flagged an extracted link as Suspicious, so the overall message is Suspicious.";
+        } elseif ($hasDemoUrl) {
+            $assessmentReason = "No suspicious wording indicators were detected in your message. However, the extracted URL uses a reserved demonstration domain (Demonstration Domain / Not Verified) and cannot be confirmed safe, so the overall assessment is Unable to Verify.";
+        } elseif ($hasUnverifiedUrl) {
+            $assessmentReason = "No suspicious wording indicators were detected, but external threat intelligence could not verify an extracted URL, so the overall assessment is Unable to Verify.";
+        } elseif ($msgRisk === 'Medium') {
+            $assessmentReason = "Moderate wording warning signals were detected ({$warningSummaryText}). Safety could not be fully verified.";
+        } elseif (empty($extractedUrls)) {
+            $assessmentReason = "No suspicious wording indicators and no URLs were detected in this message. Overall security assessment is Low Risk.";
+        } else {
+            $assessmentReason = "No suspicious wording indicators were detected and all extracted URL(s) passed verification checks. Overall assessment is Low Risk.";
         }
 
         $recommendations = [];
@@ -355,13 +479,18 @@ function handleMessageScan(): void {
             $recommendations[] = "Do NOT tap or open the flagged link(s) inside this message.";
             $recommendations[] = "Never enter passwords, OTP codes, PINs, or payment details from this message.";
             $recommendations[] = "Block the sender and submit the suspicious URL via Report Suspicious Link.";
-        } elseif ($msgRisk === 'High' || $msgRisk === 'Medium') {
-            $recommendations[] = "The wording contains multiple scam/urgency indicators. Independently verify via the organization's official app or website.";
-            $recommendations[] = "Do not share OTP codes or personal data with unsolicited senders.";
+        } elseif ($msgRisk === 'High') {
+            $recommendations[] = "Treat this message as Suspicious due to high-risk scam wording, regardless of any link prediction.";
+            $recommendations[] = "Never share OTP codes, PINs, passwords, or payment details. Verify independently via the organization's official app or website.";
+        } elseif ($hasDemoUrl || $hasUnverifiedUrl) {
+            $recommendations[] = "An ML prediction alone does not verify a URL as safe. Only open unverified or demonstration links if you directly recognize the trusted destination.";
+            $recommendations[] = "Still verify domain spelling before signing in or sharing sensitive details.";
+        } elseif ($msgRisk === 'Medium') {
+            $recommendations[] = "Caution wording was detected in this message. Independently verify the sender before taking any action.";
         } elseif (empty($extractedUrls)) {
-            $recommendations[] = "No HTTP/HTTPS web links were found in this message. Stay alert for callback numbers or unsolicited requests.";
+            $recommendations[] = "No URLs or suspicious scam phrases were detected. Stay vigilant against unexpected personal or payment requests.";
         } else {
-            $recommendations[] = "Extracted link(s) passed Linear SVM (ONNX) verification. Still verify the sender identity before sharing sensitive details.";
+            $recommendations[] = "Extracted link(s) and message wording showed low risk. Always double-check sender identity before entering credentials.";
         }
 
         ResponseHelper::json([
@@ -370,6 +499,7 @@ function handleMessageScan(): void {
             'message_risk_level'   => $msgRisk,
             'message_warnings'     => $messageAnalysis['message_warnings'],
             'overall_status'       => $overallStatus,
+            'assessment_reason'    => $assessmentReason,
             'recommendations'      => $recommendations,
             'privacy_notice'       => 'Message text was inspected in memory only and was not stored in the database.'
         ], "Message scan completed successfully");

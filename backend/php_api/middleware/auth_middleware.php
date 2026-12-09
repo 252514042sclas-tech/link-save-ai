@@ -1,6 +1,6 @@
 <?php
 /**
- * Authentication Middleware
+ * Authentication Middleware (Multi-Device Session Support)
  * LinkSafe AI Backend
  */
 
@@ -8,6 +8,29 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../services/response_helper.php';
 
 class AuthMiddleware {
+    private static bool $tokenTableEnsured = false;
+
+    public static function ensureTokenTable(PDO $pdo): void {
+        if (self::$tokenTableEnsured) {
+            return;
+        }
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS user_tokens (
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                token VARCHAR(64) NOT NULL UNIQUE,
+                created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY idx_user_tokens_uid (user_id),
+                CONSTRAINT fk_user_tokens_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+        self::$tokenTableEnsured = true;
+    }
+
+    public static function getCurrentToken(): ?string {
+        return self::getBearerToken();
+    }
+
     public static function getCurrentUser(): ?array {
         $token = self::getBearerToken();
         if (empty($token)) {
@@ -16,10 +39,27 @@ class AuthMiddleware {
 
         try {
             $pdo = Database::getConnection();
-            $stmt = $pdo->prepare("SELECT id, name, email, auth_token, created_at FROM users WHERE auth_token = :token LIMIT 1");
+            self::ensureTokenTable($pdo);
+
+            // Check multi-session user_tokens table first
+            $stmt = $pdo->prepare("
+                SELECT u.id, u.name, u.email, ut.token AS auth_token, u.created_at
+                FROM user_tokens ut
+                INNER JOIN users u ON u.id = ut.user_id
+                WHERE ut.token = :token
+                LIMIT 1
+            ");
             $stmt->execute([':token' => $token]);
             $user = $stmt->fetch();
-            return $user ?: null;
+            if ($user) {
+                return $user;
+            }
+
+            // Backward-compatible fallback for legacy single-token column
+            $legacy = $pdo->prepare("SELECT id, name, email, auth_token, created_at FROM users WHERE auth_token = :token LIMIT 1");
+            $legacy->execute([':token' => $token]);
+            $row = $legacy->fetch();
+            return $row ?: null;
         } catch (Exception $e) {
             return null;
         }
@@ -69,4 +109,3 @@ class AuthMiddleware {
         return null;
     }
 }
-

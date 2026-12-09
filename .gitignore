@@ -5,6 +5,7 @@
 .env.*
 *.env
 backend/.env
+web-app/.env
 
 /.idea/caches
 /.idea/libraries
@@ -12,14 +13,24 @@ backend/.env
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/vcs.xml
 .DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
-.env
-.env.*
-*.env
-backend/.env
+
+# Web dependencies & build artifacts
+web-app/node_modules/
+web-app/dist/
+web-app/tsconfig.tsbuildinfo
+
+# Python bytecode & local DB backups
+__pycache__/
+*.pyc
+backend/__pycache__/
+backend/database/backups/
+
 

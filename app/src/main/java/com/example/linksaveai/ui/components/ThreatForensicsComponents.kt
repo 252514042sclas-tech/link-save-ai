@@ -31,6 +31,9 @@ fun ScanMetadataCard(
 ) {
     val themeColors = CyberTheme.colors
     val confPercent = (linkItem.confidence * 100).toInt()
+    val riskPercent = linkItem.riskScore?.let { raw ->
+        kotlin.math.round(if (raw <= 1f) raw * 100f else raw).toInt().coerceIn(0, 100)
+    }
 
     Card(
         modifier = modifier
@@ -60,20 +63,43 @@ fun ScanMetadataCard(
             Spacer(modifier = Modifier.height(12.dp))
 
             ForensicMetricRow(Icons.Default.VerifiedUser, "Final Classification", linkItem.status, accentColor)
-            ForensicMetricRow(Icons.Default.Psychology, "ML Model", "Linear SVM (ONNX)", themeColors.textPrimary)
+            if (riskPercent != null) {
+                ForensicMetricRow(Icons.Default.Assessment, "Risk Score", "$riskPercent / 100", accentColor)
+            }
+            if (linkItem.mlPredictionLabel.isNotBlank()) {
+                ForensicMetricRow(Icons.Default.Psychology, "URL ML Model Prediction", linkItem.mlPredictionLabel, themeColors.textPrimary)
+            }
+            if (linkItem.verificationStatus.isNotBlank()) {
+                ForensicMetricRow(Icons.Default.Verified, "URL Verification Status", linkItem.verificationStatus, themeColors.textPrimary)
+            }
+            ForensicMetricRow(
+                Icons.Default.Memory,
+                "Analysis Engine",
+                linkItem.modelName.ifBlank { "Linear SVM (ONNX)" },
+                themeColors.textPrimary
+            )
             ForensicMetricRow(
                 Icons.Default.Shield,
                 "Detection Method",
                 linkItem.detectionMethod.ifBlank { "Linear SVM (ONNX)" },
                 themeColors.textPrimary
             )
-            if (linkItem.hasVerifiedConfidence) {
-                ForensicMetricRow(Icons.Default.Speed, "Calibrated Confidence", "$confPercent%", accentColor)
-            }
+            ForensicMetricRow(
+                Icons.Default.Speed,
+                "Model Confidence",
+                if (linkItem.hasVerifiedConfidence) "$confPercent%" else "Unverified / Heuristic",
+                if (linkItem.hasVerifiedConfidence) accentColor else themeColors.textSecondary
+            )
             ForensicMetricRow(
                 Icons.Default.Language,
                 "Domain",
                 linkItem.domain.ifBlank { "Unresolved" },
+                themeColors.textPrimary
+            )
+            ForensicMetricRow(
+                Icons.Default.Share,
+                "Source App",
+                linkItem.source.ifBlank { "Manual" },
                 themeColors.textPrimary
             )
             ForensicMetricRow(
@@ -127,7 +153,7 @@ fun UrlCharacteristicsCard(
             ForensicMetricRow(
                 Icons.Default.Lock,
                 "Transport Protocol",
-                if (chars.hasHttps) "HTTPS (TLS Encrypted)" else "HTTP (Unencrypted)",
+                if (chars.hasHttps) "HTTPS (Encrypted)" else "HTTP / Unencrypted",
                 if (chars.hasHttps) themeColors.success else themeColors.warning
             )
             ForensicMetricRow(Icons.Default.Straighten, "URL / Domain Length", "${chars.urlLength} / ${chars.domainLength} chars", themeColors.textPrimary)
@@ -136,9 +162,17 @@ fun UrlCharacteristicsCard(
             ForensicMetricRow(
                 Icons.Default.Link,
                 "Shortener / IP Host",
-                "${if (chars.tinyUrl) "Shortener" else "Direct"} • ${if (chars.hasIp) "Raw IP" else "Domain"}",
+                "${if (chars.tinyUrl) "Shortener" else "Direct"} • ${if (chars.hasIp) "Raw IP Host" else "Domain"}",
                 if (chars.tinyUrl || chars.hasIp) themeColors.warning else themeColors.textPrimary
             )
+            if (chars.hasRedirectParam) {
+                ForensicMetricRow(
+                    Icons.Default.OpenInNew,
+                    "Embedded Redirect Param",
+                    chars.redirectTarget?.take(48) ?: "Detected",
+                    themeColors.warning
+                )
+            }
             if (!chars.tld.isNullOrBlank()) {
                 ForensicMetricRow(Icons.Default.Public, "Top-Level Domain", ".${chars.tld}", themeColors.textPrimary)
             }
@@ -158,16 +192,21 @@ fun ModelExplanationAndActionsCard(
     val themeColors = CyberTheme.colors
     val recommendations = when {
         linkItem.isSafe -> listOf(
-            "You may proceed with normal caution; verify the domain stays authentic before entering passwords.",
-            "Avoid reusing passwords across services and keep 2FA enabled on important accounts."
+            "Low risk indicators were observed, though no automated check can guarantee 100% safety.",
+            "Always verify the root domain spelling before entering credentials and keep 2FA enabled."
+        )
+        linkItem.isMalicious -> listOf(
+            "Confirmed malicious evidence was detected — do NOT open this link or download any files.",
+            "If you already tapped it, change affected passwords immediately and run device security checks.",
+            "Block the sender and report the link to help protect other users."
         )
         linkItem.isUnableToVerify -> listOf(
-            "Do NOT assume this link is safe — safety verification was inconclusive.",
+            "Do NOT assume this link is safe — available evidence was insufficient to verify safety.",
             "Navigate to the organization's official website manually instead of tapping this link.",
-            "Do not submit login credentials, OTPs, or payment information on unverified sites."
+            "Do not submit login credentials, OTPs, or payment information on unverified or unsupported sites."
         )
         else -> listOf(
-            "Do NOT open this link or download any files from it.",
+            "Unusual or suspicious indicators were detected — do NOT open this link or download any files.",
             "Never enter passwords, OTP codes, PINs, or financial details.",
             "Block the sender and submit this URL via Report Suspicious Link."
         )
@@ -213,23 +252,24 @@ fun ModelExplanationAndActionsCard(
                 lineHeight = 18.sp
             )
 
-            if (linkItem.riskIndicators.isNotEmpty()) {
+            val xaiList = linkItem.xaiReasons.ifEmpty { linkItem.riskIndicators }.distinct()
+            if (xaiList.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "Verified Structural Indicators:",
+                    text = "Explainable AI (XAI) Reasoning:",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = themeColors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                linkItem.riskIndicators.forEach { indicator ->
+                xaiList.forEach { reason ->
                     Row(
                         modifier = Modifier.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.Top
                     ) {
                         Text("•", color = accentColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(indicator, fontSize = 12.sp, color = themeColors.textSecondary, lineHeight = 16.sp)
+                        Text(reason, fontSize = 12.sp, color = themeColors.textSecondary, lineHeight = 16.sp)
                     }
                 }
             }

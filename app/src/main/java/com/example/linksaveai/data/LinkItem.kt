@@ -14,6 +14,8 @@ data class UrlCharacteristics(
     val subdomainCount: Int = 0,
     val prefixSuffixHyphen: Boolean = false,
     val tinyUrl: Boolean = false,
+    val hasRedirectParam: Boolean = false,
+    val redirectTarget: String? = null,
     val keywordCount: Int = 0,
     val tld: String? = null
 ) {
@@ -41,6 +43,21 @@ data class UrlCharacteristics(
                 "cutt.ly", "rb.gy", "bit.do"
             )
             val isTiny = shorteners.any { host == it || host.endsWith(".$it") }
+            val query = uri?.rawQuery ?: clean.substringAfter("?", "")
+            val redirKeys = listOf("url", "redirect", "redirect_uri", "redirect_url", "next", "target", "dest", "destination", "goto", "return", "return_to", "to", "u", "r")
+            var hasRedir = false
+            var redirTarget: String? = null
+            if (query.isNotBlank()) {
+                for (pair in query.split('&')) {
+                    val k = pair.substringBefore('=').lowercase()
+                    val v = try { java.net.URLDecoder.decode(pair.substringAfter('=', ""), "UTF-8").trim() } catch (_: Exception) { pair.substringAfter('=', "").trim() }
+                    if (k in redirKeys && (v.startsWith("http://", true) || v.startsWith("https://", true))) {
+                        hasRedir = true
+                        redirTarget = v.take(200)
+                        break
+                    }
+                }
+            }
             return UrlCharacteristics(
                 urlLength = clean.length,
                 domainLength = cleanHost.length,
@@ -55,6 +72,8 @@ data class UrlCharacteristics(
                 subdomainCount = subdomains,
                 prefixSuffixHyphen = cleanHost.contains('-'),
                 tinyUrl = isTiny,
+                hasRedirectParam = hasRedir,
+                redirectTarget = redirTarget,
                 keywordCount = 0,
                 tld = tld
             )
@@ -66,7 +85,7 @@ data class LinkItem(
     val id: String,
     val url: String,
     val domain: String,
-    val status: String, // "Safe", "Suspicious", "Unable to Verify", "Legitimate", "Phishing"
+    val status: String, // "Safe", "Suspicious", "Malicious", "Unable to Verify"
     val timestamp: String,
     val isSaved: Boolean = false,
     val details: String = "Scanned using LinkSafe AI Linear SVM ONNX model.",
@@ -77,28 +96,40 @@ data class LinkItem(
     val detectionMethod: String = "Linear SVM (ONNX)",
     val modelName: String = "Linear SVM (ONNX)",
     val prediction: String = "unknown",
+    val mlPredictionLabel: String = "",
+    val verificationStatus: String = "",
+    val isDemonstrationDomain: Boolean = false,
     val source: String = "Manual",
     val characteristics: UrlCharacteristics? = null,
-    val riskIndicators: List<String> = emptyList()
+    val riskIndicators: List<String> = emptyList(),
+    val xaiReasons: List<String> = emptyList()
 ) {
+    val isMalicious: Boolean
+        get() = status.equals("Malicious", ignoreCase = true) ||
+            prediction.equals("malicious", ignoreCase = true)
+
     val isSuspicious: Boolean
         get() = when {
+            isMalicious -> false
             status.equals("Suspicious", ignoreCase = true) || status.equals("Phishing", ignoreCase = true) -> true
             status.equals("Safe", ignoreCase = true) || status.equals("Legitimate", ignoreCase = true) -> false
             status.equals("Unable to Verify", ignoreCase = true) || status.equals("Unverified", ignoreCase = true) -> false
             else -> prediction.equals("phishing", ignoreCase = true)
         }
 
+    val isThreat: Boolean
+        get() = isSuspicious || isMalicious
+
     val isSafe: Boolean
         get() = when {
+            isMalicious || isSuspicious -> false
             status.equals("Safe", ignoreCase = true) || status.equals("Legitimate", ignoreCase = true) -> true
-            status.equals("Suspicious", ignoreCase = true) || status.equals("Phishing", ignoreCase = true) -> false
             status.equals("Unable to Verify", ignoreCase = true) || status.equals("Unverified", ignoreCase = true) -> false
-            else -> prediction.equals("legitimate", ignoreCase = true) && !isSuspicious
+            else -> prediction.equals("legitimate", ignoreCase = true)
         }
 
     val isUnableToVerify: Boolean
-        get() = !isSafe && !isSuspicious
+        get() = !isSafe && !isSuspicious && !isMalicious
 
     /**
      * Confidence percentage is shown ONLY when calibrated/verified from the ML model.
@@ -114,8 +145,29 @@ data class LinkItem(
 
     val displayVerdict: String
         get() = when {
-            isSuspicious -> "Phishing / Suspicious"
-            isSafe -> "Legitimate"
+            isMalicious -> "Malicious"
+            isSuspicious -> "Suspicious"
+            isSafe -> "Safe"
             else -> "Unable to Verify"
         }
+}
+
+/**
+ * Unified Security Score (0-100) formula matching Website `computeSecurityScore` (5..100).
+ */
+fun computeUnifiedSecurityScore(
+    scans: List<LinkItem>,
+    fallbackTotal: Int = 0,
+    fallbackSafe: Int = 0,
+    fallbackThreats: Int = 0
+): Int {
+    val validScans = scans.filterNot { it.status.equals("Not Analysed", ignoreCase = true) }
+    val total = if (validScans.isNotEmpty()) validScans.size else fallbackTotal
+    if (total <= 0) return 100
+    val safe = if (validScans.isNotEmpty()) validScans.count { it.isSafe } else fallbackSafe
+    val threats = if (validScans.isNotEmpty()) validScans.count { it.isThreat } else fallbackThreats
+    val unverified = (total - safe - threats).coerceAtLeast(0)
+    val penalty = (threats.toDouble() / total) * 75.0
+    val unverifiedPenalty = (unverified.toDouble() / total) * 20.0
+    return kotlin.math.round(100.0 - penalty - unverifiedPenalty).toInt().coerceIn(5, 100)
 }

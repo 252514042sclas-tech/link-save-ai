@@ -1,7 +1,7 @@
 package com.example.linksaveai.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -17,12 +17,14 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,7 +41,9 @@ import com.example.linksaveai.ui.theme.*
 
 @Composable
 fun LoginScreen(
-    onLoginClick: (String, String, () -> Unit, (String) -> Unit) -> Unit = { _, _, _, _ -> },
+    initialEmail: String = "",
+    initialRememberMe: Boolean = true,
+    onLoginClick: (String, String, Boolean, (String) -> Unit, (String) -> Unit) -> Unit = { _, _, _, _, _ -> },
     isLoading: Boolean = false,
     errorMessage: String? = null,
     onClearError: () -> Unit = {},
@@ -47,17 +51,76 @@ fun LoginScreen(
     onNavigateToForgotPassword: () -> Unit = {},
     onNavigateToHome: () -> Unit = {}
 ) {
-    var email by remember { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf(initialEmail) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var rememberMe by remember { mutableStateOf(true) }
+    var rememberMe by rememberSaveable { mutableStateOf(initialRememberMe) }
+
+    var inlineEmailError by remember { mutableStateOf<String?>(null) }
+    var inlinePasswordError by remember { mutableStateOf<String?>(null) }
 
     var showSuccessDialog by remember { mutableStateOf(false) }
+    var loggedInUserName by remember { mutableStateOf<String?>(null) }
     var showFailureDialog by remember { mutableStateOf(false) }
     var failureDialogMessage by remember { mutableStateOf("Incorrect email or password. Please try again.") }
 
     val focusManager = LocalFocusManager.current
     val themeColors = CyberTheme.colors
+
+    // Clear any stale ViewModel error when entering LoginScreen cleanly
+    LaunchedEffect(Unit) {
+        onClearError()
+    }
+
+    // Apply pre-filled remembered email once loaded asynchronously if field is still empty
+    LaunchedEffect(initialEmail) {
+        if (initialEmail.isNotBlank() && email.isBlank()) {
+            email = initialEmail
+        }
+    }
+
+    val submitLogin = {
+        if (!isLoading) {
+            focusManager.clearFocus()
+            val cleanEmail = email.trim()
+            email = cleanEmail
+
+            var hasValidationError = false
+            if (cleanEmail.isEmpty()) {
+                inlineEmailError = "Please enter your email address."
+                hasValidationError = true
+            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+                inlineEmailError = "Please enter a valid email address."
+                hasValidationError = true
+            } else {
+                inlineEmailError = null
+            }
+
+            if (password.isEmpty()) {
+                inlinePasswordError = "Please enter your password."
+                hasValidationError = true
+            } else {
+                inlinePasswordError = null
+            }
+
+            if (!hasValidationError) {
+                onClearError()
+                onLoginClick(
+                    cleanEmail,
+                    password,
+                    rememberMe,
+                    { userName ->
+                        loggedInUserName = userName
+                        showSuccessDialog = true
+                    },
+                    { err ->
+                        failureDialogMessage = err.ifBlank { "Incorrect email or password. Please try again." }
+                        showFailureDialog = true
+                    }
+                )
+            }
+        }
+    }
 
     CyberBackground {
         Column(
@@ -65,8 +128,8 @@ fun LoginScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -113,7 +176,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Inline error alert if passed externally
+            // Inline error alert if passed externally while failure dialog isn't active
             if (!errorMessage.isNullOrBlank() && !showFailureDialog) {
                 Surface(
                     color = themeColors.dangerContainer,
@@ -137,9 +200,15 @@ fun LoginScreen(
                 value = email,
                 onValueChange = {
                     email = it
+                    inlineEmailError = null
                     if (!errorMessage.isNullOrBlank()) {
                         onClearError()
                     }
+                },
+                enabled = !isLoading,
+                isError = inlineEmailError != null,
+                supportingText = inlineEmailError?.let { msg ->
+                    { Text(text = msg, color = themeColors.danger, fontSize = 12.sp) }
                 },
                 label = { Text("Email Address", color = themeColors.textSecondary) },
                 placeholder = { Text("name@example.com", color = themeColors.textMuted) },
@@ -156,14 +225,17 @@ fun LoginScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = themeColors.accentCyan,
                     unfocusedBorderColor = themeColors.border,
+                    errorBorderColor = themeColors.danger,
                     focusedTextColor = themeColors.textPrimary,
                     unfocusedTextColor = themeColors.textPrimary,
                     focusedContainerColor = themeColors.inputContainer,
-                    unfocusedContainerColor = themeColors.inputContainer
+                    unfocusedContainerColor = themeColors.inputContainer,
+                    errorContainerColor = themeColors.inputContainer
                 ),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next,
+                    autoCorrectEnabled = false
                 ),
                 keyboardActions = KeyboardActions(
                     onNext = { focusManager.moveFocus(FocusDirection.Down) }
@@ -177,9 +249,15 @@ fun LoginScreen(
                 value = password,
                 onValueChange = {
                     password = it
+                    inlinePasswordError = null
                     if (!errorMessage.isNullOrBlank()) {
                         onClearError()
                     }
+                },
+                enabled = !isLoading,
+                isError = inlinePasswordError != null,
+                supportingText = inlinePasswordError?.let { msg ->
+                    { Text(text = msg, color = themeColors.danger, fontSize = 12.sp) }
                 },
                 label = { Text("Password", color = themeColors.textSecondary) },
                 placeholder = { Text("Enter your password", color = themeColors.textMuted) },
@@ -192,7 +270,10 @@ fun LoginScreen(
                 },
                 trailingIcon = {
                     val image = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    IconButton(
+                        onClick = { passwordVisible = !passwordVisible },
+                        enabled = !isLoading
+                    ) {
                         Icon(
                             imageVector = image,
                             contentDescription = if (passwordVisible) "Hide password" else "Show password",
@@ -207,32 +288,45 @@ fun LoginScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = themeColors.accentCyan,
                     unfocusedBorderColor = themeColors.border,
+                    errorBorderColor = themeColors.danger,
                     focusedTextColor = themeColors.textPrimary,
                     unfocusedTextColor = themeColors.textPrimary,
                     focusedContainerColor = themeColors.inputContainer,
-                    unfocusedContainerColor = themeColors.inputContainer
+                    unfocusedContainerColor = themeColors.inputContainer,
+                    errorContainerColor = themeColors.inputContainer
                 ),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
+                    imeAction = ImeAction.Done,
+                    autoCorrectEnabled = false
                 ),
                 keyboardActions = KeyboardActions(
-                    onDone = { focusManager.clearFocus() }
+                    onDone = { submitLogin() }
                 )
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Remember Me and Forgot Password
+            // Remember Me (full row clickable) and Forgot Password
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(
+                            enabled = !isLoading,
+                            role = Role.Checkbox
+                        ) { rememberMe = !rememberMe }
+                        .padding(end = 8.dp)
+                ) {
                     Checkbox(
                         checked = rememberMe,
-                        onCheckedChange = { rememberMe = it },
+                        onCheckedChange = null,
+                        enabled = !isLoading,
                         colors = CheckboxDefaults.colors(
                             checkedColor = themeColors.accentCyan,
                             checkmarkColor = if (themeColors.isDark) CyberDark else Color.White,
@@ -248,6 +342,7 @@ fun LoginScreen(
 
                 TextButton(
                     onClick = onNavigateToForgotPassword,
+                    enabled = !isLoading,
                     contentPadding = PaddingValues(0.dp)
                 ) {
                     Text(
@@ -264,26 +359,7 @@ fun LoginScreen(
             // Sign In Button
             CyberButton(
                 text = "Sign In",
-                onClick = {
-                    focusManager.clearFocus()
-                    val cleanEmail = email.trim()
-                    if (cleanEmail.isEmpty() || password.isEmpty()) {
-                        failureDialogMessage = "Please enter both your email address and password."
-                        showFailureDialog = true
-                        return@CyberButton
-                    }
-                    onLoginClick(
-                        cleanEmail,
-                        password,
-                        {
-                            showSuccessDialog = true
-                        },
-                        { err ->
-                            failureDialogMessage = err.ifBlank { "Incorrect email or password. Please try again." }
-                            showFailureDialog = true
-                        }
-                    )
-                },
+                onClick = { submitLogin() },
                 isLoading = isLoading,
                 useGradient = true
             )
@@ -300,7 +376,10 @@ fun LoginScreen(
                     color = themeColors.textSecondary,
                     fontSize = 14.sp
                 )
-                TextButton(onClick = onNavigateToSignUp) {
+                TextButton(
+                    onClick = onNavigateToSignUp,
+                    enabled = !isLoading
+                ) {
                     Text(
                         text = "Create Account",
                         color = themeColors.accentCyan,
@@ -314,6 +393,7 @@ fun LoginScreen(
 
     if (showSuccessDialog) {
         LoginSuccessDialog(
+            userName = loggedInUserName,
             onContinue = {
                 showSuccessDialog = false
                 onNavigateToHome()
@@ -326,12 +406,10 @@ fun LoginScreen(
             message = failureDialogMessage,
             onTryAgain = {
                 showFailureDialog = false
-                password = ""
                 onClearError()
             },
             onDismiss = {
                 showFailureDialog = false
-                password = ""
                 onClearError()
             }
         )

@@ -21,12 +21,22 @@ import androidx.compose.ui.unit.sp
 import com.example.linksaveai.ui.components.CyberBackground
 import com.example.linksaveai.ui.theme.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 @Composable
-fun SplashScreen(onNavigateToWelcome: () -> Unit = {}) {
+fun SplashScreen(
+    isReady: Boolean = true,
+    onNavigateToWelcome: () -> Unit = {}
+) {
+    val currentIsReady by rememberUpdatedState(isReady)
+    val currentOnNavigate by rememberUpdatedState(onNavigateToWelcome)
+
     LaunchedEffect(Unit) {
-        delay(2000L)
-        onNavigateToWelcome()
+        delay(900L)
+        if (!currentIsReady) {
+            snapshotFlow { currentIsReady }.first { it }
+        }
+        currentOnNavigate()
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")

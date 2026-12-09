@@ -47,7 +47,7 @@ fun SuspiciousResultScreen(
                 .navigationBarsPadding()
         ) {
             CyberTopAppBar(
-                title = "Threat Intercepted",
+                title = if (linkItem.isMalicious) "Malicious Threat Confirmed" else "Suspicious Threat Detected",
                 onBack = onHome
             )
 
@@ -94,10 +94,11 @@ fun SuspiciousResultScreen(
                     color = themeColor.copy(alpha = if (themeColors.isDark) 0.15f else 0.12f),
                     border = BorderStroke(1.dp, themeColor.copy(alpha = 0.5f))
                 ) {
-                    val badgeLabel = if (linkItem.hasVerifiedConfidence) {
-                        "SUSPICIOUS • LINEAR SVM ${confPercent}% CONFIDENCE"
-                    } else {
-                        "PHISHING / SUSPICIOUS THREAT QUARANTINED"
+                    val badgeLabel = when {
+                        linkItem.isMalicious && linkItem.hasVerifiedConfidence -> "MALICIOUS • CONFIRMED THREAT (${confPercent}%)"
+                        linkItem.isMalicious -> "MALICIOUS • CONFIRMED THREAT"
+                        linkItem.hasVerifiedConfidence -> "SUSPICIOUS • LINEAR SVM ${confPercent}% CONFIDENCE"
+                        else -> "SUSPICIOUS • UNUSUAL / RISKY INDICATORS"
                     }
                     Text(
                         text = badgeLabel,
@@ -110,7 +111,7 @@ fun SuspiciousResultScreen(
                 }
 
                 Text(
-                    text = "Phishing Threat Quarantined",
+                    text = if (linkItem.isMalicious) "Confirmed Malicious Link" else "Suspicious Link Detected",
                     fontSize = 21.sp,
                     fontWeight = FontWeight.Bold,
                     color = themeColors.textPrimary,

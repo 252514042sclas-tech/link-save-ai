@@ -29,11 +29,9 @@ try {
         ResponseHelper::error("Invalid email address or password.", 401);
     }
 
-    $token = $user['auth_token'];
-    if (empty($token)) {
-        $token = Security::generateToken();
-        User::updateToken((int)$user['id'], $token);
-    }
+    // Issue a distinct session token per login so Web and Android remain independent
+    $token = Security::generateToken();
+    User::addSessionToken((int)$user['id'], $token);
 
     ResponseHelper::json([
         'user' => [

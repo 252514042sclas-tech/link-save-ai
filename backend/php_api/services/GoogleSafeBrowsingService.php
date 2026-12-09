@@ -57,13 +57,14 @@ class GoogleSafeBrowsingService {
         }
 
         curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => json_encode($payload),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-            CURLOPT_TIMEOUT_MS     => (int)($this->timeout * 1000),
+            CURLOPT_POST              => true,
+            CURLOPT_POSTFIELDS        => json_encode($payload),
+            CURLOPT_RETURNTRANSFER    => true,
+            CURLOPT_FOLLOWLOCATION    => false,
+            CURLOPT_HTTPHEADER        => ['Content-Type: application/json'],
+            CURLOPT_TIMEOUT_MS        => (int)($this->timeout * 1000),
             CURLOPT_CONNECTTIMEOUT_MS => 800,
-            CURLOPT_SSL_VERIFYPEER => true
+            CURLOPT_SSL_VERIFYPEER    => true
         ]);
 
         $response = curl_exec($ch);
@@ -75,24 +76,33 @@ class GoogleSafeBrowsingService {
             if (!empty($data['matches'])) {
                 $match = $data['matches'][0];
                 $threatType = $match['threatType'] ?? 'MALICIOUS';
+                $reason = "Threat intelligence match found: Flagged by Google Safe Browsing ($threatType).";
                 return [
-                    'flagged'          => true,
-                    'status'           => 'Suspicious',
-                    'risk_score'       => 0.98,
-                    'confidence'       => 0.99,
-                    'detection_method' => 'Google Safe Browsing v4',
-                    'threat_type'      => $threatType,
-                    'explanation'      => "Flagged by Google Safe Browsing as $threatType."
+                    'flagged'               => true,
+                    'status'                => 'Malicious',
+                    'prediction'            => 'malicious',
+                    'risk_score'            => 0.98,
+                    'confidence'            => 0.99,
+                    'confidence_calibrated' => true,
+                    'detection_method'      => 'Google Safe Browsing v4',
+                    'threat_type'           => $threatType,
+                    'explanation'           => $reason,
+                    'risk_indicators'       => [$reason],
+                    'xai_reasons'           => [$reason]
                 ];
             }
-            // Explicitly safe according to Google database
+            // No matches in threat database -> indicate low risk, never guarantee safe
             return [
-                'flagged'          => false,
-                'status'           => 'Safe',
-                'risk_score'       => 0.01,
-                'confidence'       => 0.95,
-                'detection_method' => 'Google Safe Browsing v4',
-                'explanation'      => 'Verified clear of malware and deceptive content by Google Safe Browsing.'
+                'flagged'               => false,
+                'status'                => 'Safe',
+                'prediction'            => 'legitimate',
+                'risk_score'            => 0.05,
+                'confidence'            => 0.95,
+                'confidence_calibrated' => true,
+                'detection_method'      => 'Google Safe Browsing v4',
+                'explanation'           => 'Available threat intelligence checks found no active malware or social-engineering flags.',
+                'risk_indicators'       => [],
+                'xai_reasons'           => ['No active matches found in Google Safe Browsing threat feed']
             ];
         }
 

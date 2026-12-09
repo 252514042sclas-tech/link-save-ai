@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -26,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap
 object NotificationAlertManager {
     private const val TAG = "NotificationAlertMgr"
 
-    const val CHANNEL_SECURITY_ALERTS = "linksafe_security_alerts_v3"
+    const val CHANNEL_SECURITY_ALERTS = "linksafe_security_alerts_v4"
     const val CHANNEL_MONITORING_INFO = "linksafe_monitoring_info"
 
     const val ACTION_VIEW_ANALYSIS = "com.example.linksaveai.ACTION_VIEW_ANALYSIS"
@@ -115,13 +116,28 @@ object NotificationAlertManager {
             }
 
             if (vibrator != null && vibrator.hasVibrator()) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val vibrationEffect = VibrationEffect.createWaveform(
                         VIBRATION_PATTERN,
                         intArrayOf(0, 255, 0, 255, 0, 255),
                         -1 // No repeat
                     )
-                    vibrator.vibrate(vibrationEffect)
+                    val attrs = VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_NOTIFICATION)
+                        .build()
+                    vibrator.vibrate(vibrationEffect, attrs)
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val vibrationEffect = VibrationEffect.createWaveform(
+                        VIBRATION_PATTERN,
+                        intArrayOf(0, 255, 0, 255, 0, 255),
+                        -1 // No repeat
+                    )
+                    val audioAttrs = AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(vibrationEffect, audioAttrs)
                 } else {
                     @Suppress("DEPRECATION")
                     vibrator.vibrate(VIBRATION_PATTERN, -1)
@@ -165,7 +181,10 @@ object NotificationAlertManager {
         url: String,
         sourceApp: String,
         scanItem: LinkItem,
-        force: Boolean = false
+        force: Boolean = false,
+        alertTitle: String? = null,
+        alertSummary: String? = null,
+        scamIndicators: List<String> = emptyList()
     ) {
         val targetContext = context ?: appContext ?: return
 
@@ -188,6 +207,8 @@ object NotificationAlertManager {
         // Ensure channels are present
         createNotificationChannels(targetContext)
 
+        val targetRoute = if (scanItem.isUnableToVerify) "unable_to_verify_result" else "suspicious_result"
+
         // Intent for clicking the notification
         val clickIntent = Intent(targetContext, MainActivity::class.java).apply {
             action = ACTION_VIEW_ANALYSIS
@@ -198,7 +219,7 @@ object NotificationAlertManager {
             putExtra(EXTRA_SCAN_PREDICTION, scanItem.prediction)
             putExtra(EXTRA_SCAN_DETAILS, scanItem.details)
             putExtra(EXTRA_SOURCE_APP, sourceApp)
-            putExtra(EXTRA_TARGET_ROUTE, "suspicious_result")
+            putExtra(EXTRA_TARGET_ROUTE, targetRoute)
         }
 
         val requestCode = url.hashCode()
@@ -219,7 +240,7 @@ object NotificationAlertManager {
             putExtra(EXTRA_SCAN_PREDICTION, scanItem.prediction)
             putExtra(EXTRA_SCAN_DETAILS, scanItem.details)
             putExtra(EXTRA_SOURCE_APP, sourceApp)
-            putExtra(EXTRA_TARGET_ROUTE, "suspicious_result")
+            putExtra(EXTRA_TARGET_ROUTE, targetRoute)
         }
 
         val pendingViewAnalysisIntent = PendingIntent.getActivity(
@@ -231,14 +252,25 @@ object NotificationAlertManager {
 
         val truncatedUrl = if (url.length > 55) url.take(52) + "..." else url
         val confPercent = (scanItem.confidence * 100).toInt()
+        val finalTitle = alertTitle?.takeIf { it.isNotBlank() } ?: "LinkSafe AI – Security Alert"
+        val finalSummary = alertSummary?.takeIf { it.isNotBlank() }
+            ?: "Warning! A potentially dangerous phishing link has been detected."
+        val classificationLabel = when {
+            scanItem.isMalicious || scanItem.prediction.equals("malicious", true) -> "Malicious"
+            scanItem.isUnableToVerify -> "Unable to Verify (Suspicious Context)"
+            else -> "Phishing (Suspicious)"
+        }
 
         val bigTextContent = buildString {
-            append("Warning! A potentially dangerous phishing link has been detected.\n\n")
+            append(finalSummary).append("\n\n")
             append("• Source Application: ").append(sourceApp).append("\n")
             append("• Detected URL: ").append(truncatedUrl).append("\n")
-            append("• Classification: Phishing (Suspicious)\n")
-            append("• ML Model: ").append(scanItem.detectionMethod)
-            if (confPercent > 0) {
+            append("• Classification: ").append(classificationLabel).append("\n")
+            if (scamIndicators.isNotEmpty()) {
+                append("• Scam Indicators: ").append(scamIndicators.joinToString(", ")).append("\n")
+            }
+            append("• Engine: ").append(scanItem.detectionMethod)
+            if (confPercent > 0 && scanItem.confidenceCalibrated) {
                 append(" (${confPercent}% Confidence)")
             }
         }
@@ -247,19 +279,20 @@ object NotificationAlertManager {
 
         val notification = NotificationCompat.Builder(targetContext, CHANNEL_SECURITY_ALERTS)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("LinkSafe AI – Security Alert")
-            .setContentText("Warning! A potentially dangerous phishing link has been detected.")
+            .setContentTitle(finalTitle)
+            .setContentText(finalSummary)
             .setSubText(sourceApp)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigTextContent))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(false)
             .setContentIntent(pendingClickIntent)
             .setColor(Color.RED)
             .setSound(soundUri)
             .setVibrate(VIBRATION_PATTERN)
-            .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_LIGHTS)
+            .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_LIGHTS)
             .addAction(
                 R.mipmap.ic_launcher,
                 "View Analysis",

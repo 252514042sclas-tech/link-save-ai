@@ -9,8 +9,8 @@ require_once __DIR__ . '/../middleware/auth_middleware.php';
 require_once __DIR__ . '/../services/response_helper.php';
 
 function handleNotifications(string $method, ?int $id = null, ?string $subAction = null): void {
-    $currentUser = AuthMiddleware::getCurrentUser();
-    $userId = $currentUser ? (int)$currentUser['id'] : null;
+    $currentUser = AuthMiddleware::requireAuth();
+    $userId = (int)$currentUser['id'];
 
     switch ($method) {
         case 'GET':

@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.linksaveai.data.SessionManager
 import com.example.linksaveai.ui.components.LinkSafeBottomBar
 import com.example.linksaveai.ui.screens.*
 import com.example.linksaveai.viewmodel.LinkSafeViewModel
@@ -21,31 +22,19 @@ fun LinkSafeNavGraph() {
     val viewModel: LinkSafeViewModel = viewModel()
     val context = LocalContext.current
 
+    // Trigger asynchronous Keystore & local storage initialization off the main thread once
+    LaunchedEffect(Unit) {
+        viewModel.initializeAppState(context)
+    }
+
     val isAuthenticated by viewModel.isAuthenticated.collectAsState()
-    val history by viewModel.scanHistory.collectAsState()
-    val savedLinks by viewModel.savedLinks.collectAsState()
-    val dashboardData by viewModel.dashboardData.collectAsState()
-    val userProfile by viewModel.userProfile.collectAsState()
-    val userSettings by viewModel.userSettings.collectAsState()
-    val themeMode by viewModel.themeMode.collectAsState()
+    val isSessionReady by viewModel.isSessionReady.collectAsState()
+    val isAuthLoading by viewModel.isAuthLoading.collectAsState()
     val selectedResult by viewModel.selectedScanResult.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
+    val currentScanSource by viewModel.currentScanSource.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
-
-    // Notification Link Interception
-    val latestCapturedLink by viewModel.latestDetectedNotificationLink.collectAsState()
-    val detectedNotificationLinks by viewModel.detectedNotificationLinks.collectAsState()
-    val isNotificationAccessEnabled by viewModel.isNotificationAccessEnabled.collectAsState()
-
-    // Notifications, Tips, Learning, FAQs
-    val notifications by viewModel.notifications.collectAsState()
-    val securityTips by viewModel.securityTips.collectAsState()
-    val learningArticles by viewModel.learningArticles.collectAsState()
-    val learningCategories by viewModel.learningCategories.collectAsState()
-    val faqs by viewModel.faqs.collectAsState()
-
-    var historyFilter by remember { mutableStateOf("All") }
 
     val pendingAlertScanResult by viewModel.pendingAlertScanResult.collectAsState()
     LaunchedEffect(pendingAlertScanResult) {
@@ -63,41 +52,32 @@ fun LinkSafeNavGraph() {
         }
     }
 
-    val navigateToBottomTab: (String) -> Unit = { route ->
-        val target = when (route) {
-            Screen.Home.route -> 0
-            Screen.Scanner.route -> 1
-            Screen.ScanHistory.route -> 2
-            Screen.Alerts.route -> 3
-            Screen.Settings.route -> 4
-            else -> 0
-        }
-        viewModel.selectMainTab(target)
-        navController.navigate(Screen.Home.route) {
-            popUpTo(Screen.Home.route) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
-
     NavHost(
         navController = navController,
         startDestination = Screen.Splash.route
     ) {
         composable(Screen.Splash.route) {
             SplashScreen(
+                isReady = isSessionReady,
                 onNavigateToWelcome = {
                     val pending = viewModel.pendingAlertScanResult.value
                     if (pending != null) {
                         viewModel.selectScanItem(pending)
-                        val target = if (pending.status == "Safe") Screen.SafeResult.route else Screen.SuspiciousResult.route
+                        val target = when {
+                            pending.isSafe -> Screen.SafeResult.route
+                            pending.isUnableToVerify -> Screen.UnableToVerifyResult.route
+                            else -> Screen.SuspiciousResult.route
+                        }
                         navController.navigate(target) {
                             popUpTo(Screen.Splash.route) { inclusive = true }
                         }
                         viewModel.clearPendingAlertScanResult()
                     } else {
-                        // If already logged in, skip welcome/login and go straight to home
-                        val destination = if (isAuthenticated) Screen.Home.route else Screen.Welcome.route
+                        val destination = if (isAuthenticated || SessionManager.isLoggedIn()) {
+                            Screen.Home.route
+                        } else {
+                            Screen.Welcome.route
+                        }
                         navController.navigate(destination) {
                             popUpTo(Screen.Splash.route) { inclusive = true }
                         }
@@ -118,22 +98,27 @@ fun LinkSafeNavGraph() {
         }
         composable(Screen.Login.route) {
             var loginError by remember { mutableStateOf<String?>(null) }
+            val rememberedEmail = remember(isSessionReady) { SessionManager.getRememberedEmail().orEmpty() }
+            val rememberedFlag = remember(isSessionReady) { SessionManager.isRememberMeEnabled() }
             LoginScreen(
-                isLoading = isLoading,
-                errorMessage = loginError ?: errorMessage,
+                initialEmail = rememberedEmail,
+                initialRememberMe = rememberedFlag,
+                isLoading = isAuthLoading,
+                errorMessage = loginError,
                 onClearError = {
                     loginError = null
                     viewModel.clearError()
                 },
-                onLoginClick = { email, pass, onSuccess, onFailure ->
+                onLoginClick = { email, pass, rememberMe, onSuccess, onFailure ->
                     loginError = null
                     viewModel.clearError()
                     viewModel.login(
                         email = email,
                         pass = pass,
-                        onSuccess = {
+                        rememberMe = rememberMe,
+                        onSuccess = { userName ->
                             loginError = null
-                            onSuccess()
+                            onSuccess(userName)
                         },
                         onError = { err ->
                             loginError = err
@@ -145,7 +130,8 @@ fun LinkSafeNavGraph() {
                 onNavigateToForgotPassword = { navController.navigate(Screen.ForgotPassword.route) },
                 onNavigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             )
@@ -153,7 +139,7 @@ fun LinkSafeNavGraph() {
         composable(Screen.SignUp.route) {
             var signUpError by remember { mutableStateOf<String?>(null) }
             SignUpScreen(
-                isLoading = isLoading,
+                isLoading = isAuthLoading,
                 errorMessage = signUpError ?: errorMessage,
                 onSignUpClick = { name, email, pass, onSuccess, onFailure ->
                     signUpError = null
@@ -175,14 +161,15 @@ fun LinkSafeNavGraph() {
                 onNavigateToLogin = { navController.popBackStack() },
                 onNavigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.SignUp.route) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             )
         }
         composable(Screen.ForgotPassword.route) {
             ForgotPasswordScreen(
-                isLoading = isLoading,
+                isLoading = isAuthLoading,
                 onBack = { navController.popBackStack() },
                 onSubmitReset = { email, onSuccess, onError ->
                     viewModel.forgotPassword(
@@ -213,7 +200,7 @@ fun LinkSafeNavGraph() {
             ScanningProgressScreen(
                 url = currentUrl,
                 onScanFinished = {
-                    viewModel.scanUrl(currentUrl) { item ->
+                    viewModel.scanUrl(currentUrl, source = currentScanSource) { item ->
                         val route = when {
                             item.status.equals("Safe", ignoreCase = true) -> Screen.SafeResult.route
                             item.status.equals("Unable to Verify", ignoreCase = true) -> Screen.UnableToVerifyResult.route
@@ -348,6 +335,7 @@ fun LinkSafeNavGraph() {
             )
         }
         composable(Screen.SavedLinks.route) {
+            val savedLinks by viewModel.savedLinks.collectAsState()
             SavedLinksScreen(
                 savedLinks = savedLinks,
                 onBack = { navController.popBackStack() },
@@ -358,6 +346,7 @@ fun LinkSafeNavGraph() {
             )
         }
         composable(Screen.SecurityTips.route) {
+            val securityTips by viewModel.securityTips.collectAsState()
             // Fetch tips from API when screen opens; falls back to cached state
             LaunchedEffect(Unit) { viewModel.fetchSecurityTips() }
             SecurityTipsScreen(
@@ -379,6 +368,7 @@ fun LinkSafeNavGraph() {
             val isAccessGranted by viewModel.isNotificationAccessEnabled.collectAsState()
             val detectedLinks by viewModel.detectedNotificationLinks.collectAsState()
             val securityAlerts by viewModel.securityAlerts.collectAsState()
+            val history by viewModel.scanHistory.collectAsState()
 
             ThreatRadarScreen(
                 radarStatus = radarStatus,
@@ -416,7 +406,11 @@ fun LinkSafeNavGraph() {
                     onScanAgain = { url ->
                         viewModel.updateCurrentUrl(url)
                         viewModel.scanUrl(url) { res ->
-                            val route = if (res.status == "Safe") Screen.SafeResult.route else Screen.SuspiciousResult.route
+                            val route = when {
+                                res.status.equals("Safe", ignoreCase = true) || res.status.equals("Low Risk", ignoreCase = true) -> Screen.SafeResult.route
+                                res.status.equals("Unable to Verify", ignoreCase = true) -> Screen.UnableToVerifyResult.route
+                                else -> Screen.SuspiciousResult.route
+                            }
                             navController.navigate(route)
                         }
                     }
@@ -431,7 +425,11 @@ fun LinkSafeNavGraph() {
                     onScanAgain = { url ->
                         viewModel.updateCurrentUrl(url)
                         viewModel.scanUrl(url) { res ->
-                            val route = if (res.status == "Safe") Screen.SafeResult.route else Screen.SuspiciousResult.route
+                            val route = when {
+                                res.status.equals("Safe", ignoreCase = true) || res.status.equals("Low Risk", ignoreCase = true) -> Screen.SafeResult.route
+                                res.status.equals("Unable to Verify", ignoreCase = true) -> Screen.UnableToVerifyResult.route
+                                else -> Screen.SuspiciousResult.route
+                            }
                             navController.navigate(route)
                         }
                     },
@@ -440,6 +438,7 @@ fun LinkSafeNavGraph() {
             }
         }
         composable(Screen.NotificationCenter.route) {
+            val notifications by viewModel.notifications.collectAsState()
             LaunchedEffect(Unit) { viewModel.fetchNotifications() }
             NotificationCenterScreen(
                 notifications = notifications,
@@ -447,15 +446,62 @@ fun LinkSafeNavGraph() {
                 onBack = { navController.popBackStack() }
             )
         }
+        composable(Screen.IncomingLinks.route) {
+            val incomingItems by viewModel.incomingLinks.collectAsState()
+            val pendingIncomingCount by viewModel.pendingIncomingCount.collectAsState()
+            val isIncomingLoading by viewModel.isIncomingLoading.collectAsState()
+            val scanningKey by viewModel.scanningIncomingKey.collectAsState()
+            val isUserMonitoringEnabled by viewModel.isUserMonitoringEnabled.collectAsState()
+            val isNotificationAccessEnabled by viewModel.isNotificationAccessEnabled.collectAsState()
+
+            LaunchedEffect(Unit) {
+                viewModel.checkNotificationAccess(context)
+                viewModel.fetchIncomingLinks()
+            }
+
+            IncomingLinksScreen(
+                items = incomingItems,
+                pendingCount = pendingIncomingCount,
+                isLoading = isIncomingLoading,
+                scanningItemKey = scanningKey,
+                isPermissionGranted = isNotificationAccessEnabled,
+                isMonitoringEnabled = isUserMonitoringEnabled,
+                onBack = { navController.popBackStack() },
+                onRefresh = { viewModel.fetchIncomingLinks() },
+                onScanItem = { item ->
+                    viewModel.scanIncomingItem(item)
+                },
+                onSaveItem = { item ->
+                    viewModel.saveIncomingItem(item)
+                },
+                onDeleteItem = { item ->
+                    viewModel.deleteIncomingItem(item)
+                },
+                onClearAll = { viewModel.clearAllIncomingLinks() },
+                onOpenMonitoringSetup = {
+                    navController.navigate(Screen.NotificationMonitoringSetup.route)
+                },
+                onToggleMonitoring = { enabled ->
+                    viewModel.toggleUserMonitoring(context, enabled)
+                }
+            )
+        }
         composable(Screen.NotificationMonitoringSetup.route) {
-            NotificationMonitoringSetupScreen(onBack = { navController.popBackStack() })
+            NotificationMonitoringSetupScreen(
+                onBack = { navController.popBackStack() },
+                onOpenIncomingLinks = { navController.navigate(Screen.IncomingLinks.route) }
+            )
         }
         composable(Screen.DetectedLinkAlert.route) {
             DetectedLinkAlertScreen(
                 onCheckLink = { url ->
                     viewModel.updateCurrentUrl(url)
                     viewModel.scanUrl(url) { item ->
-                        val route = if (item.status == "Safe") Screen.SafeResult.route else Screen.SuspiciousResult.route
+                        val route = when {
+                            item.isSafe -> Screen.SafeResult.route
+                            item.isUnableToVerify -> Screen.UnableToVerifyResult.route
+                            else -> Screen.SuspiciousResult.route
+                        }
                         navController.navigate(route)
                     }
                 },
@@ -490,6 +536,8 @@ fun LinkSafeNavGraph() {
             SecurityTipsDetailsScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.LearningCenter.route) {
+            val learningArticles by viewModel.learningArticles.collectAsState()
+            val learningCategories by viewModel.learningCategories.collectAsState()
             LaunchedEffect(Unit) { viewModel.fetchLearningArticles() }
             LearningCenterScreen(
                 articles = learningArticles,
@@ -499,6 +547,7 @@ fun LinkSafeNavGraph() {
             )
         }
         composable(Screen.EditProfile.route) {
+            val userProfile by viewModel.userProfile.collectAsState()
             EditProfileScreen(
                 currentProfile = userProfile,
                 isLoading = isLoading,
@@ -514,6 +563,8 @@ fun LinkSafeNavGraph() {
         composable(Screen.PrivacyData.route) {
             val userMonitoringEnabled by viewModel.isUserMonitoringEnabled.collectAsState()
             val lastMonitoringActivity by viewModel.lastMonitoringActivity.collectAsState()
+            val isNotificationAccessEnabled by viewModel.isNotificationAccessEnabled.collectAsState()
+            val latestCapturedLink by viewModel.latestDetectedNotificationLink.collectAsState()
             LaunchedEffect(Unit) { viewModel.checkNotificationAccess(context) }
             PrivacyDataScreen(
                 isNotificationAccessGranted = isNotificationAccessEnabled,
@@ -530,6 +581,7 @@ fun LinkSafeNavGraph() {
             AboutLinkSafeScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.HelpFaq.route) {
+            val faqs by viewModel.faqs.collectAsState()
             LaunchedEffect(Unit) { viewModel.fetchFaqs() }
             HelpFaqScreen(
                 faqs = faqs,
@@ -546,12 +598,14 @@ fun LinkSafeNavGraph() {
             )
         }
         composable(Screen.ScanSummary.route) {
+            val history by viewModel.scanHistory.collectAsState()
             ScanSummaryScreen(
                 history = history,
                 onBack = { navController.popBackStack() }
             )
         }
         composable(Screen.WeeklySecurityReport.route) {
+            val history by viewModel.scanHistory.collectAsState()
             WeeklySecurityReportScreen(
                 history = history,
                 onBack = { navController.popBackStack() },

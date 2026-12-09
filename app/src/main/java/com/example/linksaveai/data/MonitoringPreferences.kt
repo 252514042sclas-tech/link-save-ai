@@ -6,9 +6,17 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+data class MonitoredAppCategory(
+    val key: String,
+    val label: String,
+    val description: String,
+    val packagePrefixes: List<String>
+)
+
 /**
  * Privacy-preserving preferences for Notification Monitoring:
- * - Stores ONLY user ON/OFF monitoring toggle and lightweight metadata (last activity time & source app).
+ * - Stores user ON/OFF master toggle, per-app monitoring selections, optional custom HTTPS server URL,
+ *   and lightweight metadata (last activity time & source app).
  * - Never stores OTPs, passwords, or full notification message bodies.
  */
 object MonitoringPreferences {
@@ -16,6 +24,74 @@ object MonitoringPreferences {
     private const val KEY_MONITORING_ENABLED = "monitoring_enabled"
     private const val KEY_LAST_ACTIVITY_MILLIS = "last_activity_millis"
     private const val KEY_LAST_ACTIVITY_SOURCE = "last_activity_source"
+    private const val KEY_APP_PREFIX = "app_enabled_"
+    private const val KEY_CUSTOM_SERVER_URL = "custom_server_https_url"
+    private const val KEY_PUSH_ALERTS_ENABLED = "push_notification_alerts_enabled"
+
+    val MONITORED_APP_CATEGORIES = listOf(
+        MonitoredAppCategory(
+            key = "whatsapp",
+            label = "WhatsApp & WA Business",
+            description = "com.whatsapp, com.whatsapp.w4b",
+            packagePrefixes = listOf("com.whatsapp")
+        ),
+        MonitoredAppCategory(
+            key = "instagram",
+            label = "Instagram",
+            description = "com.instagram.android",
+            packagePrefixes = listOf("com.instagram.android")
+        ),
+        MonitoredAppCategory(
+            key = "telegram",
+            label = "Telegram & Telegram X",
+            description = "org.telegram.messenger, org.thunderdog.challegram",
+            packagePrefixes = listOf("org.telegram", "org.thunderdog.challegram")
+        ),
+        MonitoredAppCategory(
+            key = "facebook",
+            label = "Facebook & Messenger",
+            description = "com.facebook.katana, com.facebook.orca",
+            packagePrefixes = listOf("com.facebook")
+        ),
+        MonitoredAppCategory(
+            key = "chrome",
+            label = "Google Chrome & Browsers",
+            description = "Chrome, Edge, Brave, Firefox, Samsung Internet",
+            packagePrefixes = listOf(
+                "com.android.chrome",
+                "com.chrome",
+                "org.mozilla.firefox",
+                "com.microsoft.emmx",
+                "com.brave.browser",
+                "com.opera.browser",
+                "com.sec.android.app.sbrowser"
+            )
+        ),
+        MonitoredAppCategory(
+            key = "sms",
+            label = "SMS & Messages",
+            description = "Google Messages, Samsung Messages, System MMS",
+            packagePrefixes = listOf(
+                "com.google.android.apps.messaging",
+                "com.samsung.android.messaging",
+                "com.android.mms",
+                "com.motorola.messaging",
+                "com.sonyericsson.conversations"
+            )
+        ),
+        MonitoredAppCategory(
+            key = "email",
+            label = "Gmail & Email Clients",
+            description = "com.google.android.gm & mail apps",
+            packagePrefixes = listOf("com.google.android.gm")
+        ),
+        MonitoredAppCategory(
+            key = "other",
+            label = "Other Supported Apps",
+            description = "Slack, Discord, Skype, Viber, Truecaller, Test Events",
+            packagePrefixes = listOf("com.discord", "com.slack", "com.microsoft.teams", "com.skype", "com.viber", "com.truecaller", "com.android.shell")
+        )
+    )
 
     private var prefs: SharedPreferences? = null
 
@@ -38,6 +114,58 @@ object MonitoringPreferences {
 
     fun setMonitoringEnabled(enabled: Boolean, context: Context? = null) {
         sp(context)?.edit()?.putBoolean(KEY_MONITORING_ENABLED, enabled)?.apply()
+    }
+
+    fun arePushAlertsEnabled(context: Context? = null): Boolean {
+        return sp(context)?.getBoolean(KEY_PUSH_ALERTS_ENABLED, true) ?: true
+    }
+
+    fun setPushAlertsEnabled(enabled: Boolean, context: Context? = null) {
+        sp(context)?.edit()?.putBoolean(KEY_PUSH_ALERTS_ENABLED, enabled)?.apply()
+    }
+
+    fun isAppCategoryEnabled(categoryKey: String, context: Context? = null): Boolean {
+        return sp(context)?.getBoolean(KEY_APP_PREFIX + categoryKey, true) ?: true
+    }
+
+    fun setAppCategoryEnabled(categoryKey: String, enabled: Boolean, context: Context? = null) {
+        sp(context)?.edit()?.putBoolean(KEY_APP_PREFIX + categoryKey, enabled)?.apply()
+    }
+
+    fun getCategoryKeyForPackage(packageName: String): String {
+        val lower = packageName.lowercase(Locale.ROOT)
+        for (cat in MONITORED_APP_CATEGORIES) {
+            if (cat.packagePrefixes.any { prefix -> lower.startsWith(prefix) || lower.contains(prefix) }) {
+                return cat.key
+            }
+        }
+        if (lower.contains("sms") || lower.contains("mms") || lower.contains("message") || lower.contains("messaging")) {
+            return "sms"
+        }
+        if (lower.contains("mail")) {
+            return "email"
+        }
+        return "other"
+    }
+
+    fun isPackageAllowedByUser(packageName: String, context: Context? = null): Boolean {
+        val categoryKey = getCategoryKeyForPackage(packageName)
+        return isAppCategoryEnabled(categoryKey, context)
+    }
+
+    fun getCustomServerHttpsUrl(context: Context? = null): String? {
+        return sp(context)?.getString(KEY_CUSTOM_SERVER_URL, null)?.trim()?.ifBlank { null }
+    }
+
+    fun setCustomServerHttpsUrl(url: String?, context: Context? = null) {
+        val clean = url?.trim()?.ifBlank { null }
+        val editor = sp(context)?.edit() ?: return
+        if (clean == null) {
+            editor.remove(KEY_CUSTOM_SERVER_URL)
+        } else {
+            editor.putString(KEY_CUSTOM_SERVER_URL, clean)
+        }
+        editor.apply()
     }
 
     fun recordActivity(sourceApp: String, context: Context? = null) {

@@ -12,8 +12,9 @@ require_once __DIR__ . '/../../models/User.php';
 handleCors();
 
 $user = AuthMiddleware::getCurrentUser();
+$token = AuthMiddleware::getCurrentToken();
 if ($user) {
-    User::updateToken((int)$user['id'], null);
+    User::revokeSessionToken((int)$user['id'], $token);
 }
 
 ResponseHelper::json(null, "Successfully logged out");

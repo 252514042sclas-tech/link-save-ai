@@ -51,9 +51,13 @@ function handleAuth(string $action, string $method): void {
 
         $pdo->beginTransaction();
         try {
+            AuthMiddleware::ensureTokenTable($pdo);
             $insertStmt = $pdo->prepare("INSERT INTO users (name, email, password_hash, auth_token) VALUES (:name, :email, :hash, :token)");
             $insertStmt->execute([':name' => $name, ':email' => $email, ':hash' => $passwordHash, ':token' => $authToken]);
             $userId = (int)$pdo->lastInsertId();
+
+            $pdo->prepare("INSERT INTO user_tokens (user_id, token) VALUES (:uid, :token)")
+                ->execute([':uid' => $userId, ':token' => $authToken]);
 
             $settingsStmt = $pdo->prepare("INSERT INTO user_settings (user_id, notifications_enabled, auto_scan_clipboard, dark_mode_enabled) VALUES (:uid, 1, 0, 0)");
             $settingsStmt->execute([':uid' => $userId]);
@@ -85,10 +89,14 @@ function handleAuth(string $action, string $method): void {
             ResponseHelper::error("Invalid email address or password.", 401);
         }
 
-        $token = $user['auth_token'];
-        if (empty($token)) {
-            $token = bin2hex(random_bytes(32));
-            $pdo->prepare("UPDATE users SET auth_token = :t WHERE id = :id")->execute([':t' => $token, ':id' => $user['id']]);
+        AuthMiddleware::ensureTokenTable($pdo);
+        $token = bin2hex(random_bytes(32));
+        $pdo->prepare("INSERT INTO user_tokens (user_id, token) VALUES (:uid, :token)")
+            ->execute([':uid' => $user['id'], ':token' => $token]);
+
+        if (empty($user['auth_token'])) {
+            $pdo->prepare("UPDATE users SET auth_token = :t WHERE id = :id")
+                ->execute([':t' => $token, ':id' => $user['id']]);
         }
 
         ResponseHelper::json([
@@ -97,9 +105,14 @@ function handleAuth(string $action, string $method): void {
         ], "Login successful");
 
     } elseif ($action === 'logout') {
+        AuthMiddleware::ensureTokenTable($pdo);
+        $currentToken = AuthMiddleware::getCurrentToken();
         $user = AuthMiddleware::getCurrentUser();
-        if ($user) {
-            $pdo->prepare("UPDATE users SET auth_token = NULL WHERE id = :id")->execute([':id' => $user['id']]);
+        if ($user && !empty($currentToken)) {
+            $pdo->prepare("DELETE FROM user_tokens WHERE user_id = :id AND token = :token")
+                ->execute([':id' => $user['id'], ':token' => $currentToken]);
+            $pdo->prepare("UPDATE users SET auth_token = NULL WHERE id = :id AND auth_token = :token")
+                ->execute([':id' => $user['id'], ':token' => $currentToken]);
         }
         ResponseHelper::json(null, "Successfully logged out");
 

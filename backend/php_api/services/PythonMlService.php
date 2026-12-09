@@ -46,6 +46,7 @@ class PythonMlService {
             CURLOPT_POST              => true,
             CURLOPT_POSTFIELDS        => $payload,
             CURLOPT_RETURNTRANSFER    => true,
+            CURLOPT_FOLLOWLOCATION    => false,
             CURLOPT_HTTPHEADER        => [
                 'Content-Type: application/json',
                 'Accept: application/json'
@@ -60,20 +61,25 @@ class PythonMlService {
 
         if ($httpCode === 200 && !empty($response)) {
             $data = json_decode($response, true);
-            if (is_array($data) && !empty($data['success'])) {
+            if (is_array($data)) {
                 $riskStatus = $data['risk_status'] ?? $data['status'] ?? 'Unable to Verify';
-                $prediction = $data['prediction'] ?? ($riskStatus === 'Suspicious' ? 'phishing' : ($riskStatus === 'Safe' ? 'legitimate' : 'unknown'));
+                $prediction = $data['prediction'] ?? (
+                    $riskStatus === 'Malicious' ? 'malicious' : (
+                        $riskStatus === 'Suspicious' ? 'phishing' : ($riskStatus === 'Safe' ? 'legitimate' : 'unknown')
+                    )
+                );
                 $confidenceCalibrated = !empty($data['confidence_calibrated']);
                 $confidence = (isset($data['confidence']) && is_numeric($data['confidence']) && (float)$data['confidence'] > 0)
                     ? (float)$data['confidence']
                     : null;
 
+                $isMalicious = ($riskStatus === 'Malicious' || $prediction === 'malicious');
                 $isSuspicious = ($riskStatus === 'Suspicious' || $prediction === 'phishing');
                 $isSafe = ($riskStatus === 'Safe' || $prediction === 'legitimate');
 
                 $riskScore = null;
                 if ($confidence !== null) {
-                    if ($isSuspicious) {
+                    if ($isMalicious || $isSuspicious) {
                         $riskScore = round($confidence, 2);
                     } elseif ($isSafe) {
                         $riskScore = round(1.0 - $confidence, 2);
@@ -81,13 +87,13 @@ class PythonMlService {
                 }
 
                 $explanation = $data['message'] ?? $data['explanation'] ?? (
-                    $isSuspicious
-                        ? "Classified as phishing by Linear SVM ONNX model."
-                        : ($isSafe ? "Classified as legitimate by Linear SVM ONNX model." : "Safety verification inconclusive.")
+                    ($isMalicious || $isSuspicious)
+                        ? "Flagged by Linear SVM ONNX model."
+                        : ($isSafe ? "Available evidence indicates low risk via Linear SVM ONNX model." : "Safety verification inconclusive.")
                 );
 
                 return [
-                    'flagged'               => $isSuspicious,
+                    'flagged'               => ($isMalicious || $isSuspicious),
                     'status'                => $riskStatus,
                     'prediction'            => $prediction,
                     'confidence'            => $confidence,
@@ -97,7 +103,8 @@ class PythonMlService {
                     'model_name'            => $data['model_name'] ?? 'pirocheto/phishing-url-detection',
                     'explanation'           => $explanation,
                     'features'              => $data['features'] ?? null,
-                    'risk_indicators'       => $data['risk_indicators'] ?? null
+                    'risk_indicators'       => $data['risk_indicators'] ?? null,
+                    'xai_reasons'           => $data['xai_reasons'] ?? ($data['risk_indicators'] ?? null)
                 ];
             }
         }

@@ -90,6 +90,7 @@ fun MainPagerScreen(
     val dashboardData by viewModel.dashboardData.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
+    val currentScanSource by viewModel.currentScanSource.collectAsState()
     var activityFilter by remember { mutableStateOf("All") }
 
     val userProfile by viewModel.userProfile.collectAsState()
@@ -112,6 +113,7 @@ fun MainPagerScreen(
     val isNotificationAccessEnabled by viewModel.isNotificationAccessEnabled.collectAsState()
     val isUserMonitoringEnabled by viewModel.isUserMonitoringEnabled.collectAsState()
     val lastMonitoringActivity by viewModel.lastMonitoringActivity.collectAsState()
+    val pendingIncomingCount by viewModel.pendingIncomingCount.collectAsState()
 
     // Real-time continuous float for 1:1 fluid tracking with dragging / swiping
     val continuousPosition = (pagerState.currentPage.toFloat() + pagerState.currentPageOffsetFraction)
@@ -162,7 +164,7 @@ fun MainPagerScreen(
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
-                beyondViewportPageCount = 1
+                beyondViewportPageCount = 0
             ) { page ->
                 when (page) {
                     0 -> {
@@ -180,7 +182,7 @@ fun MainPagerScreen(
                                 navController.navigate(Screen.SuspiciousResult.route)
                             },
                             onScanUrlClicked = { url ->
-                                viewModel.updateCurrentUrl(url)
+                                viewModel.updateCurrentUrl(url, "Manual")
                                 navController.navigate(Screen.ScanningProgress.route)
                             },
                             onNavigateToScanner = {
@@ -210,6 +212,10 @@ fun MainPagerScreen(
                                 viewModel.setScannerMode("message")
                                 coroutineScope.launch { pagerState.animateScrollToPage(1) }
                             },
+                            onNavigateToIncomingLinks = {
+                                navController.navigate(Screen.IncomingLinks.route)
+                            },
+                            pendingIncomingCount = pendingIncomingCount,
                             onNavigateToReports = {
                                 viewModel.clearReportPrefill()
                                 navController.navigate(Screen.ReportLink.route)
@@ -243,13 +249,20 @@ fun MainPagerScreen(
                     1 -> {
                         UrlScannerScreen(
                             initialUrl = currentUrl,
+                            scanSource = currentScanSource,
                             initialMode = scannerInitialMode,
                             onModeConsumed = { /* preserved while user stays on Scan tab */ },
                             onBack = {
                                 coroutineScope.launch { pagerState.animateScrollToPage(0) }
                             },
                             onStartScan = { url ->
-                                viewModel.updateCurrentUrl(url)
+                                val sourceForScan = if (url.trim() == currentUrl.trim() && currentScanSource != "Manual") currentScanSource else "Manual"
+                                viewModel.updateCurrentUrl(url, sourceForScan)
+                                navController.navigate(Screen.ScanningProgress.route)
+                            },
+                            onStartScanWithSource = { url, source ->
+                                val resolvedSource = source.ifBlank { "Manual" }
+                                viewModel.updateCurrentUrl(url, resolvedSource)
                                 navController.navigate(Screen.ScanningProgress.route)
                             },
                             recentScans = history,

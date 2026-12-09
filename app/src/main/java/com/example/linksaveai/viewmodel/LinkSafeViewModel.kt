@@ -1,5 +1,6 @@
 package com.example.linksaveai.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.linksaveai.data.*
@@ -9,6 +10,7 @@ import com.example.linksaveai.service.NotificationAlertManager
 import com.example.linksaveai.service.SharedLinkHolder
 import com.example.linksaveai.util.NotificationPermissionHelper
 import com.example.linksaveai.util.UrlExtractor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LinkSafeViewModel(
     private val repository: LinkSafeRepository = LinkSafeRepository()
@@ -29,9 +32,18 @@ class LinkSafeViewModel(
     private val _isAuthenticated = MutableStateFlow(SessionManager.isLoggedIn())
     val isAuthenticated: StateFlow<Boolean> = _isAuthenticated.asStateFlow()
 
+    private val _isSessionReady = MutableStateFlow(SessionManager.isReady())
+    val isSessionReady: StateFlow<Boolean> = _isSessionReady.asStateFlow()
+
+    private val _isAuthLoading = MutableStateFlow(false)
+    val isAuthLoading: StateFlow<Boolean> = _isAuthLoading.asStateFlow()
+
     // ─── Scanner ─────────────────────────────────────────────────────────────
     private val _currentUrl = MutableStateFlow("")
     val currentUrl: StateFlow<String> = _currentUrl.asStateFlow()
+
+    private val _currentScanSource = MutableStateFlow("Manual")
+    val currentScanSource: StateFlow<String> = _currentScanSource.asStateFlow()
 
     private val _scannerInitialMode = MutableStateFlow("url") // "url" or "message"
     val scannerInitialMode: StateFlow<String> = _scannerInitialMode.asStateFlow()
@@ -114,6 +126,10 @@ class LinkSafeViewModel(
     private val _notifications = MutableStateFlow<List<NotificationDto>>(emptyList())
     val notifications: StateFlow<List<NotificationDto>> = _notifications.asStateFlow()
 
+    // ─── Threat Intel Engine Status ───────────────────────────────────────────
+    private val _intelEnginesStatus = MutableStateFlow<Map<String, IntelEngineStatusDto>>(emptyMap())
+    val intelEnginesStatus: StateFlow<Map<String, IntelEngineStatusDto>> = _intelEnginesStatus.asStateFlow()
+
     // ─── Security Tips ────────────────────────────────────────────────────────
     private val _securityTips = MutableStateFlow<List<SecurityTipDto>>(emptyList())
     val securityTips: StateFlow<List<SecurityTipDto>> = _securityTips.asStateFlow()
@@ -155,6 +171,18 @@ class LinkSafeViewModel(
     private val _isRadarInspecting = MutableStateFlow(false)
     val isRadarInspecting: StateFlow<Boolean> = _isRadarInspecting.asStateFlow()
 
+    private val _incomingLinks = MutableStateFlow<List<CapturedLinkItem>>(emptyList())
+    val incomingLinks: StateFlow<List<CapturedLinkItem>> = _incomingLinks.asStateFlow()
+
+    private val _pendingIncomingCount = MutableStateFlow(0)
+    val pendingIncomingCount: StateFlow<Int> = _pendingIncomingCount.asStateFlow()
+
+    private val _isIncomingLoading = MutableStateFlow(false)
+    val isIncomingLoading: StateFlow<Boolean> = _isIncomingLoading.asStateFlow()
+
+    private val _scanningIncomingKey = MutableStateFlow<String?>(null)
+    val scanningIncomingKey: StateFlow<String?> = _scanningIncomingKey.asStateFlow()
+
     val radarMonitoringStatus: StateFlow<String> = kotlinx.coroutines.flow.combine(
         _isNotificationAccessEnabled,
         _isUserMonitoringEnabled,
@@ -170,37 +198,92 @@ class LinkSafeViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, "Permission Required")
 
     private var syncJob: Job? = null
+    private var appStateInitialized = false
 
     init {
-        // Load persisted captured links & spam history
-        val savedCaptured = CapturedLinkStorage.getCapturedLinks()
-        _detectedNotificationLinks.value = savedCaptured
-        _latestDetectedNotificationLink.value = savedCaptured.firstOrNull { !it.isAnalysed } ?: savedCaptured.firstOrNull()
-        _spamHistory.value = SpamHistoryStorage.getSpamRecords()
-        fetchSecurityAlerts()
-
-        // Register listener for notifications and sharesheet
+        // Register lightweight in-memory listeners only; keep storage/Keystore I/O off the main thread.
         SharedLinkHolder.listener = { url, source ->
             handleSharedOrCapturedUrl(url, source)
         }
-        // Register listener for automatically analyzed URLs from background ML notification service
+        SharedLinkHolder.incomingLinkListener = { captured ->
+            viewModelScope.launch(Dispatchers.IO) {
+                val updatedLinks = CapturedLinkStorage.getCapturedLinks()
+                _detectedNotificationLinks.value = updatedLinks
+                _latestDetectedNotificationLink.value = captured
+                fetchIncomingLinks()
+            }
+        }
         SharedLinkHolder.analysisListener = { item, source ->
             handleAnalyzedUrl(item, source)
         }
-        // Register listener for opening suspicious result when user clicks notification
         SharedLinkHolder.openScanResultListener = { item ->
             openScanResultFromAlert(item)
         }
-        // Handle pending result if app was launched via notification click
         SharedLinkHolder.pendingOpenResult?.let { pending ->
             openScanResultFromAlert(pending)
             SharedLinkHolder.pendingOpenResult = null
         }
-        // Fetch live real-time data immediately on app launch
-        refreshAll()
-        // Start continuous real-time sync loop
+        SharedLinkHolder.pendingCapturedLink?.let { (url, source) ->
+            handleSharedOrCapturedUrl(url, source)
+            SharedLinkHolder.pendingCapturedLink = null
+        }
         startRealTimeSync()
     }
+
+    /**
+     * Loads SessionManager (Android Keystore) and local SharedPreferences/Gson caches on Dispatchers.IO,
+     * then populates dashboard/sync data only if authenticated.
+     */
+    fun initializeAppState(context: Context) {
+        if (appStateInitialized) return
+        appStateInitialized = true
+        val appCtx = context.applicationContext
+        viewModelScope.launch {
+            val (loggedIn, captured, spam, alerts) = withContext(Dispatchers.IO) {
+                SessionManager.ensureInitialized(appCtx)
+                CapturedLinkStorage.init(appCtx)
+                SpamHistoryStorage.init(appCtx)
+                SecurityAlertStorage.init(appCtx)
+                val links = CapturedLinkStorage.getCapturedLinks()
+                val spamList = SpamHistoryStorage.getSpamRecords()
+                var alertList = SecurityAlertStorage.getAlerts()
+                if (alertList.isEmpty() && spamList.isNotEmpty()) {
+                    spamList.forEach { record ->
+                        SecurityAlertStorage.saveAlert(SecurityAlert.fromSpamRecord(record, isRead = false))
+                    }
+                    alertList = SecurityAlertStorage.getAlerts()
+                }
+                LoadedInitialState(
+                    loggedIn = SessionManager.isLoggedIn(),
+                    capturedLinks = links,
+                    spamRecords = spamList,
+                    securityAlerts = alertList
+                )
+            }
+
+            _detectedNotificationLinks.value = captured
+            _latestDetectedNotificationLink.value = captured.firstOrNull { !it.isAnalysed } ?: captured.firstOrNull()
+            if (_incomingLinks.value.isEmpty()) {
+                _incomingLinks.value = captured
+                _pendingIncomingCount.value = captured.count { it.status.equals("Pending", ignoreCase = true) }
+            }
+            _spamHistory.value = spam
+            _securityAlerts.value = mergeLocalAndServerAlerts(alerts, _notifications.value)
+            _isAuthenticated.value = loggedIn
+            _isSessionReady.value = true
+
+            if (loggedIn) {
+                refreshAll()
+            }
+        }
+    }
+
+    private data class LoadedInitialState(
+        val loggedIn: Boolean,
+        val capturedLinks: List<CapturedLinkItem>,
+        val spamRecords: List<SpamRecord>,
+        val securityAlerts: List<SecurityAlert>
+    )
 
     fun startRealTimeSync() {
         syncJob?.cancel()
@@ -210,7 +293,10 @@ class LinkSafeViewModel(
                 try {
                     if (SessionManager.isLoggedIn()) {
                         fetchDashboard()
+                        fetchScanHistorySilent()
+                        fetchSavedLinks()
                         fetchNotifications()
+                        fetchIncomingLinks()
                     }
                 } catch (_: Exception) {}
             }
@@ -218,7 +304,10 @@ class LinkSafeViewModel(
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
-    fun updateCurrentUrl(url: String) { _currentUrl.value = url }
+    fun updateCurrentUrl(url: String, source: String = "Manual") {
+        _currentUrl.value = url
+        _currentScanSource.value = source.ifBlank { "Manual" }
+    }
     fun setScannerMode(mode: String) { _scannerInitialMode.value = mode }
     fun selectScanItem(item: LinkItem) { _selectedScanResult.value = item }
     fun clearError() { _errorMessage.value = null }
@@ -251,7 +340,7 @@ class LinkSafeViewModel(
                 listOf(item) + existing.filter { it.url != item.url }
             }
             _currentUrl.value = item.url
-            if (item.isSuspicious) {
+            if (item.isThreat) {
                 recordSpamDetection(item, sourceApp = source)
                 _latestDetectedNotificationLink.value = CapturedLinkItem(
                     url = item.url,
@@ -262,26 +351,34 @@ class LinkSafeViewModel(
                 )
             }
             fetchDashboard()
+            fetchSecurityAlerts()
         }
     }
 
     fun refreshAll() {
-        fetchDashboard()
-        fetchScanHistory()
         fetchSecurityTips()
         fetchLearningArticles()
         fetchFaqs()
+        fetchIntelStatus()
         if (SessionManager.isLoggedIn()) {
+            fetchDashboard()
+            fetchScanHistory()
             fetchSavedLinks()
             fetchProfile()
             fetchSettings()
             fetchNotifications()
+            fetchSecurityAlerts()
             fetchMyReports()
+            fetchIncomingLinks()
+        } else {
+            _securityAlerts.value = SecurityAlertStorage.getAlerts()
+            _incomingLinks.value = CapturedLinkStorage.getCapturedLinks()
         }
     }
 
     // ─── 1. Dashboard ─────────────────────────────────────────────────────────
     fun fetchDashboard() {
+        if (!SessionManager.isLoggedIn()) return
         viewModelScope.launch {
             when (val res = repository.getDashboard()) {
                 is Resource.Success -> { _dashboardData.value = res.data }
@@ -293,6 +390,7 @@ class LinkSafeViewModel(
 
     // ─── 2. Scan History & Spam History ───────────────────────────────────────
     fun fetchScanHistory(filter: String = "All") {
+        if (!SessionManager.isLoggedIn()) return
         viewModelScope.launch {
             _isLoading.value = true
             when (val res = repository.getScans(filter = if (filter == "All") null else filter)) {
@@ -305,6 +403,19 @@ class LinkSafeViewModel(
                 is Resource.Loading -> {}
             }
             _isLoading.value = false
+        }
+    }
+
+    private fun fetchScanHistorySilent() {
+        if (!SessionManager.isLoggedIn()) return
+        viewModelScope.launch {
+            when (val res = repository.getScans(filter = null)) {
+                is Resource.Success -> {
+                    _scanHistory.value = res.data
+                    syncSuspiciousItemsToSpamHistory(res.data)
+                }
+                else -> {}
+            }
         }
     }
 
@@ -325,7 +436,7 @@ class LinkSafeViewModel(
     private fun syncSuspiciousItemsToSpamHistory(items: List<LinkItem>) {
         var updated = false
         for (item in items) {
-            if (!item.isSafe && item.isSuspicious) {
+            if (!item.isSafe && item.isThreat) {
                 val record = SpamRecord.fromLinkItem(item)
                 if (record != null) {
                     SpamHistoryStorage.saveSpamRecord(record)
@@ -347,6 +458,39 @@ class LinkSafeViewModel(
     }
 
     // ─── 2b. Security Alerts ──────────────────────────────────────────────────
+    private fun mergeLocalAndServerAlerts(
+        localAlerts: List<SecurityAlert>,
+        serverNotifications: List<NotificationDto>
+    ): List<SecurityAlert> {
+        val serverAlerts = serverNotifications.map { SecurityAlert.fromNotificationDto(it) }
+        val serverByUrl = serverAlerts
+            .filter { it.detectedUrl.startsWith("http", ignoreCase = true) }
+            .associateBy { it.detectedUrl.trim().trimEnd('/').lowercase() }
+
+        val mergedLocal = localAlerts.map { local ->
+            val key = local.detectedUrl.trim().trimEnd('/').lowercase()
+            val matchingServer = serverByUrl[key]
+            if (matchingServer != null && matchingServer.isRead && !local.isRead) {
+                local.copy(isRead = true)
+            } else {
+                local
+            }
+        }
+
+        val existingKeys = mergedLocal
+            .map { it.detectedUrl.trim().trimEnd('/').lowercase() }
+            .toMutableSet()
+        val existingIds = mergedLocal.map { it.id }.toMutableSet()
+
+        val additions = serverAlerts.filter { server ->
+            val key = server.detectedUrl.trim().trimEnd('/').lowercase()
+            val isNewId = existingIds.add(server.id)
+            val isNewUrl = !server.detectedUrl.startsWith("http", ignoreCase = true) || existingKeys.add(key)
+            isNewId && isNewUrl
+        }
+        return mergedLocal + additions
+    }
+
     fun fetchSecurityAlerts() {
         var alerts = SecurityAlertStorage.getAlerts()
         // If security alerts storage is freshly initialized, seed from existing authentic spam detections
@@ -360,7 +504,23 @@ class LinkSafeViewModel(
                 alerts = SecurityAlertStorage.getAlerts()
             }
         }
-        _securityAlerts.value = alerts
+        _securityAlerts.value = mergeLocalAndServerAlerts(alerts, _notifications.value)
+
+        if (SessionManager.isLoggedIn()) {
+            viewModelScope.launch {
+                when (val res = repository.getNotifications()) {
+                    is Resource.Success -> {
+                        _notifications.value = res.data
+                        _securityAlerts.value = mergeLocalAndServerAlerts(
+                            SecurityAlertStorage.getAlerts(),
+                            res.data
+                        )
+                    }
+                    is Resource.Error -> {}
+                    is Resource.Loading -> {}
+                }
+            }
+        }
     }
 
     fun recordSecurityAlert(item: LinkItem, sourceApp: String = "Scanner", originalMessage: String = "") {
@@ -371,27 +531,66 @@ class LinkSafeViewModel(
             isRead = false
         ) ?: return
         SecurityAlertStorage.saveAlert(alert)
-        _securityAlerts.value = SecurityAlertStorage.getAlerts()
+        _securityAlerts.value = mergeLocalAndServerAlerts(
+            SecurityAlertStorage.getAlerts(),
+            _notifications.value
+        )
     }
 
     fun markAlertAsRead(alertId: String) {
         SecurityAlertStorage.markAsRead(alertId)
-        _securityAlerts.value = SecurityAlertStorage.getAlerts()
+        val targetAlert = _securityAlerts.value.firstOrNull { it.id == alertId }
+        _securityAlerts.value = _securityAlerts.value.map {
+            if (it.id == alertId) it.copy(isRead = true) else it
+        }
+        val directServerId = alertId.removePrefix("api_").takeIf { alertId.startsWith("api_") }?.toIntOrNull()
+        val matchingServerIds = buildList {
+            if (directServerId != null) add(directServerId)
+            val targetUrl = targetAlert?.detectedUrl?.trim()?.trimEnd('/')?.lowercase()
+            if (!targetUrl.isNullOrBlank()) {
+                _notifications.value.forEach { dto ->
+                    val dtoUrl = SecurityAlert.fromNotificationDto(dto).detectedUrl.trim().trimEnd('/').lowercase()
+                    if (dtoUrl == targetUrl && dto.id != directServerId) {
+                        add(dto.id)
+                    }
+                }
+            }
+        }
+        if (matchingServerIds.isNotEmpty() && SessionManager.isLoggedIn()) {
+            _notifications.value = _notifications.value.map { dto ->
+                if (dto.id in matchingServerIds) dto.copy(isUnread = 0) else dto
+            }
+            viewModelScope.launch {
+                matchingServerIds.forEach { id -> repository.markNotificationAsRead(id) }
+            }
+        }
     }
 
     fun markAllAlertsAsRead() {
         SecurityAlertStorage.markAllAsRead()
-        _securityAlerts.value = SecurityAlertStorage.getAlerts()
+        _securityAlerts.value = _securityAlerts.value.map { it.copy(isRead = true) }
+        _notifications.value = _notifications.value.map { it.copy(isUnread = 0) }
+        if (SessionManager.isLoggedIn()) {
+            viewModelScope.launch {
+                repository.markAllNotificationsAsRead()
+            }
+        }
     }
 
     fun deleteSecurityAlert(alertId: String) {
         SecurityAlertStorage.deleteAlert(alertId)
-        _securityAlerts.value = SecurityAlertStorage.getAlerts()
+        _securityAlerts.value = _securityAlerts.value.filterNot { it.id == alertId }
     }
 
     fun clearAllSecurityAlerts() {
         SecurityAlertStorage.clearAll()
         _securityAlerts.value = emptyList()
+        _notifications.value = emptyList()
+        if (SessionManager.isLoggedIn()) {
+            viewModelScope.launch {
+                repository.clearNotifications()
+            }
+        }
     }
 
     fun clearSpamHistory() {
@@ -428,16 +627,18 @@ class LinkSafeViewModel(
                     fetchScanHistory()
                     fetchProfile()
 
-                    // Trigger immediate phone notification & vibration and log to Spam History when threat is confirmed
-                    if (resultItem.isSuspicious || resultItem.prediction.equals("phishing", ignoreCase = true)) {
+                    // Trigger immediate phone notification & vibration and log to Spam History when threat is detected
+                    if (resultItem.isThreat || resultItem.prediction.equals("phishing", ignoreCase = true) || resultItem.prediction.equals("malicious", ignoreCase = true)) {
                         recordSpamDetection(resultItem, sourceApp = source)
-                        NotificationAlertManager.showPhishingAlert(
-                            context = null,
-                            url = resultItem.url,
-                            sourceApp = source,
-                            scanItem = resultItem,
-                            force = true
-                        )
+                        if (MonitoringPreferences.arePushAlertsEnabled()) {
+                            NotificationAlertManager.showPhishingAlert(
+                                context = null,
+                                url = resultItem.url,
+                                sourceApp = source,
+                                scanItem = resultItem,
+                                force = true
+                            )
+                        }
                     }
 
                     onResult(resultItem)
@@ -477,9 +678,25 @@ class LinkSafeViewModel(
             when (val res = repository.scanMessage(trimmed, saveUrlScans)) {
                 is Resource.Success -> {
                     _messageScanResult.value = res.data
+                    val threateningUrls = res.data.urlResults
+                        .map { it.toLinkItem() }
+                        .filter { it.isThreat || it.prediction.equals("phishing", true) || it.prediction.equals("malicious", true) }
+                    for (threatItem in threateningUrls) {
+                        recordSpamDetection(threatItem, originalMessage = trimmed, sourceApp = "Message Scanner")
+                        if (MonitoringPreferences.arePushAlertsEnabled()) {
+                            NotificationAlertManager.showPhishingAlert(
+                                context = null,
+                                url = threatItem.url,
+                                sourceApp = "Message Scanner",
+                                scanItem = threatItem,
+                                force = true
+                            )
+                        }
+                    }
                     if (res.data.urlResults.isNotEmpty() && saveUrlScans) {
                         fetchDashboard()
                         fetchScanHistory()
+                        fetchSecurityAlerts()
                     }
                 }
                 is Resource.Error -> {
@@ -578,6 +795,7 @@ class LinkSafeViewModel(
             when (val res = repository.getSettings()) {
                 is Resource.Success -> {
                     _userSettings.value = res.data
+                    MonitoringPreferences.setPushAlertsEnabled(res.data.notificationsEnabled)
                     if (!ThemePreferences.hasUserSetTheme()) {
                         ThemePreferences.setCyberDark(res.data.darkModeEnabled)
                     }
@@ -591,6 +809,7 @@ class LinkSafeViewModel(
     fun updateSettings(notifications: Boolean, autoScan: Boolean, darkMode: Boolean = false) {
         val newSettings = SettingsDto(notifications, autoScan, darkMode)
         _userSettings.value = newSettings
+        MonitoringPreferences.setPushAlertsEnabled(notifications)
         viewModelScope.launch {
             repository.updateSettings(newSettings)
         }
@@ -619,69 +838,95 @@ class LinkSafeViewModel(
     }
 
     // ─── 10. Authentication ───────────────────────────────────────────────────
-    fun login(email: String, pass: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
+    fun login(
+        email: String,
+        pass: String,
+        rememberMe: Boolean = true,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
         viewModelScope.launch {
-            _isLoading.value = true
+            _isAuthLoading.value = true
             _errorMessage.value = null
-            when (val res = repository.login(email.trim(), pass)) {
-                is Resource.Success -> {
-                    val data = res.data
-                    // Persist session so user stays logged in across restarts
-                    SessionManager.saveSession(
-                        token = data.token,
-                        userId = data.user.id,
-                        name = data.user.name,
-                        email = data.user.email
-                    )
-                    _isAuthenticated.value = true
-                    refreshAll()
-                    onSuccess()
+            try {
+                when (val res = repository.login(email.trim(), pass)) {
+                    is Resource.Success -> {
+                        val data = res.data
+                        SessionManager.saveSession(
+                            token = data.token,
+                            userId = data.user.id,
+                            name = data.user.name,
+                            email = data.user.email,
+                            rememberMe = rememberMe
+                        )
+                        _isAuthenticated.value = true
+                        onSuccess(data.user.name)
+                        // Delay post-login background sync slightly so the success dialog renders smoothly first
+                        viewModelScope.launch {
+                            delay(150L)
+                            refreshAll()
+                        }
+                    }
+                    is Resource.Error -> {
+                        onError(res.message)
+                    }
+                    is Resource.Loading -> {}
                 }
-                is Resource.Error -> { onError(res.message) }
-                is Resource.Loading -> {}
+            } finally {
+                _isAuthLoading.value = false
             }
-            _isLoading.value = false
         }
     }
 
     fun register(name: String, email: String, pass: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
-            _isLoading.value = true
+            _isAuthLoading.value = true
             _errorMessage.value = null
-            when (val res = repository.register(name.trim(), email.trim(), pass)) {
-                is Resource.Success -> {
-                    val data = res.data
-                    // Persist session immediately after registration
-                    SessionManager.saveSession(
-                        token = data.token,
-                        userId = data.user.id,
-                        name = data.user.name,
-                        email = data.user.email
-                    )
-                    _isAuthenticated.value = true
-                    refreshAll()
-                    onSuccess()
+            try {
+                when (val res = repository.register(name.trim(), email.trim(), pass)) {
+                    is Resource.Success -> {
+                        val data = res.data
+                        SessionManager.saveSession(
+                            token = data.token,
+                            userId = data.user.id,
+                            name = data.user.name,
+                            email = data.user.email,
+                            rememberMe = true
+                        )
+                        _isAuthenticated.value = true
+                        onSuccess()
+                        viewModelScope.launch {
+                            delay(150L)
+                            refreshAll()
+                        }
+                    }
+                    is Resource.Error -> {
+                        onError(res.message)
+                    }
+                    is Resource.Loading -> {}
                 }
-                is Resource.Error -> { onError(res.message) }
-                is Resource.Loading -> {}
+            } finally {
+                _isAuthLoading.value = false
             }
-            _isLoading.value = false
         }
     }
 
     fun forgotPassword(email: String, onSuccess: (String) -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
-            _isLoading.value = true
-            when (val res = repository.forgotPassword(email.trim())) {
-                is Resource.Success -> {
-                    onSuccess(res.data.message ?: "Password reset instructions have been sent.")
+            _isAuthLoading.value = true
+            try {
+                when (val res = repository.forgotPassword(email.trim())) {
+                    is Resource.Success -> {
+                        onSuccess(res.data.message ?: "Password reset instructions have been sent.")
+                    }
+                    is Resource.Error -> {
+                        onError(res.message)
+                    }
+                    is Resource.Loading -> {}
                 }
-                is Resource.Error -> {
-                    onError(res.message)
-                }
-                is Resource.Loading -> {}
+            } finally {
+                _isAuthLoading.value = false
             }
-            _isLoading.value = false
         }
     }
 
@@ -697,6 +942,7 @@ class LinkSafeViewModel(
         _dashboardData.value = null
         _userProfile.value = null
         _notifications.value = emptyList()
+        _securityAlerts.value = SecurityAlertStorage.getAlerts()
         _selectedScanResult.value = null
         _messageScanResult.value = null
 
@@ -748,9 +994,16 @@ class LinkSafeViewModel(
 
     // ─── 12. Notifications ────────────────────────────────────────────────────
     fun fetchNotifications() {
+        if (!SessionManager.isLoggedIn()) return
         viewModelScope.launch {
             when (val res = repository.getNotifications()) {
-                is Resource.Success -> { _notifications.value = res.data }
+                is Resource.Success -> {
+                    _notifications.value = res.data
+                    _securityAlerts.value = mergeLocalAndServerAlerts(
+                        SecurityAlertStorage.getAlerts(),
+                        res.data
+                    )
+                }
                 is Resource.Error -> {}
                 is Resource.Loading -> {}
             }
@@ -758,16 +1011,30 @@ class LinkSafeViewModel(
     }
 
     fun clearNotifications() {
+        if (!SessionManager.isLoggedIn()) return
         viewModelScope.launch {
             when (val res = repository.clearNotifications()) {
-                is Resource.Success -> { _notifications.value = emptyList() }
+                is Resource.Success -> {
+                    _notifications.value = emptyList()
+                    _securityAlerts.value = SecurityAlertStorage.getAlerts()
+                }
                 is Resource.Error -> { _errorMessage.value = res.message }
                 is Resource.Loading -> {}
             }
         }
     }
 
-    // ─── 13. Security Tips ────────────────────────────────────────────────────
+    // ─── 13. Security Tips & Intel Status ─────────────────────────────────────
+    fun fetchIntelStatus() {
+        viewModelScope.launch {
+            when (val res = repository.getIntelStatus()) {
+                is Resource.Success -> { _intelEnginesStatus.value = res.data }
+                is Resource.Error -> {}
+                is Resource.Loading -> {}
+            }
+        }
+    }
+
     fun fetchSecurityTips() {
         viewModelScope.launch {
             when (val res = repository.getSecurityTips()) {
@@ -806,31 +1073,27 @@ class LinkSafeViewModel(
     // ─── 16. Shared / Captured Links from Notifications ──────────────────────
     fun handleSharedOrCapturedUrl(url: String, source: String = "Notification") {
         val trimmed = UrlExtractor.normalizeUrl(url)
-        if (trimmed.isBlank() || !UrlExtractor.isValidWebUrl(trimmed)) return
+        if (trimmed.isBlank() || !UrlExtractor.isValidUniversalInput(trimmed)) return
+
+        val nowMillis = System.currentTimeMillis()
+        val formattedTime = try {
+            java.text.SimpleDateFormat("MMM dd, yyyy hh:mm a", java.util.Locale.getDefault()).format(java.util.Date(nowMillis))
+        } catch (_: Exception) {
+            "Just now"
+        }
 
         val capturedItem = CapturedLinkItem(
             url = trimmed,
             sourceApp = source,
             packageName = "",
-            timestamp = System.currentTimeMillis()
+            timestamp = nowMillis,
+            formattedTime = formattedTime
         )
         CapturedLinkStorage.saveCapturedLink(capturedItem)
         _detectedNotificationLinks.value = CapturedLinkStorage.getCapturedLinks()
         _latestDetectedNotificationLink.value = capturedItem
-
-        // Add URL to scan history with initial status "Not Analysed" (per requirements)
-        val pendingHistoryItem = LinkItem(
-            id = "notif_${System.currentTimeMillis()}_${(100..999).random()}",
-            url = trimmed,
-            domain = extractDomain(trimmed),
-            status = "Not Analysed",
-            timestamp = "Just now",
-            details = "Captured automatically from $source notification. Linear SVM ONNX analysis pending.",
-            confidence = 0f,
-            prediction = "Not Analysed"
-        )
-        _scanHistory.update { listOf(pendingHistoryItem) + it.filter { existing -> existing.url != trimmed } }
         _currentUrl.value = trimmed
+        _currentScanSource.value = source.ifBlank { "Notification" }
     }
 
     fun dismissLatestDetectedLink() {
@@ -858,10 +1121,12 @@ class LinkSafeViewModel(
     }
 
     fun analyseCapturedLink(url: String, onResult: (LinkItem) -> Unit) {
+        val resolvedSource = _latestDetectedNotificationLink.value?.sourceApp?.ifBlank { null }
+            ?: _currentScanSource.value.ifBlank { "Notification" }
         CapturedLinkStorage.markAnalysed(url)
         _latestDetectedNotificationLink.value = null
         _isRadarInspecting.value = true
-        scanUrl(url, source = "Notification") { item ->
+        scanUrl(url, source = resolvedSource) { item ->
             _isRadarInspecting.value = false
             onResult(item)
         }
@@ -887,6 +1152,152 @@ class LinkSafeViewModel(
             scanUrl(testUrl, source = sourceApp) { resultItem ->
                 _isRadarInspecting.value = false
             }
+        }
+    }
+
+    // ─── 17. Incoming Links Queue (PHP + ONNX Sync) ─────────────────────────
+    fun fetchIncomingLinks(status: String? = null, search: String? = null) {
+        if (!SessionManager.isLoggedIn()) {
+            val local = CapturedLinkStorage.getCapturedLinks()
+            _incomingLinks.value = local
+            _pendingIncomingCount.value = local.count { it.status.equals("Pending", ignoreCase = true) }
+            return
+        }
+        viewModelScope.launch {
+            _isIncomingLoading.value = true
+            when (val res = repository.getIncomingLinks(status = status, search = search)) {
+                is Resource.Success -> {
+                    val mapped = res.data.items.map { it.toCapturedLinkItem() }
+                    if (status == null || status == "All") {
+                        CapturedLinkStorage.updateFromRemoteSync(mapped)
+                    }
+                    _incomingLinks.value = mapped
+                    _pendingIncomingCount.value = res.data.pendingCount
+                }
+                is Resource.Error -> {
+                    if (_incomingLinks.value.isEmpty()) {
+                        val local = CapturedLinkStorage.getCapturedLinks()
+                        _incomingLinks.value = local
+                        _pendingIncomingCount.value = local.count { it.status.equals("Pending", ignoreCase = true) }
+                    }
+                }
+                is Resource.Loading -> {}
+            }
+            _isIncomingLoading.value = false
+        }
+    }
+
+    fun scanIncomingItem(item: CapturedLinkItem, onResult: ((LinkItem) -> Unit)? = null) {
+        viewModelScope.launch {
+            _scanningIncomingKey.value = item.id
+            val rid = item.remoteId
+            if (rid != null && SessionManager.isLoggedIn()) {
+                when (val res = repository.scanIncomingLink(rid)) {
+                    is Resource.Success -> {
+                        val updatedCaptured = res.data.item.toCapturedLinkItem()
+                        val scanLink = res.data.scan.toLinkItem()
+                        CapturedLinkStorage.updateCapturedItem(updatedCaptured)
+                        _incomingLinks.update { list ->
+                            list.map { existing ->
+                                if (existing.remoteId == rid || existing.id == item.id) updatedCaptured else existing
+                            }
+                        }
+                        _pendingIncomingCount.value = _incomingLinks.value.count { it.status.equals("Pending", ignoreCase = true) }
+                        _selectedScanResult.value = scanLink
+                        if (scanLink.isThreat || scanLink.prediction.equals("phishing", true) || scanLink.prediction.equals("malicious", true)) {
+                            recordSpamDetection(scanLink, sourceApp = item.sourceApp)
+                            if (MonitoringPreferences.arePushAlertsEnabled()) {
+                                NotificationAlertManager.showPhishingAlert(
+                                    context = null,
+                                    url = scanLink.url,
+                                    sourceApp = item.sourceApp,
+                                    scanItem = scanLink,
+                                    force = true
+                                )
+                            }
+                        }
+                        fetchScanHistory()
+                        fetchDashboard()
+                        fetchSecurityAlerts()
+                        onResult?.invoke(scanLink)
+                    }
+                    is Resource.Error -> {
+                        _errorMessage.value = res.message
+                    }
+                    is Resource.Loading -> {}
+                }
+                _scanningIncomingKey.value = null
+            } else {
+                // Local-only queue item fallback (syncs URL scan directly)
+                scanUrl(item.url, source = item.sourceApp) { scanLink ->
+                    val updatedCaptured = item.copy(
+                        scanId = scanLink.id.toIntOrNull(),
+                        status = scanLink.status,
+                        confidence = scanLink.confidence,
+                        confidenceCalibrated = scanLink.confidenceCalibrated,
+                        detectionMethod = scanLink.detectionMethod,
+                        explanation = scanLink.details,
+                        xaiReasons = scanLink.xaiReasons,
+                        isAnalysed = true
+                    )
+                    CapturedLinkStorage.updateCapturedItem(updatedCaptured)
+                    _incomingLinks.update { list ->
+                        list.map { if (it.id == item.id) updatedCaptured else it }
+                    }
+                    _pendingIncomingCount.value = _incomingLinks.value.count { it.status.equals("Pending", ignoreCase = true) }
+                    _scanningIncomingKey.value = null
+                    onResult?.invoke(scanLink)
+                }
+            }
+        }
+    }
+
+    fun saveIncomingItem(item: CapturedLinkItem) {
+        viewModelScope.launch {
+            val rid = item.remoteId ?: return@launch
+            when (val res = repository.toggleSaveIncomingLink(rid)) {
+                is Resource.Success -> {
+                    val updated = res.data.item?.toCapturedLinkItem()
+                    if (updated != null) {
+                        CapturedLinkStorage.updateCapturedItem(updated)
+                        _incomingLinks.update { list ->
+                            list.map { if (it.remoteId == rid || it.id == item.id) updated else it }
+                        }
+                        _pendingIncomingCount.value = _incomingLinks.value.count { it.status.equals("Pending", ignoreCase = true) }
+                    }
+                    fetchSavedLinks()
+                }
+                is Resource.Error -> {
+                    _errorMessage.value = res.message
+                }
+                is Resource.Loading -> {}
+            }
+        }
+    }
+
+    fun deleteIncomingItem(item: CapturedLinkItem) {
+        viewModelScope.launch {
+            item.remoteId?.let { rid ->
+                if (SessionManager.isLoggedIn()) {
+                    repository.deleteIncomingLink(rid)
+                }
+            }
+            CapturedLinkStorage.removeCapturedLink(item.id)
+            CapturedLinkStorage.removeCapturedLink(item.url)
+            _incomingLinks.update { list -> list.filterNot { it.id == item.id || it.url.equals(item.url, ignoreCase = true) } }
+            _pendingIncomingCount.value = _incomingLinks.value.count { it.status.equals("Pending", ignoreCase = true) }
+            _detectedNotificationLinks.value = CapturedLinkStorage.getCapturedLinks()
+        }
+    }
+
+    fun clearAllIncomingLinks() {
+        viewModelScope.launch {
+            if (SessionManager.isLoggedIn()) {
+                repository.clearIncomingLinks()
+            }
+            clearCapturedLinks()
+            _incomingLinks.value = emptyList()
+            _pendingIncomingCount.value = 0
         }
     }
 

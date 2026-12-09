@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../middleware/auth_middleware.php';
 
 class User {
     public ?int $id = null;
@@ -59,6 +60,8 @@ class User {
         $setStmt = $pdo->prepare("INSERT INTO user_settings (user_id, notifications_enabled, auto_scan_clipboard, dark_mode_enabled) VALUES (:uid, 1, 0, 0)");
         $setStmt->execute([':uid' => $id]);
 
+        self::addSessionToken($id, $token);
+
         return [
             'id'    => $id,
             'name'  => trim($name),
@@ -71,6 +74,33 @@ class User {
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare("UPDATE users SET auth_token = :token WHERE id = :id");
         return $stmt->execute([':token' => $token, ':id' => $id]);
+    }
+
+    public static function addSessionToken(int $id, string $token): bool {
+        $pdo = Database::getConnection();
+        AuthMiddleware::ensureTokenTable($pdo);
+        $stmt = $pdo->prepare("INSERT IGNORE INTO user_tokens (user_id, token) VALUES (:id, :token)");
+        $ok = $stmt->execute([':id' => $id, ':token' => $token]);
+        $legacy = $pdo->prepare("UPDATE users SET auth_token = COALESCE(auth_token, :token) WHERE id = :id");
+        $legacy->execute([':token' => $token, ':id' => $id]);
+        return $ok;
+    }
+
+    public static function revokeSessionToken(int $id, ?string $token): bool {
+        $pdo = Database::getConnection();
+        AuthMiddleware::ensureTokenTable($pdo);
+        if ($token !== null && $token !== '') {
+            $stmt = $pdo->prepare("DELETE FROM user_tokens WHERE user_id = :id AND token = :token");
+            $ok = $stmt->execute([':id' => $id, ':token' => $token]);
+            $legacy = $pdo->prepare("UPDATE users SET auth_token = NULL WHERE id = :id AND auth_token = :token");
+            $legacy->execute([':id' => $id, ':token' => $token]);
+            return $ok;
+        }
+        $stmt = $pdo->prepare("DELETE FROM user_tokens WHERE user_id = :id");
+        $ok = $stmt->execute([':id' => $id]);
+        $legacy = $pdo->prepare("UPDATE users SET auth_token = NULL WHERE id = :id");
+        $legacy->execute([':id' => $id]);
+        return $ok;
     }
 
     public static function updateProfile(int $id, string $name, string $email): bool {

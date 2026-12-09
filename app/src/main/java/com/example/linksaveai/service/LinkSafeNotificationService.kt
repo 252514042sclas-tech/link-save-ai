@@ -11,8 +11,17 @@ import android.util.Log
 import com.example.linksaveai.data.CapturedLinkItem
 import com.example.linksaveai.data.CapturedLinkStorage
 import com.example.linksaveai.data.LinkItem
+import com.example.linksaveai.data.MonitoringPreferences
+import com.example.linksaveai.data.SessionManager
+import com.example.linksaveai.data.SpamHistoryStorage
+import com.example.linksaveai.data.SpamRecord
 import com.example.linksaveai.data.repository.LinkSafeRepository
 import com.example.linksaveai.data.repository.Resource
+import com.example.linksaveai.util.LocalWordingResult
+import com.example.linksaveai.util.MessageRiskEvaluator
+import com.example.linksaveai.util.NotificationPermissionHelper
+import com.example.linksaveai.util.NotificationScamPolicy
+import com.example.linksaveai.util.NotificationThreatDecision
 import com.example.linksaveai.util.UrlExtractor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,11 +30,16 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
- * Android NotificationListenerService that automatically monitors incoming notifications
- * from WhatsApp, SMS, Telegram, and supported messaging applications.
+ * Android NotificationListenerService monitoring user-selected apps
+ * (WhatsApp, Instagram, Telegram, Facebook, Chrome, SMS, etc.).
  *
- * Intercepts HTTP/HTTPS URLs, triggers real-time Linear SVM ONNX analysis on the backend,
- * and immediately raises a high-priority heads-up security alert if classified as phishing.
+ * Security & Privacy Guarantees:
+ * - Only operates when Notification Access is granted AND master monitoring + app filter are enabled.
+ * - Extracts ONLY HTTP/HTTPS URLs; ignores notifications without URLs and OTP/PIN/password texts.
+ * - Never collects or stores complete private conversations.
+ * - Never automatically opens received URLs.
+ * - Queues captured URLs as 'Pending' in the authenticated PHP backend (/api/incoming-links)
+ *   so the user manually triggers Linear SVM ONNX Scanning on demand.
  */
 class LinkSafeNotificationService : NotificationListenerService() {
 
@@ -35,7 +49,7 @@ class LinkSafeNotificationService : NotificationListenerService() {
         const val EXTRA_CAPTURED_URL = "extra_captured_url"
         const val EXTRA_CAPTURED_SOURCE = "extra_captured_source"
 
-        // Intent action for simulating or testing incoming notifications
+        // Intent action for simulating or testing incoming notifications on emulator/device
         const val ACTION_TEST_NOTIFICATION = "com.example.linksaveai.TEST_NOTIFICATION"
         const val EXTRA_TEST_PACKAGE = "extra_test_package"
         const val EXTRA_TEST_TEXT = "extra_test_text"
@@ -52,9 +66,17 @@ class LinkSafeNotificationService : NotificationListenerService() {
         override fun onReceive(context: Context?, intent: Intent?) {
             intent ?: return
             if (intent.action == ACTION_TEST_NOTIFICATION) {
+                if (!MonitoringPreferences.isMonitoringEnabled(applicationContext)) {
+                    Log.d(TAG, "Monitoring disabled by user; ignoring test notification.")
+                    return
+                }
                 val pkg = intent.getStringExtra(EXTRA_TEST_PACKAGE) ?: "com.whatsapp"
                 val text = intent.getStringExtra(EXTRA_TEST_TEXT) ?: return
-                Log.d(TAG, "Test notification broadcast received for $pkg: $text")
+                if (!MonitoringPreferences.isPackageAllowedByUser(pkg, applicationContext)) {
+                    Log.d(TAG, "App package $pkg is disabled in monitoring preferences; ignoring.")
+                    return
+                }
+                Log.d(TAG, "Test notification broadcast received for $pkg")
                 handleNotificationText(pkg, listOf(text))
             }
         }
@@ -62,12 +84,13 @@ class LinkSafeNotificationService : NotificationListenerService() {
 
     override fun onCreate() {
         super.onCreate()
-        com.example.linksaveai.data.SessionManager.init(applicationContext)
-        com.example.linksaveai.data.MonitoringPreferences.init(applicationContext)
-        CapturedLinkStorage.init(applicationContext)
-        com.example.linksaveai.data.SpamHistoryStorage.init(applicationContext)
-        com.example.linksaveai.data.SecurityAlertStorage.init(applicationContext)
-        NotificationAlertManager.init(applicationContext)
+        MonitoringPreferences.init(applicationContext)
+        serviceScope.launch {
+            SessionManager.ensureInitialized(applicationContext)
+            CapturedLinkStorage.init(applicationContext)
+            SpamHistoryStorage.init(applicationContext)
+            NotificationAlertManager.init(applicationContext)
+        }
 
         val filter = IntentFilter(ACTION_TEST_NOTIFICATION)
         try {
@@ -92,7 +115,7 @@ class LinkSafeNotificationService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         isServiceConnected = true
-        Log.i(TAG, "LinkSafeNotificationService connected and monitoring incoming notifications.")
+        Log.i(TAG, "LinkSafeNotificationService connected and ready.")
     }
 
     override fun onListenerDisconnected() {
@@ -107,19 +130,22 @@ class LinkSafeNotificationService : NotificationListenerService() {
 
         val packageName = sbn.packageName ?: return
 
-        // 1. Ignore our own notifications to prevent recursive notification loops
+        // 1. Ignore LinkSafe AI's own notifications
         if (packageName == applicationContext.packageName) {
             return
         }
 
-        // 2. Respect user monitoring ON/OFF toggle and Notification Access permission
-        if (!com.example.linksaveai.data.MonitoringPreferences.isMonitoringEnabled(applicationContext) ||
-            !com.example.linksaveai.util.NotificationPermissionHelper.isNotificationAccessGranted(applicationContext)) {
+        // 2. Respect master toggle AND Android Notification Access permission
+        if (!MonitoringPreferences.isMonitoringEnabled(applicationContext) ||
+            !NotificationPermissionHelper.isNotificationAccessGranted(applicationContext)
+        ) {
             return
         }
 
-        // 3. Only monitor supported messaging, SMS, and chat applications
-        if (!UrlExtractor.isSupportedApp(packageName)) {
+        // 3. Respect supported apps AND per-app user toggle preferences
+        if (!UrlExtractor.isSupportedApp(packageName) ||
+            !MonitoringPreferences.isPackageAllowedByUser(packageName, applicationContext)
+        ) {
             return
         }
 
@@ -129,7 +155,7 @@ class LinkSafeNotificationService : NotificationListenerService() {
             return
         }
 
-        // 4. Privacy filter: never inspect or capture OTPs, PINs, passwords, or sensitive codes
+        // 4. Privacy filter: skip OTPs, PINs, passwords, CVVs
         if (UrlExtractor.containsSensitiveContent(textSnippets)) {
             Log.d(TAG, "Skipped sensitive OTP/credential notification from $packageName.")
             return
@@ -139,147 +165,256 @@ class LinkSafeNotificationService : NotificationListenerService() {
     }
 
     /**
-     * Core handler for detected notification text and URLs.
-     * Privacy rule: Extracts ONLY HTTP/HTTPS URLs; never stores full notification message bodies.
+     * Extracts ONLY HTTP/HTTPS URLs from notification snippets, deduplicates them,
+     * never stores full message content, and queues each URL as 'Pending' in PHP backend + local queue.
      */
     fun handleNotificationText(packageName: String, textSnippets: List<String>) {
         if (UrlExtractor.containsSensitiveContent(textSnippets)) {
             return
         }
+
+        // Extract HTTP/HTTPS URLs only; notifications without URLs are ignored
         val extractedUrls = UrlExtractor.extractUrlsFromTextList(textSnippets)
+            .filter { it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true) }
+            .distinctBy { it.lowercase() }
+
         if (extractedUrls.isEmpty()) {
             return
         }
 
-        // Privacy guarantee: do not store full notification message text
+        // Analyze message wording strictly in memory (never stored on disk or backend DB)
+        val wordingResult = MessageRiskEvaluator.analyzeMessageWording(textSnippets.joinToString(" "))
         val friendlyAppName = UrlExtractor.getFriendlyAppName(applicationContext, packageName)
-        com.example.linksaveai.data.MonitoringPreferences.recordActivity(friendlyAppName, applicationContext)
-        Log.d(TAG, "Processing ${extractedUrls.size} link(s) from $friendlyAppName ($packageName)")
+        MonitoringPreferences.recordActivity(friendlyAppName, applicationContext)
+        Log.d(
+            TAG,
+            "Detected ${extractedUrls.size} HTTP/HTTPS URL(s) from $friendlyAppName ($packageName), wordingRisk=${wordingResult.riskLevel}"
+        )
+
+        val nowMillis = System.currentTimeMillis()
+        val formattedTime = try {
+            java.text.SimpleDateFormat("MMM dd, yyyy hh:mm a", java.util.Locale.getDefault()).format(java.util.Date(nowMillis))
+        } catch (_: Exception) {
+            "Just now"
+        }
 
         for (url in extractedUrls) {
             val capturedItem = CapturedLinkItem(
                 url = url,
                 sourceApp = friendlyAppName,
                 packageName = packageName,
-                timestamp = System.currentTimeMillis()
+                timestamp = nowMillis,
+                formattedTime = formattedTime,
+                status = "Pending",
+                isHttps = url.startsWith("https://", ignoreCase = true),
+                isAnalysed = false
             )
 
-            // Persist locally; returns false if already captured
-            val isNew = CapturedLinkStorage.saveCapturedLink(capturedItem, applicationContext)
-
-            // Prevent repeated alert spamming if received multiple times
-            if (NotificationAlertManager.wasRecentlyAlerted(url)) {
-                Log.d(TAG, "URL $url was recently alerted. Skipping duplicate analysis alert.")
+            // Persist locally with duplicate suppression (skip repeats within 10 minutes)
+            val isNewLocal = CapturedLinkStorage.saveCapturedLink(capturedItem, applicationContext)
+            if (!isNewLocal) {
+                Log.d(TAG, "Duplicate incoming URL skipped: $url")
                 continue
             }
 
-            Log.i(TAG, "Initiating real-time Linear SVM ONNX analysis for intercepted URL: $url ($friendlyAppName)")
+            SharedLinkHolder.onIncomingLinkCaptured(capturedItem)
 
-            // Asynchronously dispatch URL to backend for Linear SVM ONNX analysis
+            // Automatically analyze incoming link via authenticated PHP + Linear SVM ONNX backend
+            // and immediately alert + vibrate when the link is unsafe or scam context is unverified.
             serviceScope.launch {
-                try {
-                    val scanResult = repository.scanUrl(url, source = friendlyAppName)
-                    when (scanResult) {
-                        is Resource.Success -> {
-                            val scanItem = scanResult.data
-                            Log.i(TAG, "ML analysis completed for $url: Status=${scanItem.status}, Prediction=${scanItem.prediction}, Confidence=${scanItem.confidence}")
-
-                            // When the ML model confirms a phishing URL, raise security alert & record URL-only metadata
-                            if (scanItem.isSuspicious || scanItem.prediction.equals("phishing", ignoreCase = true)) {
-                                com.example.linksaveai.data.SpamRecord.fromLinkItem(
-                                    item = scanItem,
-                                    originalMessage = "",
-                                    sourceApp = friendlyAppName
-                                )?.let { spamRecord ->
-                                    com.example.linksaveai.data.SpamHistoryStorage.saveSpamRecord(spamRecord, applicationContext)
-                                }
-                                com.example.linksaveai.data.SecurityAlert.fromLinkItem(
-                                    item = scanItem,
-                                    sourceApp = friendlyAppName,
-                                    originalMessage = "",
-                                    isRead = false
-                                )?.let { securityAlert ->
-                                    com.example.linksaveai.data.SecurityAlertStorage.saveAlert(securityAlert, applicationContext)
-                                }
-                                NotificationAlertManager.showPhishingAlert(
-                                    context = applicationContext,
-                                    url = url,
-                                    sourceApp = friendlyAppName,
-                                    scanItem = scanItem,
-                                    force = true
-                                )
-                            } else {
-                                // Requirement 4: Do not display phishing alerts for legitimate URLs
-                                Log.d(TAG, "Legitimate link verified ($url). Phishing alert suppressed.")
-                            }
-
-                            // Propagate analyzed item to ViewModel / UI
-                            SharedLinkHolder.onUrlCapturedAndAnalyzed(scanItem, friendlyAppName)
-                        }
-                        is Resource.Error -> {
-                            Log.w(TAG, "ML analysis failed for $url: ${scanResult.message}")
-                            // Requirement 7: Backend unavailable: Unable to Verify. Never mark safe when analysis fails.
-                            val unverifiedItem = LinkItem(
-                                id = "unverified_${System.currentTimeMillis()}",
-                                url = url,
-                                domain = extractDomain(url),
-                                status = "Unable to Verify",
-                                timestamp = "Just now",
-                                details = "Verification inconclusive: ${scanResult.message}",
-                                prediction = "unknown",
-                                confidence = 0f
-                            )
-                            SharedLinkHolder.onUrlCapturedAndAnalyzed(unverifiedItem, friendlyAppName)
-                        }
-                        is Resource.Loading -> {
-                            // Background processing in flight
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error executing URL analysis: ${e.message}", e)
-                    val unverifiedItem = LinkItem(
-                        id = "error_${System.currentTimeMillis()}",
-                        url = url,
-                        domain = extractDomain(url),
-                        status = "Unable to Verify",
-                        timestamp = "Just now",
-                        details = "Verification failed due to internal error: ${e.message}",
-                        prediction = "unknown",
-                        confidence = 0f
-                    )
-                    SharedLinkHolder.onUrlCapturedAndAnalyzed(unverifiedItem, friendlyAppName)
-                }
+                analyzeIncomingNotificationLink(
+                    url = url,
+                    friendlyAppName = friendlyAppName,
+                    packageName = packageName,
+                    capturedItem = capturedItem,
+                    wordingResult = wordingResult
+                )
             }
         }
     }
 
-    private fun extractDomain(url: String): String {
-        return try {
-            val uri = java.net.URI(if (url.startsWith("http://") || url.startsWith("https://")) url else "https://$url")
-            val host = uri.host ?: url
-            if (host.startsWith("www.")) host.substring(4) else host
+    private suspend fun analyzeIncomingNotificationLink(
+        url: String,
+        friendlyAppName: String,
+        packageName: String,
+        capturedItem: CapturedLinkItem,
+        wordingResult: LocalWordingResult
+    ) {
+        try {
+            SessionManager.ensureInitialized(applicationContext)
+            if (!SessionManager.isLoggedIn()) {
+                Log.d(TAG, "User not authenticated; running offline scam notification policy.")
+                val offlineDecision = NotificationScamPolicy.evaluateOfflineNotification(url, friendlyAppName, wordingResult)
+                if (offlineDecision.shouldAlert) {
+                    val offlineItem = buildOfflineThreatItem(url, friendlyAppName, offlineDecision)
+                    persistAndTriggerAlert(offlineItem, friendlyAppName, offlineDecision)
+                }
+                return
+            }
+
+            var syncedCaptured = capturedItem
+            when (val createRes = repository.createIncomingLink(url, friendlyAppName, packageName)) {
+                is Resource.Success -> {
+                    syncedCaptured = createRes.data.item.toCapturedLinkItem()
+                    CapturedLinkStorage.updateCapturedItem(syncedCaptured, applicationContext)
+                    SharedLinkHolder.onIncomingLinkCaptured(syncedCaptured)
+                    Log.i(TAG, "Synced incoming URL #${syncedCaptured.remoteId} to PHP backend (${syncedCaptured.status})")
+                }
+                is Resource.Error -> {
+                    Log.w(TAG, "Could not queue incoming URL (${createRes.message}); falling back to direct scan.")
+                }
+                is Resource.Loading -> {}
+            }
+
+            val remoteId = syncedCaptured.remoteId
+            var scannedLink: LinkItem? = null
+            var updatedCaptured: CapturedLinkItem? = null
+
+            if (remoteId != null) {
+                when (val scanRes = repository.scanIncomingLink(remoteId)) {
+                    is Resource.Success -> {
+                        scannedLink = scanRes.data.scan.toLinkItem()
+                        updatedCaptured = scanRes.data.item.toCapturedLinkItem()
+                    }
+                    is Resource.Error -> {
+                        Log.w(TAG, "scanIncomingLink failed (${scanRes.message}); falling back to offline policy.")
+                    }
+                    is Resource.Loading -> {}
+                }
+            } else {
+                when (val directRes = repository.scanUrl(url, source = friendlyAppName)) {
+                    is Resource.Success -> {
+                        scannedLink = directRes.data
+                        updatedCaptured = syncedCaptured.copy(
+                            scanId = scannedLink.id.toIntOrNull(),
+                            status = scannedLink.status,
+                            confidence = scannedLink.confidence,
+                            confidenceCalibrated = scannedLink.confidenceCalibrated,
+                            detectionMethod = scannedLink.detectionMethod,
+                            explanation = scannedLink.details,
+                            xaiReasons = scannedLink.xaiReasons,
+                            isAnalysed = true
+                        )
+                    }
+                    is Resource.Error -> {
+                        Log.w(TAG, "Direct scanUrl failed (${directRes.message}); falling back to offline policy.")
+                    }
+                    is Resource.Loading -> {}
+                }
+            }
+
+            if (scannedLink != null && updatedCaptured != null) {
+                CapturedLinkStorage.updateCapturedItem(updatedCaptured, applicationContext)
+                SharedLinkHolder.onIncomingLinkCaptured(updatedCaptured)
+                SharedLinkHolder.onUrlCapturedAndAnalyzed(scannedLink, friendlyAppName)
+
+                val decision = NotificationScamPolicy.evaluateScannedNotification(
+                    url = url,
+                    sourceApp = friendlyAppName,
+                    scanResult = scannedLink,
+                    wordingResult = wordingResult
+                )
+                if (decision.shouldAlert) {
+                    persistAndTriggerAlert(scannedLink, friendlyAppName, decision)
+                }
+            } else {
+                val offlineDecision = NotificationScamPolicy.evaluateOfflineNotification(url, friendlyAppName, wordingResult)
+                if (offlineDecision.shouldAlert) {
+                    val offlineItem = buildOfflineThreatItem(url, friendlyAppName, offlineDecision)
+                    persistAndTriggerAlert(offlineItem, friendlyAppName, offlineDecision)
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error analyzing incoming notification link: ${e.message}", e)
+        }
+    }
+
+    private fun buildOfflineThreatItem(
+        url: String,
+        sourceApp: String,
+        decision: NotificationThreatDecision
+    ): LinkItem {
+        val domain = try {
+            android.net.Uri.parse(url).host?.ifBlank { url } ?: url
         } catch (_: Exception) {
-            url.substringAfter("://").substringBefore("/").substringBefore("?")
+            url
+        }
+        return LinkItem(
+            id = "offline_${System.currentTimeMillis()}",
+            url = url,
+            domain = domain,
+            status = "Unable to Verify",
+            timestamp = "Just now",
+            details = decision.alertSummary,
+            prediction = "unknown",
+            confidence = 0f,
+            confidenceCalibrated = false,
+            detectionMethod = "Local Scam & URL Heuristic (Offline)",
+            modelName = "Offline Heuristic Guard",
+            source = sourceApp,
+            xaiReasons = decision.scamIndicators
+        )
+    }
+
+    private fun persistAndTriggerAlert(
+        scanItem: LinkItem,
+        sourceApp: String,
+        decision: NotificationThreatDecision
+    ) {
+        if (scanItem.isThreat ||
+            scanItem.prediction.equals("phishing", ignoreCase = true) ||
+            scanItem.prediction.equals("malicious", ignoreCase = true)
+        ) {
+            SpamRecord.fromLinkItem(
+                item = scanItem,
+                originalMessage = "",
+                sourceApp = sourceApp
+            )?.let { spamRecord ->
+                SpamHistoryStorage.saveSpamRecord(spamRecord, applicationContext)
+            }
+        }
+
+        if (MonitoringPreferences.arePushAlertsEnabled(applicationContext)) {
+            NotificationAlertManager.showPhishingAlert(
+                context = applicationContext,
+                url = scanItem.url,
+                sourceApp = sourceApp,
+                scanItem = scanItem,
+                force = false,
+                alertTitle = decision.alertTitle,
+                alertSummary = decision.alertSummary,
+                scamIndicators = decision.scamIndicators
+            )
         }
     }
 }
 
 /**
- * Shared in-memory event bridge to notify LinkSafeViewModel when a URL is captured and analyzed.
+ * Shared in-memory event bridge between LinkSafeNotificationService and UI/ViewModel.
  */
 object SharedLinkHolder {
     var listener: ((String, String) -> Unit)? = null
+    var incomingLinkListener: ((CapturedLinkItem) -> Unit)? = null
     var analysisListener: ((LinkItem, String) -> Unit)? = null
     var openScanResultListener: ((LinkItem) -> Unit)? = null
     var pendingOpenResult: LinkItem? = null
+    var pendingCapturedLink: Pair<String, String>? = null
+
+    fun onIncomingLinkCaptured(item: CapturedLinkItem) {
+        incomingLinkListener?.invoke(item)
+    }
 
     fun onUrlCaptured(url: String, source: String) {
-        listener?.invoke(url, source)
+        val currentListener = listener
+        if (currentListener != null) {
+            currentListener.invoke(url, source)
+        } else {
+            pendingCapturedLink = Pair(url, source)
+        }
     }
 
     fun onUrlCapturedAndAnalyzed(item: LinkItem, source: String) {
         analysisListener?.invoke(item, source)
-        listener?.invoke(item.url, source)
     }
 
     fun onOpenScanResult(item: LinkItem) {

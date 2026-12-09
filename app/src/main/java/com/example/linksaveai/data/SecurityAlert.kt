@@ -1,5 +1,6 @@
 package com.example.linksaveai.data
 
+import com.example.linksaveai.util.UrlExtractor
 import com.google.gson.annotations.SerializedName
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -43,7 +44,9 @@ data class SecurityAlert(
     val isSuspiciousLink: Boolean
         get() = status.contains("Phishing", ignoreCase = true) ||
             status.contains("Suspicious", ignoreCase = true) ||
-            prediction.equals("phishing", ignoreCase = true)
+            status.contains("Malicious", ignoreCase = true) ||
+            prediction.equals("phishing", ignoreCase = true) ||
+            prediction.equals("malicious", ignoreCase = true)
 
     fun toLinkItem(): LinkItem {
         return LinkItem(
@@ -105,7 +108,7 @@ data class SecurityAlert(
             originalMessage: String = "",
             isRead: Boolean = false
         ): SecurityAlert? {
-            if (item.isSafe || !item.isSuspicious) return null
+            if (item.isSafe || !item.isThreat) return null
             val threatLevel = SpamRecord.computeThreatLevel(item.riskScore, item.confidence, item.prediction)
             val resolvedTime = if (item.timestamp.isBlank() || item.timestamp.equals("Just now", ignoreCase = true)) {
                 formatCurrentTimestamp()
@@ -129,6 +132,59 @@ data class SecurityAlert(
                 detectionMethod = item.detectionMethod,
                 prediction = item.prediction,
                 isRead = isRead
+            )
+        }
+
+        fun fromNotificationDto(dto: NotificationDto): SecurityAlert {
+            val extractedUrl = UrlExtractor.extractUrlsFromTextList(listOf(dto.message)).firstOrNull()
+            val resolvedUrl = extractedUrl ?: dto.title
+            val resolvedDomain = if (extractedUrl != null) {
+                try {
+                    val host = java.net.URI(extractedUrl).host
+                    host?.removePrefix("www.") ?: extractedUrl
+                } catch (_: Exception) {
+                    extractedUrl
+                }
+            } else {
+                dto.title
+            }
+            val isMalicious = dto.title.contains("Malicious", ignoreCase = true) ||
+                dto.message.contains("Malicious", ignoreCase = true)
+            val isAlert = dto.type.equals("ALERT", ignoreCase = true) ||
+                isMalicious ||
+                (extractedUrl != null && dto.title.contains("Suspicious", ignoreCase = true))
+            val sourceApp = when {
+                dto.message.contains("WhatsApp", ignoreCase = true) -> "WhatsApp"
+                dto.message.contains("Telegram", ignoreCase = true) -> "Telegram"
+                dto.message.contains("SMS", ignoreCase = true) -> "SMS"
+                else -> "Scanner"
+            }
+            val resolvedStatus = when {
+                isMalicious -> "Malicious"
+                isAlert -> "Suspicious"
+                dto.type.equals("TIP", ignoreCase = true) -> "Advisory"
+                else -> "Info"
+            }
+            val riskLevel = when {
+                isMalicious || isAlert -> "High"
+                else -> "Low"
+            }
+            return SecurityAlert(
+                id = "api_${dto.id}",
+                detectedUrl = resolvedUrl,
+                originalMessage = if (extractedUrl == null) dto.message else "",
+                domain = resolvedDomain,
+                sourceApp = sourceApp,
+                riskLevel = riskLevel,
+                status = resolvedStatus,
+                timestamp = dto.formattedTime ?: "Recently",
+                detectedAtMillis = System.currentTimeMillis(),
+                details = dto.message,
+                confidence = if (isAlert) 0.9f else 0f,
+                riskScore = if (isAlert) 80f else 10f,
+                detectionMethod = "MySQL Security Alert",
+                prediction = if (isMalicious) "malicious" else if (isAlert) "phishing" else "legitimate",
+                isRead = dto.isUnread == 0
             )
         }
     }

@@ -104,7 +104,7 @@ fun ThreatRadarScreen(
     }
 
     val totalScanned = recentDetections.size
-    val threatsBlocked = recentDetections.count { it.isSuspicious } + securityAlerts.size
+    val threatsBlocked = computeUniqueBlockedThreatsCount(recentDetections, securityAlerts)
     val safeVerified = recentDetections.count { it.isSafe }
 
     CyberBackground {
@@ -523,10 +523,10 @@ fun ThreatRadarScreen(
                 } else {
                     items(recentDetections.take(15)) { item ->
                         val isSafe = item.isSafe
-                        val isSuspicious = item.isSuspicious
+                        val isThreat = item.isThreat
                         val badgeColor = when {
                             isSafe -> themeColors.success
-                            isSuspicious -> themeColors.danger
+                            isThreat -> themeColors.danger
                             else -> themeColors.warning
                         }
 
@@ -639,4 +639,24 @@ private fun ChannelChip(name: String, tint: Color, modifier: Modifier = Modifier
             )
         }
     }
+}
+
+/**
+ * Counts unique threat URLs across scan history and security alerts so detections
+ * recorded in both lists are never double-counted.
+ */
+internal fun computeUniqueBlockedThreatsCount(
+    recentDetections: List<LinkItem>,
+    securityAlerts: List<SecurityAlert>
+): Int {
+    return buildSet {
+        recentDetections.filter { it.isThreat }.forEach { item ->
+            val key = item.url.trim().trimEnd('/').lowercase()
+            if (key.isNotBlank()) add(key)
+        }
+        securityAlerts.filter { it.isSuspiciousLink }.forEach { alert ->
+            val key = alert.detectedUrl.trim().trimEnd('/').lowercase()
+            if (key.isNotBlank()) add(key) else add("alert:${alert.id}")
+        }
+    }.size
 }

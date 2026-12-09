@@ -48,9 +48,10 @@ fun ScanHistoryScreen(
     val filteredList = remember(history, selectedFilter, searchQuery) {
         history.filter { item ->
             val matchesFilter = when (selectedFilter) {
-                "Safe" -> item.status.equals("Safe", ignoreCase = true)
-                "Suspicious" -> item.status.equals("Suspicious", ignoreCase = true) || item.status.equals("Phishing", ignoreCase = true)
-                "Unable to Verify" -> item.status.equals("Unable to Verify", ignoreCase = true)
+                "Safe" -> item.isSafe
+                "Suspicious" -> item.isThreat
+                "Malicious" -> item.isMalicious
+                "Unable to Verify" -> item.isUnableToVerify
                 else -> true
             }
             val query = searchQuery.trim()

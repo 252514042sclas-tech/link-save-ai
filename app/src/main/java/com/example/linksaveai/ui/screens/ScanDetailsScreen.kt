@@ -41,13 +41,15 @@ fun ScanDetailsScreen(
 ) {
     val scrollState = rememberScrollState()
     val isSafe = linkItem.isSafe
+    val isMalicious = linkItem.isMalicious
     val isUnableToVerify = linkItem.isUnableToVerify
     val themeColors = CyberTheme.colors
 
     val bannerText = when {
-        isSafe -> "VERIFIED LEGITIMATE DOMAIN"
+        isSafe -> "LOW RISK INDICATORS OBSERVED"
+        isMalicious -> "CONFIRMED MALICIOUS LINK"
         isUnableToVerify -> "UNABLE TO VERIFY SAFETY"
-        else -> "PHISHING THREAT QUARANTINED"
+        else -> "SUSPICIOUS LINK DETECTED"
     }
     val bannerColor = when {
         isSafe -> themeColors.success

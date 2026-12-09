@@ -35,7 +35,7 @@ fun ScanSummaryScreen(
     val themeColors = CyberTheme.colors
     val totalScans = history.size
     val safeCount = history.count { it.status == "Safe" }
-    val suspiciousCount = history.count { it.status == "Suspicious" }
+    val suspiciousCount = history.count { it.isThreat }
     val safetyRate = if (totalScans > 0) ((safeCount.toFloat() / totalScans.toFloat()) * 100).toInt() else 100
 
     CyberBackground {

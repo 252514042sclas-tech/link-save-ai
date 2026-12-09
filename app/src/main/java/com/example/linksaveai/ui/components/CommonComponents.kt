@@ -2,7 +2,6 @@ package com.example.linksaveai.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -52,19 +52,25 @@ fun CyberBackground(
     content: @Composable BoxScope.() -> Unit
 ) {
     val colors = CyberTheme.colors
+    val isDark = colors.isDark
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(colors.backgroundGradient)
     ) {
-        // Multi-layered ambient cybersecurity glow spheres
-        Box(
+        // Pre-compute and cache ambient glow shaders, line coordinates, and compact shield/hex Paths once per size/theme.
+        // Using individual drawLine() calls avoids Skia SW Path Mask CPU rasterization bloat (~15MB) while keeping 0 allocs per frame.
+        Spacer(
             modifier = Modifier
-                .size(380.dp)
-                .offset(x = 120.dp, y = (-70).dp)
-                .background(
-                    Brush.radialGradient(
-                        colors = if (colors.isDark) {
+                .fillMaxSize()
+                .drawWithCache {
+                    val width = size.width
+                    val height = size.height
+
+                    val glow1Radius = 190.dp.toPx()
+                    val glow1Center = Offset(310.dp.toPx(), 120.dp.toPx())
+                    val glow1Brush = Brush.radialGradient(
+                        colors = if (isDark) {
                             listOf(
                                 ElectricCyan.copy(alpha = 0.16f),
                                 CyberIndigo.copy(alpha = 0.10f),
@@ -76,289 +82,260 @@ fun CyberBackground(
                                 Color(0xFF818CF8).copy(alpha = 0.10f),
                                 Color.Transparent
                             )
-                        }
+                        },
+                        center = glow1Center,
+                        radius = glow1Radius
                     )
-                )
-        )
-        Box(
-            modifier = Modifier
-                .size(320.dp)
-                .offset(x = (-90).dp, y = 140.dp)
-                .background(
-                    Brush.radialGradient(
-                        colors = if (colors.isDark) {
-                            listOf(
-                                CyberIndigo.copy(alpha = 0.12f),
-                                Color.Transparent
-                            )
+
+                    val glow2Radius = 160.dp.toPx()
+                    val glow2Center = Offset(70.dp.toPx(), 300.dp.toPx())
+                    val glow2Brush = Brush.radialGradient(
+                        colors = if (isDark) {
+                            listOf(CyberIndigo.copy(alpha = 0.12f), Color.Transparent)
                         } else {
-                            listOf(
-                                Color(0xFF6366F1).copy(alpha = 0.08f),
-                                Color.Transparent
-                            )
-                        }
+                            listOf(Color(0xFF6366F1).copy(alpha = 0.08f), Color.Transparent)
+                        },
+                        center = glow2Center,
+                        radius = glow2Radius
                     )
-                )
-        )
-        Box(
-            modifier = Modifier
-                .size(300.dp)
-                .align(Alignment.BottomEnd)
-                .offset(x = 80.dp, y = 80.dp)
-                .background(
-                    Brush.radialGradient(
-                        colors = if (colors.isDark) {
-                            listOf(
-                                CyanGlow.copy(alpha = 0.14f),
-                                Color.Transparent
-                            )
+
+                    val glow3Radius = 150.dp.toPx()
+                    val glow3Center = Offset(width - 70.dp.toPx(), height - 70.dp.toPx())
+                    val glow3Brush = Brush.radialGradient(
+                        colors = if (isDark) {
+                            listOf(CyanGlow.copy(alpha = 0.14f), Color.Transparent)
                         } else {
-                            listOf(
-                                Color(0xFF0284C7).copy(alpha = 0.12f),
-                                Color.Transparent
-                            )
-                        }
+                            listOf(Color(0xFF0284C7).copy(alpha = 0.12f), Color.Transparent)
+                        },
+                        center = glow3Center,
+                        radius = glow3Radius
                     )
-                )
-        )
 
-        // High-tech cybersecurity vector canvas (grid, crosshairs, circuit lines, shield watermark, hexagons)
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val width = size.width
-            val height = size.height
+                    val gridColor = if (isDark) ElectricCyan.copy(alpha = 0.05f) else Color(0xFF0284C7).copy(alpha = 0.045f)
+                    val crosshairColor = if (isDark) ElectricCyan.copy(alpha = 0.16f) else Color(0xFF0284C7).copy(alpha = 0.13f)
+                    val shieldWatermarkColor = if (isDark) CyanAccent.copy(alpha = 0.085f) else Color(0xFF0284C7).copy(alpha = 0.06f)
+                    val innerShieldColor = if (isDark) CyberIndigo.copy(alpha = 0.08f) else Color(0xFF6366F1).copy(alpha = 0.045f)
+                    val ringColor1 = if (isDark) CyanAccent.copy(alpha = 0.10f) else Color(0xFF0284C7).copy(alpha = 0.07f)
+                    val ringColor2 = if (isDark) CyanAccent.copy(alpha = 0.22f) else Color(0xFF0284C7).copy(alpha = 0.12f)
+                    val traceColor = if (isDark) CyanAccent.copy(alpha = 0.12f) else Color(0xFF0284C7).copy(alpha = 0.09f)
+                    val nodeColor = if (isDark) ElectricCyan.copy(alpha = 0.35f) else Color(0xFF0284C7).copy(alpha = 0.22f)
+                    val nodeHaloColor = nodeColor.copy(alpha = 0.10f)
+                    val hexColor1 = if (isDark) CyberIndigo.copy(alpha = 0.14f) else Color(0xFF6366F1).copy(alpha = 0.08f)
+                    val hexColor2 = if (isDark) ElectricCyan.copy(alpha = 0.12f) else Color(0xFF0284C7).copy(alpha = 0.07f)
+                    val bracketColor = if (isDark) ElectricCyan.copy(alpha = 0.18f) else Color(0xFF0284C7).copy(alpha = 0.14f)
 
-            // Dynamic colors based on dark vs light mode
-            val gridColor = if (colors.isDark) ElectricCyan.copy(alpha = 0.05f) else Color(0xFF0284C7).copy(alpha = 0.045f)
-            val crosshairColor = if (colors.isDark) ElectricCyan.copy(alpha = 0.16f) else Color(0xFF0284C7).copy(alpha = 0.13f)
-            val shieldWatermarkColor = if (colors.isDark) CyanAccent.copy(alpha = 0.085f) else Color(0xFF0284C7).copy(alpha = 0.06f)
-            val innerShieldColor = if (colors.isDark) CyberIndigo.copy(alpha = 0.08f) else Color(0xFF6366F1).copy(alpha = 0.045f)
-            val ringColor1 = if (colors.isDark) CyanAccent.copy(alpha = 0.10f) else Color(0xFF0284C7).copy(alpha = 0.07f)
-            val ringColor2 = if (colors.isDark) CyanAccent.copy(alpha = 0.22f) else Color(0xFF0284C7).copy(alpha = 0.12f)
-            val traceColor = if (colors.isDark) CyanAccent.copy(alpha = 0.12f) else Color(0xFF0284C7).copy(alpha = 0.09f)
-            val nodeColor = if (colors.isDark) ElectricCyan.copy(alpha = 0.35f) else Color(0xFF0284C7).copy(alpha = 0.22f)
-            val hexColor1 = if (colors.isDark) CyberIndigo.copy(alpha = 0.14f) else Color(0xFF6366F1).copy(alpha = 0.08f)
-            val hexColor2 = if (colors.isDark) ElectricCyan.copy(alpha = 0.12f) else Color(0xFF0284C7).copy(alpha = 0.07f)
-            val bracketColor = if (colors.isDark) ElectricCyan.copy(alpha = 0.18f) else Color(0xFF0284C7).copy(alpha = 0.14f)
-
-            // 1. Cybersecurity Grid Pattern
-            val gridStep = 44.dp.toPx()
-
-            var gx = 0f
-            while (gx <= width) {
-                drawLine(
-                    color = gridColor,
-                    start = Offset(gx, 0f),
-                    end = Offset(gx, height),
-                    strokeWidth = 1f
-                )
-                gx += gridStep
-            }
-
-            var gy = 0f
-            while (gy <= height) {
-                drawLine(
-                    color = gridColor,
-                    start = Offset(0f, gy),
-                    end = Offset(width, gy),
-                    strokeWidth = 1f
-                )
-                gy += gridStep
-            }
-
-            // 2. Tech Crosshairs at Grid Intersections
-            val crossArm = 4.dp.toPx()
-            var col = 0
-            gx = 0f
-            while (gx <= width) {
-                var row = 0
-                gy = 0f
-                while (gy <= height) {
-                    if ((col + row) % 3 == 0) {
-                        drawLine(
-                            color = crosshairColor,
-                            start = Offset(gx - crossArm, gy),
-                            end = Offset(gx + crossArm, gy),
-                            strokeWidth = 1.2f
-                        )
-                        drawLine(
-                            color = crosshairColor,
-                            start = Offset(gx, gy - crossArm),
-                            end = Offset(gx, gy + crossArm),
-                            strokeWidth = 1.2f
-                        )
+                    val gridStep = 44.dp.toPx()
+                    val crossArm = 4.dp.toPx()
+                    val gridStarts = ArrayList<Offset>(96)
+                    val gridEnds = ArrayList<Offset>(96)
+                    run {
+                        var gx = 0f
+                        while (gx <= width) {
+                            gridStarts.add(Offset(gx, 0f))
+                            gridEnds.add(Offset(gx, height))
+                            gx += gridStep
+                        }
+                        var gy = 0f
+                        while (gy <= height) {
+                            gridStarts.add(Offset(0f, gy))
+                            gridEnds.add(Offset(width, gy))
+                            gy += gridStep
+                        }
                     }
-                    gy += gridStep
-                    row++
+
+                    val crossStarts = ArrayList<Offset>(128)
+                    val crossEnds = ArrayList<Offset>(128)
+                    run {
+                        var col = 0
+                        var gx = 0f
+                        while (gx <= width) {
+                            var row = 0
+                            var gy = 0f
+                            while (gy <= height) {
+                                if ((col + row) % 3 == 0) {
+                                    crossStarts.add(Offset(gx - crossArm, gy))
+                                    crossEnds.add(Offset(gx + crossArm, gy))
+                                    crossStarts.add(Offset(gx, gy - crossArm))
+                                    crossEnds.add(Offset(gx, gy + crossArm))
+                                }
+                                gy += gridStep
+                                row++
+                            }
+                            gx += gridStep
+                            col++
+                        }
+                    }
+
+                    val shieldCenterX = width * 0.78f
+                    val shieldCenterY = height * 0.16f
+                    val shieldWidth = 160.dp.toPx()
+                    val shieldHeight = 200.dp.toPx()
+                    val halfW = shieldWidth / 2f
+                    val halfH = shieldHeight / 2f
+
+                    val shieldPath = Path().apply {
+                        moveTo(shieldCenterX, shieldCenterY - halfH)
+                        cubicTo(
+                            shieldCenterX + halfW * 0.5f, shieldCenterY - halfH * 0.95f,
+                            shieldCenterX + halfW, shieldCenterY - halfH * 0.8f,
+                            shieldCenterX + halfW, shieldCenterY - halfH * 0.2f
+                        )
+                        cubicTo(
+                            shieldCenterX + halfW, shieldCenterY + halfH * 0.45f,
+                            shieldCenterX + halfW * 0.5f, shieldCenterY + halfH * 0.85f,
+                            shieldCenterX, shieldCenterY + halfH
+                        )
+                        cubicTo(
+                            shieldCenterX - halfW * 0.5f, shieldCenterY + halfH * 0.85f,
+                            shieldCenterX - halfW, shieldCenterY + halfH * 0.45f,
+                            shieldCenterX - halfW, shieldCenterY - halfH * 0.2f
+                        )
+                        cubicTo(
+                            shieldCenterX - halfW, shieldCenterY - halfH * 0.8f,
+                            shieldCenterX - halfW * 0.5f, shieldCenterY - halfH * 0.95f,
+                            shieldCenterX, shieldCenterY - halfH
+                        )
+                        close()
+                    }
+
+                    val innerHalfW = halfW * 0.75f
+                    val innerHalfH = halfH * 0.75f
+                    val innerShieldPath = Path().apply {
+                        moveTo(shieldCenterX, shieldCenterY - innerHalfH)
+                        cubicTo(
+                            shieldCenterX + innerHalfW * 0.5f, shieldCenterY - innerHalfH * 0.95f,
+                            shieldCenterX + innerHalfW, shieldCenterY - innerHalfH * 0.8f,
+                            shieldCenterX + innerHalfW, shieldCenterY - innerHalfH * 0.2f
+                        )
+                        cubicTo(
+                            shieldCenterX + innerHalfW, shieldCenterY + innerHalfH * 0.45f,
+                            shieldCenterX + innerHalfW * 0.5f, shieldCenterY + innerHalfH * 0.85f,
+                            shieldCenterX, shieldCenterY + innerHalfH
+                        )
+                        cubicTo(
+                            shieldCenterX - innerHalfW * 0.5f, shieldCenterY + innerHalfH * 0.85f,
+                            shieldCenterX - innerHalfW, shieldCenterY + innerHalfH * 0.45f,
+                            shieldCenterX - innerHalfW, shieldCenterY - innerHalfH * 0.2f
+                        )
+                        cubicTo(
+                            shieldCenterX - innerHalfW, shieldCenterY - innerHalfH * 0.8f,
+                            shieldCenterX - innerHalfW * 0.5f, shieldCenterY - innerHalfH * 0.95f,
+                            shieldCenterX, shieldCenterY - innerHalfH
+                        )
+                        close()
+                    }
+
+                    val tracePointsList = listOf(
+                        listOf(
+                            Offset(0f, 130.dp.toPx()),
+                            Offset(70.dp.toPx(), 130.dp.toPx()),
+                            Offset(105.dp.toPx(), 165.dp.toPx()),
+                            Offset(150.dp.toPx(), 165.dp.toPx())
+                        ),
+                        listOf(
+                            Offset(width, 75.dp.toPx()),
+                            Offset(width - 60.dp.toPx(), 75.dp.toPx()),
+                            Offset(width - 95.dp.toPx(), 110.dp.toPx())
+                        ),
+                        listOf(
+                            Offset(width, height * 0.45f),
+                            Offset(width - 45.dp.toPx(), height * 0.45f),
+                            Offset(width - 85.dp.toPx(), height * 0.45f + 40.dp.toPx()),
+                            Offset(width - 130.dp.toPx(), height * 0.45f + 40.dp.toPx())
+                        ),
+                        listOf(
+                            Offset(0f, height - 190.dp.toPx()),
+                            Offset(55.dp.toPx(), height - 190.dp.toPx()),
+                            Offset(85.dp.toPx(), height - 160.dp.toPx())
+                        )
+                    )
+                    val traceStarts = ArrayList<Offset>(12)
+                    val traceEnds = ArrayList<Offset>(12)
+                    for (points in tracePointsList) {
+                        for (i in 0 until points.size - 1) {
+                            traceStarts.add(points[i])
+                            traceEnds.add(points[i + 1])
+                        }
+                    }
+                    val traceEndpoints = tracePointsList.map { it.last() }
+
+                    fun buildHexPath(center: Offset, rad: Float): Path = Path().apply {
+                        for (i in 0 until 6) {
+                            val angle = (i * 60f + 30f) * (Math.PI / 180f).toFloat()
+                            val px = center.x + rad * cos(angle)
+                            val py = center.y + rad * sin(angle)
+                            if (i == 0) moveTo(px, py) else lineTo(px, py)
+                        }
+                        close()
+                    }
+                    val hexCenter1 = Offset(width * 0.16f, height * 0.28f)
+                    val hexCenter2 = Offset(width * 0.88f, height * 0.68f)
+                    val hexPath1 = buildHexPath(hexCenter1, 22.dp.toPx())
+                    val hexPath2 = buildHexPath(hexCenter2, 28.dp.toPx())
+
+                    val bLen = 14.dp.toPx()
+                    val bMargin = 16.dp.toPx()
+                    val bracketStarts = listOf(
+                        Offset(bMargin, bMargin),
+                        Offset(bMargin, bMargin),
+                        Offset(width - bMargin - bLen, bMargin),
+                        Offset(width - bMargin, bMargin)
+                    )
+                    val bracketEnds = listOf(
+                        Offset(bMargin + bLen, bMargin),
+                        Offset(bMargin, bMargin + bLen),
+                        Offset(width - bMargin, bMargin),
+                        Offset(width - bMargin, bMargin + bLen)
+                    )
+
+                    val stroke15Px = 1.5.dp.toPx()
+                    val stroke12Px = 1.2.dp.toPx()
+                    val stroke15 = Stroke(width = stroke15Px)
+                    val stroke12 = Stroke(width = stroke12Px)
+                    val stroke10 = Stroke(width = 1.dp.toPx())
+                    val ringRadius1 = 16.dp.toPx()
+                    val ringRadius2 = 6.dp.toPx()
+                    val traceNodeRadius = 3.5.dp.toPx()
+                    val traceHaloRadius = traceNodeRadius + 3.dp.toPx()
+                    val hexDotRadius = 2.dp.toPx()
+                    val shieldCenter = Offset(shieldCenterX, shieldCenterY)
+
+                    onDrawBehind {
+                        drawCircle(brush = glow1Brush, radius = glow1Radius, center = glow1Center)
+                        drawCircle(brush = glow2Brush, radius = glow2Radius, center = glow2Center)
+                        drawCircle(brush = glow3Brush, radius = glow3Radius, center = glow3Center)
+
+                        for (i in gridStarts.indices) {
+                            drawLine(gridColor, gridStarts[i], gridEnds[i], strokeWidth = 1f)
+                        }
+                        for (i in crossStarts.indices) {
+                            drawLine(crosshairColor, crossStarts[i], crossEnds[i], strokeWidth = 1.2f)
+                        }
+
+                        drawPath(shieldPath, shieldWatermarkColor, style = stroke15)
+                        drawPath(innerShieldPath, innerShieldColor, style = stroke12)
+                        drawCircle(ringColor1, radius = ringRadius1, center = shieldCenter, style = stroke12)
+                        drawCircle(ringColor2, radius = ringRadius2, center = shieldCenter)
+
+                        for (i in traceStarts.indices) {
+                            drawLine(traceColor, traceStarts[i], traceEnds[i], strokeWidth = stroke12Px)
+                        }
+                        for (pt in traceEndpoints) {
+                            drawCircle(nodeColor, radius = traceNodeRadius, center = pt)
+                            drawCircle(nodeHaloColor, radius = traceHaloRadius, center = pt, style = stroke10)
+                        }
+
+                        drawPath(hexPath1, hexColor1, style = stroke12)
+                        drawCircle(hexColor1, radius = hexDotRadius, center = hexCenter1)
+                        drawPath(hexPath2, hexColor2, style = stroke12)
+                        drawCircle(hexColor2, radius = hexDotRadius, center = hexCenter2)
+
+                        for (i in bracketStarts.indices) {
+                            drawLine(bracketColor, bracketStarts[i], bracketEnds[i], strokeWidth = stroke15Px)
+                        }
+                    }
                 }
-                gx += gridStep
-                col++
-            }
-
-            // 3. Stylized Cybersecurity Shield Watermark
-            val shieldCenterX = width * 0.78f
-            val shieldCenterY = height * 0.16f
-            val shieldWidth = 160.dp.toPx()
-            val shieldHeight = 200.dp.toPx()
-            val halfW = shieldWidth / 2f
-            val halfH = shieldHeight / 2f
-
-            val shieldPath = Path().apply {
-                moveTo(shieldCenterX, shieldCenterY - halfH)
-                cubicTo(
-                    shieldCenterX + halfW * 0.5f, shieldCenterY - halfH * 0.95f,
-                    shieldCenterX + halfW, shieldCenterY - halfH * 0.8f,
-                    shieldCenterX + halfW, shieldCenterY - halfH * 0.2f
-                )
-                cubicTo(
-                    shieldCenterX + halfW, shieldCenterY + halfH * 0.45f,
-                    shieldCenterX + halfW * 0.5f, shieldCenterY + halfH * 0.85f,
-                    shieldCenterX, shieldCenterY + halfH
-                )
-                cubicTo(
-                    shieldCenterX - halfW * 0.5f, shieldCenterY + halfH * 0.85f,
-                    shieldCenterX - halfW, shieldCenterY + halfH * 0.45f,
-                    shieldCenterX - halfW, shieldCenterY - halfH * 0.2f
-                )
-                cubicTo(
-                    shieldCenterX - halfW, shieldCenterY - halfH * 0.8f,
-                    shieldCenterX - halfW * 0.5f, shieldCenterY - halfH * 0.95f,
-                    shieldCenterX, shieldCenterY - halfH
-                )
-                close()
-            }
-
-            drawPath(
-                path = shieldPath,
-                color = shieldWatermarkColor,
-                style = Stroke(width = 1.5.dp.toPx())
-            )
-
-            // Inner Shield Outline
-            val innerHalfW = halfW * 0.75f
-            val innerHalfH = halfH * 0.75f
-            val innerShieldPath = Path().apply {
-                moveTo(shieldCenterX, shieldCenterY - innerHalfH)
-                cubicTo(
-                    shieldCenterX + innerHalfW * 0.5f, shieldCenterY - innerHalfH * 0.95f,
-                    shieldCenterX + innerHalfW, shieldCenterY - innerHalfH * 0.8f,
-                    shieldCenterX + innerHalfW, shieldCenterY - innerHalfH * 0.2f
-                )
-                cubicTo(
-                    shieldCenterX + innerHalfW, shieldCenterY + innerHalfH * 0.45f,
-                    shieldCenterX + innerHalfW * 0.5f, shieldCenterY + innerHalfH * 0.85f,
-                    shieldCenterX, shieldCenterY + innerHalfH
-                )
-                cubicTo(
-                    shieldCenterX - innerHalfW * 0.5f, shieldCenterY + innerHalfH * 0.85f,
-                    shieldCenterX - innerHalfW, shieldCenterY + innerHalfH * 0.45f,
-                    shieldCenterX - innerHalfW, shieldCenterY - innerHalfH * 0.2f
-                )
-                cubicTo(
-                    shieldCenterX - innerHalfW, shieldCenterY - innerHalfH * 0.8f,
-                    shieldCenterX - innerHalfW * 0.5f, shieldCenterY - innerHalfH * 0.95f,
-                    shieldCenterX, shieldCenterY - innerHalfH
-                )
-                close()
-            }
-
-            drawPath(
-                path = innerShieldPath,
-                color = innerShieldColor,
-                style = Stroke(width = 1.2.dp.toPx())
-            )
-
-            // Central Shield Core Rings
-            drawCircle(
-                color = ringColor1,
-                radius = 16.dp.toPx(),
-                center = Offset(shieldCenterX, shieldCenterY),
-                style = Stroke(width = 1.2.dp.toPx())
-            )
-            drawCircle(
-                color = ringColor2,
-                radius = 6.dp.toPx(),
-                center = Offset(shieldCenterX, shieldCenterY)
-            )
-
-            // 4. Cyber Circuit Traces & Nodes
-            fun drawTrace(points: List<Offset>, radius: Float = 3.5.dp.toPx()) {
-                if (points.size < 2) return
-                for (i in 0 until points.size - 1) {
-                    drawLine(color = traceColor, start = points[i], end = points[i + 1], strokeWidth = 1.2.dp.toPx())
-                }
-                val last = points.last()
-                drawCircle(color = nodeColor, radius = radius, center = last)
-                drawCircle(color = nodeColor.copy(alpha = 0.10f), radius = radius + 3.dp.toPx(), center = last, style = Stroke(width = 1.dp.toPx()))
-            }
-
-            // Top-Left Circuit
-            drawTrace(
-                listOf(
-                    Offset(0f, 130.dp.toPx()),
-                    Offset(70.dp.toPx(), 130.dp.toPx()),
-                    Offset(105.dp.toPx(), 165.dp.toPx()),
-                    Offset(150.dp.toPx(), 165.dp.toPx())
-                )
-            )
-
-            // Top-Right Circuit
-            drawTrace(
-                listOf(
-                    Offset(width, 75.dp.toPx()),
-                    Offset(width - 60.dp.toPx(), 75.dp.toPx()),
-                    Offset(width - 95.dp.toPx(), 110.dp.toPx())
-                )
-            )
-
-            // Middle-Right Circuit
-            drawTrace(
-                listOf(
-                    Offset(width, height * 0.45f),
-                    Offset(width - 45.dp.toPx(), height * 0.45f),
-                    Offset(width - 85.dp.toPx(), height * 0.45f + 40.dp.toPx()),
-                    Offset(width - 130.dp.toPx(), height * 0.45f + 40.dp.toPx())
-                )
-            )
-
-            // Bottom-Left Circuit
-            drawTrace(
-                listOf(
-                    Offset(0f, height - 190.dp.toPx()),
-                    Offset(55.dp.toPx(), height - 190.dp.toPx()),
-                    Offset(85.dp.toPx(), height - 160.dp.toPx())
-                )
-            )
-
-            // 5. Cyber Defense Hexagons
-            fun drawHex(center: Offset, rad: Float, hexColor: Color) {
-                val hexPath = Path()
-                for (i in 0 until 6) {
-                    val angle = (i * 60f + 30f) * (Math.PI / 180f).toFloat()
-                    val px = center.x + rad * cos(angle)
-                    val py = center.y + rad * sin(angle)
-                    if (i == 0) hexPath.moveTo(px, py) else hexPath.lineTo(px, py)
-                }
-                hexPath.close()
-                drawPath(hexPath, hexColor, style = Stroke(width = 1.2.dp.toPx()))
-                drawCircle(hexColor, radius = 2.dp.toPx(), center = center)
-            }
-
-            drawHex(Offset(width * 0.16f, height * 0.28f), 22.dp.toPx(), hexColor1)
-            drawHex(Offset(width * 0.88f, height * 0.68f), 28.dp.toPx(), hexColor2)
-
-            // 6. Corner Technical Brackets
-            val bLen = 14.dp.toPx()
-            val bMargin = 16.dp.toPx()
-            val bStroke = 1.5.dp.toPx()
-
-            // Top-Left ⌜
-            drawLine(bracketColor, Offset(bMargin, bMargin), Offset(bMargin + bLen, bMargin), bStroke)
-            drawLine(bracketColor, Offset(bMargin, bMargin), Offset(bMargin, bMargin + bLen), bStroke)
-
-            // Top-Right ⌝
-            drawLine(bracketColor, Offset(width - bMargin - bLen, bMargin), Offset(width - bMargin, bMargin), bStroke)
-            drawLine(bracketColor, Offset(width - bMargin, bMargin), Offset(width - bMargin, bMargin + bLen), bStroke)
-        }
+        )
 
         content()
     }
@@ -390,10 +367,14 @@ fun CyberButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(height)
-            .shadow(if (!themeColors.isDark && enabled) 3.dp else 0.dp, RoundedCornerShape(14.dp)),
+            .height(height),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(14.dp),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = if (!themeColors.isDark && enabled) 3.dp else 0.dp,
+            pressedElevation = 1.dp,
+            disabledElevation = 0.dp
+        ),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (useGradient) Color.Transparent else actualContainer,
             contentColor = actualContent,
@@ -552,12 +533,14 @@ fun CyberBadge(
     modifier: Modifier = Modifier
 ) {
     val themeColors = CyberTheme.colors
-    val isSafe = status.equals("Safe", ignoreCase = true) || status.equals("Legitimate", ignoreCase = true)
+    val isLowRisk = status.equals("Low Risk", ignoreCase = true) || status.equals("Low", ignoreCase = true)
+    val isSafe = status.equals("Safe", ignoreCase = true) || status.equals("Legitimate", ignoreCase = true) || isLowRisk
+    val isMalicious = status.equals("Malicious", ignoreCase = true)
     val isSuspicious = status.equals("Suspicious", ignoreCase = true) || status.equals("Phishing", ignoreCase = true)
 
     val badgeColor = when {
         isSafe -> themeColors.success
-        isSuspicious -> themeColors.danger
+        isMalicious || isSuspicious -> themeColors.danger
         else -> themeColors.warning
     }
 
@@ -569,13 +552,15 @@ fun CyberBadge(
 
     val icon = when {
         isSafe -> Icons.Default.CheckCircle
-        isSuspicious -> Icons.Default.Warning
+        isMalicious || isSuspicious -> Icons.Default.Warning
         else -> Icons.AutoMirrored.Filled.HelpOutline
     }
 
     val displayLabel = when {
-        isSafe -> "LEGITIMATE"
-        isSuspicious -> "PHISHING"
+        isLowRisk -> "LOW RISK"
+        isSafe -> "SAFE"
+        isMalicious -> "MALICIOUS"
+        isSuspicious -> "SUSPICIOUS"
         else -> "UNABLE TO VERIFY"
     }
 

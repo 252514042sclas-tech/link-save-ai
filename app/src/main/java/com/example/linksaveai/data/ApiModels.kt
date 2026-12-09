@@ -66,6 +66,8 @@ data class UrlFeaturesDto(
     @SerializedName("subdomain_count") val subdomainCount: Int = 0,
     @SerializedName("prefix_suffix_hyphen") val prefixSuffixHyphen: Int = 0,
     @SerializedName("tiny_url") val tinyUrl: Int = 0,
+    @SerializedName("has_redirect_param") val hasRedirectParam: Int = 0,
+    @SerializedName("redirect_target") val redirectTarget: String? = null,
     @SerializedName("keyword_count") val keywordCount: Int = 0,
     @SerializedName("tld") val tld: String? = null
 ) {
@@ -83,6 +85,8 @@ data class UrlFeaturesDto(
         subdomainCount = subdomainCount,
         prefixSuffixHyphen = prefixSuffixHyphen == 1,
         tinyUrl = tinyUrl == 1,
+        hasRedirectParam = hasRedirectParam == 1,
+        redirectTarget = redirectTarget,
         keywordCount = keywordCount,
         tld = tld
     )
@@ -104,8 +108,12 @@ data class ScanDto(
     @SerializedName("details") val details: String,
     @SerializedName("source") val source: String?,
     @SerializedName("prediction") val prediction: String? = null,
+    @SerializedName("ml_prediction_label") val mlPredictionLabel: String? = null,
+    @SerializedName("verification_status") val verificationStatus: String? = null,
+    @SerializedName("is_demonstration_domain") val isDemonstrationDomain: Boolean? = null,
     @SerializedName("features") val features: UrlFeaturesDto? = null,
-    @SerializedName("risk_indicators") val riskIndicators: List<String>? = null
+    @SerializedName("risk_indicators") val riskIndicators: List<String>? = null,
+    @SerializedName("xai_reasons") val xaiReasons: List<String>? = null
 ) {
     fun toLinkItem(): LinkItem {
         val detMethod = detectionMethod ?: "Linear SVM (ONNX)"
@@ -113,6 +121,28 @@ data class ScanDto(
         val calibrated = confidenceCalibrated ?: (
             resolvedConf > 0.05f && detMethod.contains("SVM", ignoreCase = true) && !detMethod.contains("Allowlist", ignoreCase = true)
         )
+        val indicators = riskIndicators ?: emptyList()
+        val resolvedPrediction = prediction ?: when {
+            status.equals("Malicious", ignoreCase = true) -> "malicious"
+            status.equals("Safe", ignoreCase = true) || status.equals("Legitimate", ignoreCase = true) -> "legitimate"
+            status.equals("Suspicious", ignoreCase = true) || status.equals("Phishing", ignoreCase = true) -> "phishing"
+            else -> "unknown"
+        }
+        val resolvedDemo = isDemonstrationDomain ?: com.example.linksaveai.util.MessageRiskEvaluator.isDemonstrationDomain(domain.ifBlank { url })
+        val resolvedMlLabel = mlPredictionLabel?.takeIf { it.isNotBlank() } ?: when (resolvedPrediction) {
+            "legitimate" -> "Low Risk (Legitimate)"
+            "phishing" -> "Suspicious (Phishing)"
+            "malicious" -> "Malicious"
+            else -> "Inconclusive"
+        }
+        val resolvedVerifStatus = verificationStatus?.takeIf { it.isNotBlank() } ?: when {
+            resolvedDemo -> "Demonstration Domain / Not Verified"
+            status.equals("Malicious", ignoreCase = true) -> "Threat Confirmed"
+            status.equals("Suspicious", ignoreCase = true) -> "Flagged Suspicious"
+            status.equals("Safe", ignoreCase = true) || status.equals("Legitimate", ignoreCase = true) -> "Verified Clean"
+            else -> "Unable to Verify"
+        }
+
         return LinkItem(
             id = id,
             url = url,
@@ -127,10 +157,14 @@ data class ScanDto(
             confidenceCalibrated = calibrated,
             detectionMethod = detMethod,
             modelName = modelName ?: "Linear SVM (ONNX)",
-            prediction = prediction ?: if (status.equals("Safe", ignoreCase = true) || status.equals("Legitimate", ignoreCase = true)) "legitimate" else if (status.equals("Suspicious", ignoreCase = true) || status.equals("Phishing", ignoreCase = true)) "phishing" else "unknown",
+            prediction = resolvedPrediction,
+            mlPredictionLabel = resolvedMlLabel,
+            verificationStatus = resolvedVerifStatus,
+            isDemonstrationDomain = resolvedDemo,
             source = source ?: "Manual",
             characteristics = features?.toUrlCharacteristics() ?: UrlCharacteristics.fromUrl(url),
-            riskIndicators = riskIndicators ?: emptyList()
+            riskIndicators = indicators,
+            xaiReasons = xaiReasons?.takeIf { it.isNotEmpty() } ?: indicators
         )
     }
 }
@@ -154,6 +188,7 @@ data class MessageScanResponseDto(
     @SerializedName("message_risk_level") val messageRiskLevel: String = "Low",
     @SerializedName("message_warnings") val messageWarnings: List<MessageWarningDto> = emptyList(),
     @SerializedName("overall_status") val overallStatus: String = "Unable to Verify",
+    @SerializedName("assessment_reason") val assessmentReason: String? = null,
     @SerializedName("recommendations") val recommendations: List<String> = emptyList(),
     @SerializedName("privacy_notice") val privacyNotice: String? = null
 )
@@ -312,6 +347,88 @@ data class FaqDto(
 data class FaqsResponseData(
     @SerializedName("total") val total: Int,
     @SerializedName("faqs") val faqs: List<FaqDto>
+)
+
+// Incoming Links (Notification Monitoring Queue) DTOs
+data class IncomingLinkDto(
+    @SerializedName("id") val id: Int,
+    @SerializedName("scan_id") val scanId: Int? = null,
+    @SerializedName("url") val url: String,
+    @SerializedName("normalized_url") val normalizedUrl: String? = null,
+    @SerializedName("domain") val domain: String = "",
+    @SerializedName("source_app") val sourceApp: String = "Notification",
+    @SerializedName("package_name") val packageName: String? = null,
+    @SerializedName("status") val status: String = "Pending",
+    @SerializedName("prediction") val prediction: String? = null,
+    @SerializedName("risk_score") val riskScore: Float? = null,
+    @SerializedName("confidence") val confidence: Float? = null,
+    @SerializedName("confidence_calibrated") val confidenceCalibrated: Boolean = false,
+    @SerializedName("detection_method") val detectionMethod: String? = null,
+    @SerializedName("isHttps") val isHttps: Boolean = false,
+    @SerializedName("explanation") val explanation: String? = null,
+    @SerializedName("features") val features: UrlFeaturesDto? = null,
+    @SerializedName("xai_reasons") val xaiReasons: List<String>? = null,
+    @SerializedName("isSaved") val isSaved: Boolean = false,
+    @SerializedName("received_at") val receivedAt: String = "Just now",
+    @SerializedName("scanned_at") val scannedAt: String? = null
+) {
+    fun toCapturedLinkItem(): CapturedLinkItem = CapturedLinkItem(
+        id = "remote_$id",
+        remoteId = id,
+        scanId = scanId,
+        url = url,
+        sourceApp = sourceApp,
+        packageName = packageName ?: "",
+        formattedTime = receivedAt,
+        status = status,
+        confidence = confidence,
+        confidenceCalibrated = confidenceCalibrated,
+        detectionMethod = detectionMethod,
+        explanation = explanation,
+        xaiReasons = xaiReasons ?: emptyList(),
+        isHttps = isHttps,
+        isSaved = isSaved,
+        isAnalysed = !status.equals("Pending", ignoreCase = true)
+    )
+}
+
+data class IncomingLinksResponseData(
+    @SerializedName("total") val total: Int = 0,
+    @SerializedName("pending_count") val pendingCount: Int = 0,
+    @SerializedName("items") val items: List<IncomingLinkDto> = emptyList()
+)
+
+data class CreateIncomingLinkRequest(
+    @SerializedName("url") val url: String,
+    @SerializedName("source_app") val sourceApp: String,
+    @SerializedName("package_name") val packageName: String? = null
+)
+
+data class CreateIncomingLinkResponseData(
+    @SerializedName("duplicate") val duplicate: Boolean = false,
+    @SerializedName("item") val item: IncomingLinkDto
+)
+
+data class ScanIncomingLinkResponseData(
+    @SerializedName("item") val item: IncomingLinkDto,
+    @SerializedName("scan") val scan: ScanDto
+)
+
+data class SaveIncomingLinkResponseData(
+    @SerializedName("id") val id: Int,
+    @SerializedName("scan_id") val scanId: Int,
+    @SerializedName("isSaved") val isSaved: Boolean,
+    @SerializedName("item") val item: IncomingLinkDto? = null
+)
+
+// Threat Intelligence Status DTO
+data class IntelEngineStatusDto(
+    @SerializedName("configured") val configured: Boolean = false,
+    @SerializedName("engine") val engine: String = ""
+)
+
+data class IntelStatusResponseData(
+    @SerializedName("engines") val engines: Map<String, IntelEngineStatusDto> = emptyMap()
 )
 
 // Backward Compatibility Stubs

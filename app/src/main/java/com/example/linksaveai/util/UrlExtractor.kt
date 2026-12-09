@@ -18,6 +18,13 @@ object UrlExtractor {
         Pattern.CASE_INSENSITIVE
     )
 
+    // Universal URL matcher for Sharesheet/manual extraction: captures HTTP/HTTPS, .onion,
+    // other schemes (ftp://, tor://, javascript:, file://), or bare domains.
+    private val UNIVERSAL_URL_REGEX = Pattern.compile(
+        """(?:[a-zA-Z][a-zA-Z0-9+.-]*://[^\s<>"]+|(?:[a-zA-Z0-9-]+\.)+(?:onion|[a-zA-Z]{2,})(?::\d{1,5})?(?:/[^\s<>"]*)?)""",
+        Pattern.CASE_INSENSITIVE
+    )
+
     private val TRAILING_PUNCTUATION = charArrayOf('.', ',', '!', '?', ';', ':', ')', ']', '}', '>', '"', '\'')
 
     private val SENSITIVE_CONTENT_PATTERNS = listOf(
@@ -55,6 +62,15 @@ object UrlExtractor {
         "com.skype.raider" to "Skype",
         "com.viber.voip" to "Viber",
         "com.google.android.gm" to "Gmail",
+        "com.android.chrome" to "Chrome",
+        "com.chrome.beta" to "Chrome",
+        "org.mozilla.firefox" to "Firefox",
+        "com.microsoft.emmx" to "Microsoft Edge",
+        "com.brave.browser" to "Brave Browser",
+        "com.opera.browser" to "Opera Browser",
+        "com.sec.android.app.sbrowser" to "Samsung Internet",
+        "com.facebook.katana" to "Facebook",
+        "com.instagram.android" to "Instagram",
         "com.android.shell" to "Android System / Shell"
     )
 
@@ -179,6 +195,22 @@ object UrlExtractor {
     }
 
     /**
+     * Extracts universal links (HTTP/HTTPS, .onion, bare domains, or custom schemes) from shared/clipboard text.
+     */
+    fun extractUniversalUrls(text: CharSequence?): List<String> {
+        if (text.isNullOrBlank()) return emptyList()
+        val extracted = LinkedHashSet<String>()
+        val matcher = UNIVERSAL_URL_REGEX.matcher(text.toString())
+        while (matcher.find()) {
+            val normalized = normalizeUrl(matcher.group())
+            if (isValidUniversalInput(normalized)) {
+                extracted.add(normalized)
+            }
+        }
+        return extracted.toList()
+    }
+
+    /**
      * Normalizes a URL:
      * - Trims whitespace
      * - Strips trailing sentence punctuation (. , ! ? ; : ) ] } > " ')
@@ -192,6 +224,34 @@ object UrlExtractor {
         return url
     }
 
+    fun isOnionUrl(url: String): Boolean {
+        val clean = url.trim().lowercase()
+        val host = clean.substringAfter("://", clean).substringBefore("/").substringBefore("?").substringBefore(":")
+        return host.endsWith(".onion")
+    }
+
+    fun isUnsupportedProtocol(url: String): Boolean {
+        val trimmed = url.trim()
+        val schemeMatch = Regex("""^([a-zA-Z][a-zA-Z0-9+.-]*):""").find(trimmed) ?: return false
+        val scheme = schemeMatch.groupValues[1].lowercase()
+        val hasProtocolPrefix = trimmed.contains("://") || scheme in setOf("javascript", "data", "about", "file", "mailto", "tel")
+        return hasProtocolPrefix && scheme !in setOf("http", "https")
+    }
+
+    /**
+     * Verifies that the string is either a valid HTTP/HTTPS URL, a .onion address,
+     * a bare domain/IP host, or a recognizable protocol input for offline inspection.
+     */
+    fun isValidUniversalInput(url: String): Boolean {
+        val trimmed = url.trim()
+        if (trimmed.length < 4 || trimmed.any { it.isWhitespace() }) return false
+        if (isOnionUrl(trimmed) || isUnsupportedProtocol(trimmed)) return true
+        val withoutScheme = trimmed.substringAfter("://", trimmed).substringBefore("/").substringBefore("?").substringBefore(":")
+        if (withoutScheme.isBlank()) return false
+        if (withoutScheme.contains(".")) return true
+        return Regex("""^(?:0x[0-9a-fA-F]+|\d{7,10})$""").matches(withoutScheme)
+    }
+
     /**
      * Verifies that the string is a valid HTTP or HTTPS link with a host.
      */
@@ -201,5 +261,29 @@ object UrlExtractor {
         }
         val withoutScheme = url.substringAfter("://")
         return withoutScheme.isNotBlank() && withoutScheme.contains(".")
+    }
+
+    enum class ScannerInputKind { EMPTY, URL, MESSAGE }
+
+    data class ScannerInputDetection(
+        val kind: ScannerInputKind,
+        val detectedUrls: List<String> = emptyList()
+    )
+
+    /**
+     * Matches Website `detectScannerInput`: treats single token valid URLs (.onion, scheme, bare domain, IP)
+     * as direct URL scans; otherwise treats multi-word text or messages as Message + URL extraction scans.
+     */
+    fun detectScannerInput(rawInput: String): ScannerInputDetection {
+        val trimmed = rawInput.trim()
+        if (trimmed.isEmpty()) {
+            return ScannerInputDetection(ScannerInputKind.EMPTY, emptyList())
+        }
+        val hasWhitespace = trimmed.any { it.isWhitespace() }
+        if (!hasWhitespace && isValidUniversalInput(trimmed)) {
+            return ScannerInputDetection(ScannerInputKind.URL, listOf(normalizeUrl(trimmed)))
+        }
+        val extracted = extractUniversalUrls(trimmed)
+        return ScannerInputDetection(ScannerInputKind.MESSAGE, extracted)
     }
 }

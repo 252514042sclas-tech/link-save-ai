@@ -8,21 +8,22 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../middleware/auth_middleware.php';
 require_once __DIR__ . '/../services/response_helper.php';
+require_once __DIR__ . '/scans.php';
 
 function handleDashboard(): void {
     $pdo = Database::getConnection();
-    $currentUser = AuthMiddleware::getCurrentUser();
-    $userId = $currentUser ? (int)$currentUser['id'] : null;
+    $currentUser = AuthMiddleware::requireAuth();
+    $userId = (int)$currentUser['id'];
 
-    $userCondition = $userId !== null ? "WHERE user_id = :uid" : "";
-    $params = $userId !== null ? [':uid' => $userId] : [];
+    $userCondition = "WHERE user_id = :uid";
+    $params = [':uid' => $userId];
 
     $statsSql = "
         SELECT 
             COUNT(*) AS total_scans,
             SUM(CASE WHEN scan_status IN ('Safe', 'Legitimate') THEN 1 ELSE 0 END) AS safe_scans,
-            SUM(CASE WHEN scan_status IN ('Suspicious', 'Phishing') THEN 1 ELSE 0 END) AS suspicious_scans,
-            SUM(CASE WHEN scan_status NOT IN ('Safe', 'Legitimate', 'Suspicious', 'Phishing') OR scan_status IS NULL THEN 1 ELSE 0 END) AS unverified_scans,
+            SUM(CASE WHEN scan_status IN ('Suspicious', 'Malicious', 'Phishing') THEN 1 ELSE 0 END) AS suspicious_scans,
+            SUM(CASE WHEN scan_status NOT IN ('Safe', 'Legitimate', 'Suspicious', 'Malicious', 'Phishing') OR scan_status IS NULL THEN 1 ELSE 0 END) AS unverified_scans,
             SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END) AS today_scans,
             SUM(CASE WHEN created_at >= (NOW() - INTERVAL 7 DAY) THEN 1 ELSE 0 END) AS week_scans,
             SUM(CASE WHEN is_https = 1 THEN 1 ELSE 0 END) AS https_scans
@@ -72,7 +73,7 @@ function handleDashboard(): void {
     $recentScanCondition = $userId !== null ? "WHERE s.user_id = :uid" : "";
     $recentSql = "
         SELECT 
-            s.id, s.original_url AS url, s.domain, s.scan_status AS status, s.prediction,
+            s.id, s.original_url AS url, s.normalized_url, s.domain, s.scan_status AS status, s.prediction,
             s.risk_score, s.confidence, s.detection_method, s.is_https,
             s.explanation AS details, s.source, s.created_at,
             DATE_FORMAT(s.created_at, '%b %d, %h:%i %p') AS formatted_time,
@@ -121,23 +122,7 @@ function handleDashboard(): void {
             'name'  => $currentUser['name'],
             'email' => $currentUser['email']
         ] : null,
-        'recent_scans'         => array_map(function ($item) {
-            return [
-                'id'               => (string)$item['id'],
-                'url'              => $item['url'],
-                'domain'           => $item['domain'],
-                'status'           => $item['status'],
-                'prediction'       => $item['prediction'] ?? ($item['status'] === 'Suspicious' ? 'phishing' : ($item['status'] === 'Safe' ? 'legitimate' : 'unknown')),
-                'risk_score'       => $item['risk_score'] !== null ? (float)$item['risk_score'] : null,
-                'confidence'       => ($item['confidence'] !== null && (float)$item['confidence'] > 0) ? (float)$item['confidence'] : null,
-                'detection_method' => $item['detection_method'],
-                'timestamp'        => $item['formatted_time'] ?: $item['created_at'],
-                'isSaved'          => (bool)$item['is_saved'],
-                'details'          => $item['details'],
-                'isHttps'          => (bool)$item['is_https'],
-                'source'           => $item['source'] ?? 'Manual'
-            ];
-        }, $recentScans),
+        'recent_scans'         => array_map(fn($item) => formatScanRecord($item), $recentScans),
         'recent_reports'       => array_map(function ($r) {
             return [
                 'id'             => (int)$r['id'],

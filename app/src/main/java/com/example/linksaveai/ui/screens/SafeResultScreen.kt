@@ -99,9 +99,9 @@ fun SafeResultScreen(
                     border = BorderStroke(1.dp, themeColors.success.copy(alpha = 0.4f))
                 ) {
                     val badgeLabel = if (linkItem.hasVerifiedConfidence) {
-                        "SAFE • LINEAR SVM ${confPercent}% CONFIDENCE"
+                        "SAFE • LOW RISK (${confPercent}% LINEAR SVM)"
                     } else {
-                        "SAFE • VERIFIED DOMAIN"
+                        "SAFE • LOW RISK INDICATORS"
                     }
                     Text(
                         text = badgeLabel,
@@ -114,7 +114,7 @@ fun SafeResultScreen(
                 }
 
                 Text(
-                    text = "Legitimate Domain Verified",
+                    text = "Low Risk Indicators Observed",
                     fontSize = 21.sp,
                     fontWeight = FontWeight.Bold,
                     color = themeColors.textPrimary,
