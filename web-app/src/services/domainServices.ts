@@ -28,15 +28,19 @@ export const dashboardService = {
 
 export const scanService = {
   async scanUrl(url: string, source = 'Web Scanner'): Promise<ScanRecord> {
-    const res = await apiClient.post<ApiResponse<ScanRecord>>('/api/scans', { url, source });
+    const res = await apiClient.post<ApiResponse<ScanRecord>>('/api/scans', { url, source }, { timeout: 30000 });
     return res.data.data;
   },
 
   async scanMessage(message: string, saveUrlScans = true): Promise<MessageScanResponse> {
-    const res = await apiClient.post<ApiResponse<MessageScanResponse>>('/api/scans/message', {
-      message,
-      save_url_scans: saveUrlScans,
-    });
+    const res = await apiClient.post<ApiResponse<MessageScanResponse>>(
+      '/api/scans/message',
+      {
+        message,
+        save_url_scans: saveUrlScans,
+      },
+      { timeout: 45000 }
+    );
     return res.data.data;
   },
 
