@@ -16,25 +16,29 @@ export function SavedLinksPage() {
   const [removeTarget, setRemoveTarget] = useState<ScanRecord | null>(null);
   const [removing, setRemoving] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = await savedService.getSavedLinks();
       setItems(data);
     } catch {
-      showToast('Failed to load saved links', 'error');
+      if (!silent) showToast('Failed to load saved links', 'error');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    load(false);
     const onFocus = () => {
-      load();
+      load(true);
     };
     window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
+    const interval = window.setInterval(() => load(true), 10_000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(interval);
+    };
   }, []);
 
   const filtered = useMemo(() => {
@@ -75,7 +79,7 @@ export function SavedLinksPage() {
               <Bookmark className="h-3.5 w-3.5" />
               <span className="tabular-nums">{items.length}</span> Saved
             </span>
-            <CyberButton variant="secondary" size="sm" onClick={load} loading={loading}>
+            <CyberButton variant="secondary" size="sm" onClick={() => load(false)} loading={loading}>
               <RefreshCw className="h-3.5 w-3.5" /> Refresh
             </CyberButton>
           </div>

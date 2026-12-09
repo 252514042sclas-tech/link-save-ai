@@ -18,7 +18,7 @@ export function RadarPage() {
 
   useEffect(() => {
     let active = true;
-    async function load() {
+    async function load(silent = false) {
       try {
         const [scanData, notifData, intelData] = await Promise.all([
           scanService.getScans('All', '', 200),
@@ -30,14 +30,23 @@ export function RadarPage() {
         setAlerts(notifData.notifications);
         setEngines(intelData.engines);
       } catch (err) {
-        if (active) showToast(extractApiError(err, 'Failed to load Threat Radar.'), 'error');
+        if (active && !silent) showToast(extractApiError(err, 'Failed to load Threat Radar.'), 'error');
       } finally {
-        if (active) setLoading(false);
+        if (active && !silent) setLoading(false);
       }
     }
-    load();
+    load(false);
+    const onFocus = () => {
+      if (active) load(true);
+    };
+    window.addEventListener('focus', onFocus);
+    const interval = window.setInterval(() => {
+      if (active) load(true);
+    }, 10_000);
     return () => {
       active = false;
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(interval);
     };
   }, []);
 

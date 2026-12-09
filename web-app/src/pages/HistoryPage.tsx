@@ -31,23 +31,27 @@ export function HistoryPage() {
   const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
 
-  const loadHistory = async () => {
-    setLoading(true);
+  const loadHistory = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const items = await scanService.getScans(filter, debouncedSearch);
       setScans(items);
     } catch (err) {
-      showToast(extractApiError(err, 'Failed to load scan history.'), 'error');
+      if (!silent) showToast(extractApiError(err, 'Failed to load scan history.'), 'error');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadHistory();
-    const onFocus = () => loadHistory();
+    loadHistory(false);
+    const onFocus = () => loadHistory(true);
     window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
+    const interval = window.setInterval(() => loadHistory(true), 10_000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(interval);
+    };
   }, [filter, debouncedSearch]);
 
   const handleDeleteOne = async (id: string) => {

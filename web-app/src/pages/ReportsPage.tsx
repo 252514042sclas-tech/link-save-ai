@@ -57,19 +57,26 @@ export function ReportsPage() {
   const [reports, setReports] = useState<SecurityReportItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadReports = async () => {
+  const loadReports = async (silent = false) => {
     try {
       const list = await reportsService.getMyReports();
       setReports(list);
     } catch (err) {
-      showToast(extractApiError(err, 'Failed to load submitted reports.'), 'error');
+      if (!silent) showToast(extractApiError(err, 'Failed to load submitted reports.'), 'error');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadReports();
+    loadReports(false);
+    const onFocus = () => loadReports(true);
+    window.addEventListener('focus', onFocus);
+    const interval = window.setInterval(() => loadReports(true), 15_000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(interval);
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {

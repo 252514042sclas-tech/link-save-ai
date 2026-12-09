@@ -42,18 +42,31 @@ export function WeeklyReportPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function load() {
-      setLoading(true);
+    let active = true;
+    async function load(silent = false) {
+      if (!silent) setLoading(true);
       try {
         const list = await scanService.getScans('All', '', 300);
-        setScans(list);
+        if (active) setScans(list);
       } catch {
-        showToast('Failed to load weekly security report', 'error');
+        if (active && !silent) showToast('Failed to load weekly security report', 'error');
       } finally {
-        setLoading(false);
+        if (active && !silent) setLoading(false);
       }
     }
-    load();
+    load(false);
+    const onFocus = () => {
+      if (active) load(true);
+    };
+    window.addEventListener('focus', onFocus);
+    const interval = window.setInterval(() => {
+      if (active) load(true);
+    }, 15_000);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(interval);
+    };
   }, []);
 
   const report = useMemo(() => {

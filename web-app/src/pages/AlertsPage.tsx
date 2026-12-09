@@ -21,23 +21,23 @@ export function AlertsPage() {
   const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
 
-  const loadAlerts = async () => {
-    setLoading(true);
+  const loadAlerts = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await notificationsService.getNotifications();
       setAlerts(res.notifications);
     } catch (err) {
-      showToast(extractApiError(err, 'Failed to load security alerts.'), 'error');
+      if (!silent) showToast(extractApiError(err, 'Failed to load security alerts.'), 'error');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadAlerts();
-    const onFocus = () => loadAlerts();
+    loadAlerts(false);
+    const onFocus = () => loadAlerts(true);
     window.addEventListener('focus', onFocus);
-    const interval = window.setInterval(loadAlerts, 10_000);
+    const interval = window.setInterval(() => loadAlerts(true), 10_000);
     return () => {
       window.removeEventListener('focus', onFocus);
       window.clearInterval(interval);
