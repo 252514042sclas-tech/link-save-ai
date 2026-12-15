@@ -69,27 +69,49 @@ object MonitoringPreferences {
         ),
         MonitoredAppCategory(
             key = "sms",
-            label = "SMS & Messages",
-            description = "Google Messages, Samsung Messages, System MMS",
+            label = "SMS, Signal & Messages",
+            description = "Google Messages, Samsung Messages, Signal, System MMS",
             packagePrefixes = listOf(
                 "com.google.android.apps.messaging",
                 "com.samsung.android.messaging",
                 "com.android.mms",
                 "com.motorola.messaging",
-                "com.sonyericsson.conversations"
+                "com.sonyericsson.conversations",
+                "org.thoughtcrime.securesms"
             )
         ),
         MonitoredAppCategory(
             key = "email",
-            label = "Gmail & Email Clients",
-            description = "com.google.android.gm & mail apps",
-            packagePrefixes = listOf("com.google.android.gm")
+            label = "Gmail, Outlook & Email Clients",
+            description = "Gmail, Microsoft Outlook, Yahoo, ProtonMail & mail apps",
+            packagePrefixes = listOf(
+                "com.google.android.gm",
+                "com.microsoft.office.outlook",
+                "com.yahoo.mobile.client.android.mail",
+                "ch.protonmail.android",
+                "net.thunderbird.android",
+                "com.readdle.spark",
+                "com.samsung.android.email.provider"
+            )
         ),
         MonitoredAppCategory(
             key = "other",
-            label = "Other Supported Apps",
-            description = "Slack, Discord, Skype, Viber, Truecaller, Test Events",
-            packagePrefixes = listOf("com.discord", "com.slack", "com.microsoft.teams", "com.skype", "com.viber", "com.truecaller", "com.android.shell")
+            label = "All Other Apps (Universal)",
+            description = "Snapchat, Teams, Discord, LinkedIn, Slack, X & new apps",
+            packagePrefixes = listOf(
+                "com.snapchat.android",
+                "com.linkedin.android",
+                "com.microsoft.teams",
+                "com.discord",
+                "com.slack",
+                "com.skype",
+                "com.viber",
+                "com.truecaller",
+                "com.twitter.android",
+                "com.reddit.frontpage",
+                "com.google.android.apps.dynamite",
+                "com.android.shell"
+            )
         )
     )
 

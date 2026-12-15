@@ -171,12 +171,81 @@ fun LinkSafeNavGraph() {
             ForgotPasswordScreen(
                 isLoading = isAuthLoading,
                 onBack = { navController.popBackStack() },
+                onNavigateToOtpVerification = { emailArg, cooldownArg, infoArg ->
+                    navController.currentBackStackEntry?.savedStateHandle?.apply {
+                        set("otp_email", emailArg)
+                        set("otp_cooldown", cooldownArg)
+                        set("otp_info", infoArg)
+                    }
+                    navController.navigate(Screen.OtpVerification.route)
+                },
                 onSubmitReset = { email, onSuccess, onError ->
                     viewModel.forgotPassword(
                         email = email,
                         onSuccess = onSuccess,
                         onError = onError
                     )
+                }
+            )
+        }
+        composable(Screen.OtpVerification.route) {
+            val prevHandle = navController.previousBackStackEntry?.savedStateHandle
+            val otpEmail = prevHandle?.get<String>("otp_email") ?: ""
+            val otpCooldown = prevHandle?.get<Int>("otp_cooldown") ?: 60
+            val otpInfo = prevHandle?.get<String>("otp_info")
+            OTPVerificationScreen(
+                email = otpEmail,
+                initialCooldownSeconds = otpCooldown,
+                infoMessage = otpInfo,
+                isLoading = isAuthLoading,
+                onBack = { navController.popBackStack() },
+                onVerifyOtp = { emailArg, otpCode, onSuccess, onError ->
+                    viewModel.verifyOtp(
+                        email = emailArg,
+                        otp = otpCode,
+                        onSuccess = onSuccess,
+                        onError = onError
+                    )
+                },
+                onResendOtp = { emailArg, onSuccess, onError ->
+                    viewModel.forgotPassword(
+                        email = emailArg,
+                        onSuccess = onSuccess,
+                        onError = onError
+                    )
+                },
+                onOtpVerified = { verifiedEmail, grant ->
+                    navController.currentBackStackEntry?.savedStateHandle?.apply {
+                        set("reset_email", verifiedEmail)
+                        set("reset_grant", grant)
+                    }
+                    navController.navigate(Screen.ResetPassword.route)
+                }
+            )
+        }
+        composable(Screen.ResetPassword.route) {
+            val prevHandle = navController.previousBackStackEntry?.savedStateHandle
+            val resetEmail = prevHandle?.get<String>("reset_email") ?: ""
+            val resetGrant = prevHandle?.get<String>("reset_grant") ?: ""
+            ResetPasswordScreen(
+                email = resetEmail,
+                resetGrant = resetGrant,
+                isLoading = isAuthLoading,
+                onBack = { navController.popBackStack() },
+                onSubmitNewPassword = { emailArg, grantArg, newPassword, onSuccess, onError ->
+                    viewModel.resetPassword(
+                        email = emailArg,
+                        resetGrant = grantArg,
+                        newPassword = newPassword,
+                        onSuccess = onSuccess,
+                        onError = onError
+                    )
+                },
+                onResetComplete = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             )
         }

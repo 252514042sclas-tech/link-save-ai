@@ -1,11 +1,15 @@
 <?php
 /**
- * Forgot Password API Endpoint
+ * Forgot Password — Send 6-Digit Gmail OTP
  * POST /api/auth/forgot-password
- * 
- * Verifies email registration, enforces rate-limiting, generates a secure
- * random token, stores ONLY its SHA-256 hash in password_resets with 60-minute
- * expiry, and delivers a genuine password reset email via Gmail SMTP.
+ *
+ * Security behavior:
+ * - Enforces 60-second resend cooldown and 15-minute request ceiling
+ * - Generates CSPRNG 6-digit OTP using random_int()
+ * - Stores ONLY contextual SHA-256 OTP hash (never plaintext) with 10-min expiry
+ * - Invalidates any prior active OTPs or reset grants for the account
+ * - Delivers the OTP exclusively via authenticated Gmail SMTP (STARTTLS port 587)
+ * - Never exposes OTPs in API JSON responses or logs, and avoids account enumeration
  */
 
 require_once __DIR__ . '/../../config/cors.php';
@@ -14,6 +18,7 @@ require_once __DIR__ . '/../../services/response_helper.php';
 require_once __DIR__ . '/../../services/MailService.php';
 require_once __DIR__ . '/../../models/User.php';
 require_once __DIR__ . '/../../utils/validator.php';
+require_once __DIR__ . '/../../utils/PasswordResetHelper.php';
 
 handleCors();
 
@@ -22,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $input = ResponseHelper::getJsonInput();
-$email = strtolower(trim($input['email'] ?? ''));
+$email = strtolower(trim((string)($input['email'] ?? '')));
 
 if (empty($email)) {
     ResponseHelper::error("Email address is required.", 400);
@@ -32,84 +37,90 @@ if (!Validator::email($email)) {
     ResponseHelper::error("Please enter a valid email address.", 400);
 }
 
-// 1. Pre-flight Check: Ensure SMTP credentials exist in environment/.env
-$mailConfig = require __DIR__ . '/../../config/mail.php';
-if (empty($mailConfig['username']) || empty($mailConfig['password'])) {
-    ResponseHelper::error(
-        "Email delivery failed: SMTP credentials not configured. Please specify MAIL_USERNAME and MAIL_PASSWORD in backend/.env.",
-        500
-    );
-}
+$isLocalDevFallback = MailService::isLocalOtpFallbackEnabled();
+$neutralMessage = $isLocalDevFallback
+    ? "Local lab mode active (Gmail SMTP not configured). Open http://localhost/linksafe_api/api/auth/local-otp-inbox.php on this PC (or backend/logs/otp_dev_inbox.log) to get the 6-digit OTP."
+    : "If an account is associated with this email, a 6-digit verification code has been sent via Gmail.";
+$responseStatus = $isLocalDevFallback ? 'otp_logged_local' : 'otp_sent';
 
 try {
     $pdo = Database::getConnection();
+    PasswordResetHelper::ensureSchema($pdo);
 
-    // 2. Rate Limiting: Prevent abuse (max 4 requests per 15 minutes, 30s cooldown between requests)
-    $rateStmt = $pdo->prepare("
-        SELECT COUNT(*) as total_recent, 
-               MAX(created_at) as last_request_time 
-        FROM password_resets 
-        WHERE email = :email AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)
-    ");
-    $rateStmt->execute([':email' => $email]);
-    $rateInfo = $rateStmt->fetch();
-
-    if ($rateInfo && (int)$rateInfo['total_recent'] >= 4) {
-        ResponseHelper::error("Too many password reset requests. Please wait a few minutes before trying again.", 429);
+    // Enforce 60-second resend cooldown & 15-minute request limit
+    $rateCheck = PasswordResetHelper::checkRequestRateLimit($pdo, $email);
+    if (!$rateCheck['allowed']) {
+        ResponseHelper::error($rateCheck['message'], 429, [
+            'retry_after' => $rateCheck['retry_after']
+        ]);
     }
 
-    if ($rateInfo && !empty($rateInfo['last_request_time'])) {
-        $lastTime = strtotime($rateInfo['last_request_time']);
-        if ((time() - $lastTime) < 30) {
-            ResponseHelper::error("A password reset email was recently requested. Please check your inbox or wait 30 seconds.", 429);
-        }
-    }
-
-    // 3. User Lookup
+    // Lookup user account without disclosing existence to callers
     $user = User::findByEmail($email);
-
-    // Privacy & Anti-Enumeration: If user does not exist, return generic success without revealing existence
     if (!$user) {
         ResponseHelper::json([
-            'email'   => $email,
-            'status'  => 'dispatched',
-            'message' => 'If an account is associated with this email, password reset instructions have been sent.'
-        ], "Password reset instructions have been sent to your email.");
+            'email'                   => $email,
+            'status'                  => $responseStatus,
+            'resend_cooldown_seconds' => PasswordResetHelper::RESEND_COOLDOWN_SECONDS,
+            'otp_expires_in_minutes'  => PasswordResetHelper::OTP_EXPIRY_MINUTES,
+            'message'                 => $neutralMessage
+        ], $neutralMessage);
         exit;
     }
 
-    // 4. Invalidate any older unused tokens for this account
-    $invalidateStmt = $pdo->prepare("UPDATE password_resets SET used = 1 WHERE email = :email AND used = 0");
+    $pdo->beginTransaction();
+
+    // Invalidate older OTPs and unused reset grants for this email
+    $invalidateStmt = $pdo->prepare("
+        UPDATE password_resets
+        SET used = 1, otp_hash = NULL, reset_grant_hash = NULL
+        WHERE LOWER(TRIM(email)) = :email AND used = 0
+    ");
     $invalidateStmt->execute([':email' => $email]);
 
-    // 5. Generate cryptographically secure random token (32 bytes = 64 hex characters)
-    $plainToken = bin2hex(random_bytes(32));
-
-    // 6. Store ONLY a secure SHA-256 hash in the database (never the raw plaintext token)
-    $tokenHash = hash('sha256', $plainToken);
+    // Generate cryptographically random 6-digit OTP and store only contextual SHA-256 hash
+    $otp = PasswordResetHelper::generateSixDigitOtp();
+    $otpHash = PasswordResetHelper::hashOtp($email, $otp);
+    $otpExpMinutes = PasswordResetHelper::OTP_EXPIRY_MINUTES;
+    $cooldownSec = PasswordResetHelper::RESEND_COOLDOWN_SECONDS;
 
     $insertStmt = $pdo->prepare("
-        INSERT INTO password_resets (email, token, expires_at, used) 
-        VALUES (:email, :token, DATE_ADD(NOW(), INTERVAL 1 HOUR), 0)
+        INSERT INTO password_resets (
+            email, token, otp_hash, code_hash, expires_at, otp_expires_at,
+            resend_available_at, verified_at, reset_grant_hash, reset_grant_expires_at, used, attempts
+        ) VALUES (
+            :email, NULL, :otp_hash, NULL,
+            DATE_ADD(NOW(), INTERVAL {$otpExpMinutes} MINUTE),
+            DATE_ADD(NOW(), INTERVAL {$otpExpMinutes} MINUTE),
+            DATE_ADD(NOW(), INTERVAL {$cooldownSec} SECOND),
+            NULL, NULL, NULL, 0, 0
+        )
     ");
     $insertStmt->execute([
-        ':email' => $email,
-        ':token' => $tokenHash
+        ':email'    => $email,
+        ':otp_hash' => $otpHash
     ]);
 
-    // 7. Deliver Genuine Password Reset Email with plainToken
-    $mailResult = MailService::sendPasswordResetEmail($email, $user['name'] ?? 'User', $plainToken);
-
+    // Deliver 6-digit OTP via Gmail SMTP or local lab fallback (rollback if delivery fails)
+    $mailResult = MailService::sendPasswordResetOtpEmail($email, $user['name'] ?? 'User', $otp);
     if (!$mailResult['success']) {
-        ResponseHelper::error("Email delivery failed: " . $mailResult['message'], 500);
+        $pdo->rollBack();
+        ResponseHelper::error("Unable to send Gmail OTP: " . $mailResult['message'], 500);
     }
 
+    $pdo->commit();
+
     ResponseHelper::json([
-        'email'   => $email,
-        'status'  => 'dispatched',
-        'message' => 'Password reset instructions have been sent to your email.'
-    ], "Password reset instructions have been sent to your email.");
+        'email'                   => $email,
+        'status'                  => $responseStatus,
+        'resend_cooldown_seconds' => PasswordResetHelper::RESEND_COOLDOWN_SECONDS,
+        'otp_expires_in_minutes'  => PasswordResetHelper::OTP_EXPIRY_MINUTES,
+        'message'                 => $neutralMessage
+    ], $neutralMessage);
 
 } catch (Exception $e) {
-    ResponseHelper::error("Unable to process password reset: " . $e->getMessage(), 500);
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    ResponseHelper::error("Unable to process OTP request: " . $e->getMessage(), 500);
 }

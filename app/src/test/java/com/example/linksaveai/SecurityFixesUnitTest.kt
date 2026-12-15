@@ -99,4 +99,32 @@ class SecurityFixesUnitTest {
         assertTrue(mappedMal.isRead)
         assertTrue(mappedMal.isSuspiciousLink)
     }
+
+    @Test
+    fun incomingLinkDto_parsesOldServerTimestampWithoutPoisoningRecentDedup() {
+        val oldRemote = com.example.linksaveai.data.IncomingLinkDto(
+            id = 31,
+            url = "http://facebook-login-security.example.com/verify-account",
+            domain = "facebook-login-security.example.com",
+            sourceApp = "Gmail",
+            packageName = "com.google.android.gm",
+            status = "Suspicious",
+            receivedAt = "Dec 09, 2026 12:52 PM",
+            receivedAtIso = "2026-12-09 12:52:17"
+        )
+        val captured = oldRemote.toCapturedLinkItem()
+        val tenMinutesAgo = System.currentTimeMillis() - (10 * 60 * 1000L)
+        assertTrue(
+            "Synced old item timestamp (${captured.timestamp}) must not default to now",
+            captured.timestamp in 1L until tenMinutesAgo
+        )
+
+        val unparseable = com.example.linksaveai.data.IncomingLinkDto(
+            id = 32,
+            url = "https://example.com",
+            receivedAt = "Unknown time",
+            receivedAtIso = null
+        )
+        assertEquals(0L, unparseable.toCapturedLinkItem().timestamp)
+    }
 }

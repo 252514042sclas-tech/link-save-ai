@@ -13,6 +13,9 @@ object CapturedLinkStorage {
     private const val PREFS_NAME = "linksafe_captured_links_prefs"
     private const val KEY_LINKS_JSON = "captured_links_json"
     private const val MAX_SAVED_LINKS = 100
+    // Short window to collapse simultaneous Android child + group-summary notification bursts
+    // without suppressing genuinely new repeat messages/emails arriving shortly after.
+    private const val SAME_APP_BURST_DEDUP_MS = 20_000L
 
     private var prefs: SharedPreferences? = null
     private val gson = Gson()
@@ -30,25 +33,40 @@ object CapturedLinkStorage {
         return prefs
     }
 
+    private fun isSameSourceApp(a: CapturedLinkItem, b: CapturedLinkItem): Boolean {
+        val pkgA = a.packageName.trim()
+        val pkgB = b.packageName.trim()
+        if (pkgA.isNotEmpty() && pkgB.isNotEmpty()) {
+            return pkgA.equals(pkgB, ignoreCase = true)
+        }
+        return a.sourceApp.trim().equals(b.sourceApp.trim(), ignoreCase = true)
+    }
+
     /**
-     * Saves a newly captured link. Returns true if newly stored, false if recent duplicate.
+     * Saves a newly captured link. Returns true if newly stored, false if recent same-app duplicate.
      */
     @Synchronized
     fun saveCapturedLink(item: CapturedLinkItem, context: Context? = null): Boolean {
         val sp = getSharedPreferences(context) ?: return false
         val currentList = getCapturedLinks(context).toMutableList()
+        val now = System.currentTimeMillis()
 
-        // Deduplication check: ignore if identical URL was already captured recently (within 10 minutes)
-        val isRecentDuplicate = currentList.take(15).any { existing ->
+        // Deduplication check: collapse only immediate duplicate bursts from the SAME app (20 seconds),
+        // e.g. Android posting child + GROUP_SUMMARY together, while allowing cross-app (WhatsApp -> Gmail)
+        // and repeat messages/re-tests arriving after the burst window to re-scan and alert normally.
+        val isRecentSameAppDuplicate = currentList.take(25).any { existing ->
             existing.url.equals(item.url, ignoreCase = true) &&
-                (System.currentTimeMillis() - existing.timestamp < 10 * 60 * 1000L)
+                isSameSourceApp(existing, item) &&
+                existing.timestamp > 0L &&
+                (now - existing.timestamp) < SAME_APP_BURST_DEDUP_MS &&
+                (existing.timestamp - now) < (60 * 1000L)
         }
-        if (isRecentDuplicate) {
+        if (isRecentSameAppDuplicate) {
             return false
         }
 
-        // Preserve any prior scan metadata if identical URL existed older in list, or move newest to top
-        currentList.removeAll { it.url.equals(item.url, ignoreCase = true) }
+        // Keep unique (url, source_app) entries tidy while preserving other apps' captures
+        currentList.removeAll { it.url.equals(item.url, ignoreCase = true) && isSameSourceApp(it, item) }
         currentList.add(0, item)
 
         val trimmedList = currentList.take(MAX_SAVED_LINKS)
@@ -80,10 +98,21 @@ object CapturedLinkStorage {
     @Synchronized
     fun updateFromRemoteSync(remoteItems: List<CapturedLinkItem>, context: Context? = null) {
         val sp = getSharedPreferences(context) ?: return
-        val localOnly = getCapturedLinks(context).filter { local ->
+        val existingList = getCapturedLinks(context)
+        val localOnly = existingList.filter { local ->
             local.remoteId == null && remoteItems.none { remote -> remote.url.equals(local.url, ignoreCase = true) }
         }
-        val merged = (remoteItems + localOnly).take(MAX_SAVED_LINKS)
+        val mergedRemote = remoteItems.map { remote ->
+            val matchingLocal = existingList.firstOrNull {
+                it.url.equals(remote.url, ignoreCase = true) && isSameSourceApp(it, remote)
+            }
+            if (matchingLocal != null && matchingLocal.timestamp > remote.timestamp) {
+                remote.copy(timestamp = matchingLocal.timestamp)
+            } else {
+                remote
+            }
+        }
+        val merged = (mergedRemote + localOnly).take(MAX_SAVED_LINKS)
         try {
             sp.edit().putString(KEY_LINKS_JSON, gson.toJson(merged)).apply()
         } catch (_: Exception) {}

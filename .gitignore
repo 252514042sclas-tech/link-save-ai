@@ -27,10 +27,11 @@ web-app/node_modules/
 web-app/dist/
 web-app/tsconfig.tsbuildinfo
 
-# Python bytecode & local DB backups
+# Python bytecode & local DB/mail logs
 __pycache__/
 *.pyc
 backend/__pycache__/
 backend/database/backups/
+backend/logs/
 
 

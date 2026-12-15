@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.linksaveai.ui.components.CyberBackground
 import com.example.linksaveai.ui.components.CyberButton
+import com.example.linksaveai.ui.components.LinkSafeLogoBadge
 import com.example.linksaveai.ui.components.LoginFailureDialog
 import com.example.linksaveai.ui.components.LoginSuccessDialog
 import com.example.linksaveai.ui.theme.*
@@ -137,22 +138,12 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             // Brand Shield Icon Badge
-            Surface(
-                shape = CircleShape,
-                color = themeColors.card,
-                border = BorderStroke(2.dp, themeColors.accentCyan),
-                modifier = Modifier.size(80.dp),
-                shadowElevation = if (!themeColors.isDark) 8.dp else 4.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = "LinkSafe AI Logo",
-                        tint = themeColors.accentCyan,
-                        modifier = Modifier.size(44.dp)
-                    )
-                }
-            }
+            LinkSafeLogoBadge(
+                size = 80.dp,
+                elevation = if (!themeColors.isDark) 8.dp else 4.dp,
+                logoPadding = 10.dp,
+                contentDescription = "LinkSafe AI Logo"
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 

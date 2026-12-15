@@ -58,8 +58,13 @@ object NotificationScamPolicy {
             )
         }
 
-        // If message wording is suspicious and the embedded link could NOT be verified safe, alert the user
-        if (hasScamWording && scanResult.isUnableToVerify) {
+        val isUrlUnverified = scanResult.isUnableToVerify ||
+            scanResult.verificationStatus.contains("Unable to Verify", ignoreCase = true) ||
+            scanResult.verificationStatus.contains("Not Verified", ignoreCase = true) ||
+            scanResult.verificationStatus.contains("Unverified", ignoreCase = true)
+
+        // Never let a low-risk ML prediction suppress scam wording when URL is unverified or message risk is High
+        if (hasScamWording && (isUrlUnverified || wordingResult.riskLevel.equals("High", ignoreCase = true))) {
             return NotificationThreatDecision(
                 shouldAlert = true,
                 alertTitle = "LinkSafe AI – Scam Message Alert",

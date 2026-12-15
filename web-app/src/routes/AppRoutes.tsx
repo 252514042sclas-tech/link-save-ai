@@ -9,6 +9,9 @@ const RegisterPage = lazy(() => import('../pages/RegisterPage').then((m) => ({ d
 const ForgotPasswordPage = lazy(() =>
   import('../pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
 );
+const VerifyOtpPage = lazy(() =>
+  import('../pages/VerifyOtpPage').then((m) => ({ default: m.VerifyOtpPage }))
+);
 const ResetPasswordPage = lazy(() =>
   import('../pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
 );
@@ -58,7 +61,8 @@ export function AppRoutes() {
         <Route path="/login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
         <Route path="/register" element={<GuestOnlyRoute><RegisterPage /></GuestOnlyRoute>} />
         <Route path="/forgot-password" element={<GuestOnlyRoute><ForgotPasswordPage /></GuestOnlyRoute>} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-otp" element={<GuestOnlyRoute><VerifyOtpPage /></GuestOnlyRoute>} />
+        <Route path="/reset-password" element={<GuestOnlyRoute><ResetPasswordPage /></GuestOnlyRoute>} />
 
         <Route
           path="/"

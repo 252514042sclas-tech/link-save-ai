@@ -911,13 +911,65 @@ class LinkSafeViewModel(
         }
     }
 
-    fun forgotPassword(email: String, onSuccess: (String) -> Unit, onError: (String) -> Unit) {
+    fun forgotPassword(
+        email: String,
+        onSuccess: (ForgotPasswordDto) -> Unit,
+        onError: (String) -> Unit
+    ) {
         viewModelScope.launch {
             _isAuthLoading.value = true
             try {
                 when (val res = repository.forgotPassword(email.trim())) {
                     is Resource.Success -> {
-                        onSuccess(res.data.message ?: "Password reset instructions have been sent.")
+                        onSuccess(res.data)
+                    }
+                    is Resource.Error -> {
+                        onError(res.message)
+                    }
+                    is Resource.Loading -> {}
+                }
+            } finally {
+                _isAuthLoading.value = false
+            }
+        }
+    }
+
+    fun verifyOtp(
+        email: String,
+        otp: String,
+        onSuccess: (VerifyOtpDto) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            _isAuthLoading.value = true
+            try {
+                when (val res = repository.verifyOtp(email.trim(), otp.trim())) {
+                    is Resource.Success -> onSuccess(res.data)
+                    is Resource.Error -> onError(res.message)
+                    is Resource.Loading -> {}
+                }
+            } finally {
+                _isAuthLoading.value = false
+            }
+        }
+    }
+
+    fun resetPassword(
+        email: String,
+        resetGrant: String,
+        newPassword: String,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            _isAuthLoading.value = true
+            try {
+                when (val res = repository.resetPassword(email.trim(), resetGrant.trim(), newPassword)) {
+                    is Resource.Success -> {
+                        onSuccess(
+                            res.data.message
+                                ?: "Password updated successfully for ${res.data.email}. You can now sign in with your new password."
+                        )
                     }
                     is Resource.Error -> {
                         onError(res.message)

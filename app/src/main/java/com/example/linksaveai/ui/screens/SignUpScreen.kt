@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.linksaveai.ui.components.CyberBackground
 import com.example.linksaveai.ui.components.CyberButton
+import com.example.linksaveai.ui.components.LinkSafeLogoBadge
 import com.example.linksaveai.ui.components.PasswordRequirementsList
 import com.example.linksaveai.ui.components.PasswordStrengthBar
 import com.example.linksaveai.ui.components.SignUpSuccessDialog
@@ -97,22 +98,12 @@ fun SignUpScreen(
             Spacer(modifier = Modifier.height(2.dp))
 
             // Shield Icon Badge
-            Surface(
-                shape = CircleShape,
-                color = themeColors.card,
-                border = BorderStroke(2.dp, themeColors.accentCyan),
-                modifier = Modifier.size(72.dp),
-                shadowElevation = 8.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = "Shield Icon",
-                        tint = themeColors.accentCyan,
-                        modifier = Modifier.size(38.dp)
-                    )
-                }
-            }
+            LinkSafeLogoBadge(
+                size = 72.dp,
+                elevation = 8.dp,
+                logoPadding = 9.dp,
+                contentDescription = "LinkSafe AI Logo"
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

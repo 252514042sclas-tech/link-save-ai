@@ -41,6 +41,9 @@ if ($path === '/' || $path === '') {
             'POST /api/auth/login',
             'POST /api/auth/logout',
             'GET  /api/auth/me',
+            'POST /api/auth/forgot-password',
+            'POST /api/auth/verify-otp',
+            'POST /api/auth/reset-password',
             'GET  /api/dashboard',
             'POST /api/scans',
             'POST /api/scans/message',
@@ -96,6 +99,10 @@ if ($path === '/api/auth/me') {
 }
 if ($path === '/api/auth/forgot-password') {
     require __DIR__ . '/api/auth/forgot-password.php';
+    exit;
+}
+if ($path === '/api/auth/verify-otp') {
+    require __DIR__ . '/api/auth/verify-otp.php';
     exit;
 }
 if ($path === '/api/auth/reset-password') {

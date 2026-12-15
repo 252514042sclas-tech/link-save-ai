@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.example.linksaveai.ui.components.CyberBackground
 import com.example.linksaveai.ui.components.CyberButton
 import com.example.linksaveai.ui.components.CyberOutlinedButton
+import com.example.linksaveai.ui.components.LinkSafeLogoBadge
 import com.example.linksaveai.ui.theme.*
 
 @Composable
@@ -69,32 +70,13 @@ fun WelcomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Shield Hero Badge
-                Box(contentAlignment = Alignment.Center) {
-                    Surface(
-                        shape = CircleShape,
-                        color = themeColors.accentCyan.copy(alpha = if (themeColors.isDark) 0.08f else 0.12f),
-                        border = BorderStroke(1.dp, themeColors.accentCyan.copy(alpha = 0.25f)),
-                        modifier = Modifier.size(118.dp)
-                    ) {}
-
-                    Surface(
-                        shape = CircleShape,
-                        color = themeColors.card,
-                        border = BorderStroke(2.dp, themeColors.accentCyan),
-                        modifier = Modifier.size(88.dp),
-                        shadowElevation = if (!themeColors.isDark) 8.dp else 4.dp
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Security,
-                                contentDescription = "Shield",
-                                tint = themeColors.accentCyan,
-                                modifier = Modifier.size(46.dp)
-                            )
-                        }
-                    }
-                }
+                // Clean White Shield Hero Badge
+                LinkSafeLogoBadge(
+                    size = 94.dp,
+                    elevation = if (!themeColors.isDark) 8.dp else 4.dp,
+                    logoPadding = 12.dp,
+                    contentDescription = "LinkSafe AI Shield"
+                )
 
                 Spacer(modifier = Modifier.height(28.dp))
 

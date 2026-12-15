@@ -16,7 +16,10 @@ class Env {
         }
         self::$loaded = true;
 
+        $resolvedDir = realpath(__DIR__) ?: __DIR__;
         $candidateFiles = [
+            dirname($resolvedDir, 2) . '/.env',
+            dirname($resolvedDir, 1) . '/.env',
             __DIR__ . '/../../.env',
             __DIR__ . '/../.env',
             dirname(__DIR__, 2) . '/.env'
@@ -25,6 +28,9 @@ class Env {
         foreach ($candidateFiles as $file) {
             if (file_exists($file) && is_readable($file)) {
                 $lines = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+                if (!empty($lines)) {
+                    $lines[0] = preg_replace('/^\xEF\xBB\xBF/', '', $lines[0]);
+                }
                 foreach ($lines as $line) {
                     $line = trim($line);
                     if ($line === '' || str_starts_with($line, '#')) {

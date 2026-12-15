@@ -23,8 +23,14 @@ export function ForgotPasswordPage() {
     setLoading(true);
     try {
       const res = await authService.forgotPassword(email.trim());
-      showToast(res.message || 'Recovery verification generated. Check your email or proceed to reset.', 'success');
-      navigate('/reset-password', { state: { email: email.trim() } });
+      showToast(res.message || '6-digit verification OTP sent to your Gmail inbox.', 'success');
+      navigate('/verify-otp', {
+        state: {
+          email: email.trim(),
+          cooldown: res.resend_cooldown_seconds ?? 60,
+          infoMessage: res.message,
+        },
+      });
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Unable to process recovery request.');
     } finally {
@@ -34,8 +40,8 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="Reset Account Access"
-      subtitle="Enter your registered email to request a password reset token."
+      title="Forgot Password?"
+      subtitle="Enter your registered Gmail address to receive a 6-digit verification code."
       footer={
         <Link
           to="/login"
@@ -70,7 +76,7 @@ export function ForgotPasswordPage() {
         </div>
 
         <CyberButton type="submit" loading={loading} size="lg" className="w-full">
-          Send Reset Token
+          Send OTP
         </CyberButton>
       </form>
     </AuthShell>

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.linksaveai.data.ForgotPasswordDto
 import com.example.linksaveai.ui.components.CyberBackground
 import com.example.linksaveai.ui.components.CyberButton
 import com.example.linksaveai.ui.components.CyberOutlinedButton
@@ -36,15 +37,14 @@ import com.example.linksaveai.ui.theme.*
 @Composable
 fun ForgotPasswordScreen(
     onBack: () -> Unit = {},
-    onSubmitReset: (String, (String) -> Unit, (String) -> Unit) -> Unit = { _, _, _ -> },
+    onNavigateToOtpVerification: (String, Int, String?) -> Unit = { _, _, _ -> },
+    onSubmitReset: (String, (ForgotPasswordDto) -> Unit, (String) -> Unit) -> Unit = { _, _, _ -> },
     isLoading: Boolean = false
 ) {
     val themeColors = CyberTheme.colors
     var email by remember { mutableStateOf("") }
     var localError by remember { mutableStateOf<String?>(null) }
     var isSubmitting by remember { mutableStateOf(false) }
-    var showSuccessDialog by remember { mutableStateOf(false) }
-    var successEmail by remember { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
 
     val isEmailValid = email.isNotBlank() && android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
@@ -100,7 +100,7 @@ fun ForgotPasswordScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Enter your registered email address below. LinkSafe AI will send secure password reset instructions to your inbox.",
+                text = "Enter your registered Gmail address below. LinkSafe AI will send a 6-digit OTP verification code to your inbox.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = themeColors.textSecondary,
                 textAlign = TextAlign.Center,
@@ -169,7 +169,7 @@ fun ForgotPasswordScreen(
 
             // Action Buttons
             CyberButton(
-                text = "Send Reset Link",
+                text = "Send OTP",
                 onClick = {
                     focusManager.clearFocus()
                     if (!isEmailValid) {
@@ -181,10 +181,13 @@ fun ForgotPasswordScreen(
                     localError = null
                     onSubmitReset(
                         targetEmail,
-                        {
+                        { dto ->
                             isSubmitting = false
-                            successEmail = targetEmail
-                            showSuccessDialog = true
+                            onNavigateToOtpVerification(
+                                targetEmail,
+                                dto.resendCooldownSeconds.coerceAtLeast(30),
+                                dto.message
+                            )
                         },
                         { err ->
                             isSubmitting = false
@@ -202,21 +205,6 @@ fun ForgotPasswordScreen(
             CyberOutlinedButton(
                 text = "Return to Login",
                 onClick = onBack
-            )
-        }
-
-        // Success Dialog
-        if (showSuccessDialog) {
-            ForgotPasswordSuccessDialog(
-                email = successEmail,
-                onBackToLogin = {
-                    showSuccessDialog = false
-                    onBack()
-                },
-                onDismiss = {
-                    showSuccessDialog = false
-                    onBack()
-                }
             )
         }
     }

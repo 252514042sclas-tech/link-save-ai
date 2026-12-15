@@ -248,17 +248,32 @@ fun SignUpSuccessDialog(
 @Composable
 fun ForgotPasswordSuccessDialog(
     email: String,
+    isLocalLog: Boolean = false,
+    serverMessage: String? = null,
+    onEnterToken: (() -> Unit)? = null,
     onBackToLogin: () -> Unit = {},
     onDismiss: () -> Unit = onBackToLogin
 ) {
+    val dialogTitle = if (isLocalLog) "Reset Link Saved Locally" else "Check Your Inbox"
+    val dialogMessage = serverMessage?.takeIf { it.isNotBlank() }
+        ?: if (isLocalLog) {
+            "SMTP is not configured; reset link for $email was saved locally to backend/logs/mail_outbox.log on the server PC."
+        } else {
+            "Password reset instructions have been sent to $email."
+        }
+
     LinkSafeAuthDialog(
         icon = Icons.Default.LockReset,
         iconTint = Color(0xFF0288D1),
         iconBackground = Color(0xFFE1F5FE),
-        title = "Check Your Inbox",
-        message = "Password reset instructions have been sent to $email.",
-        primaryButtonText = "Back to Login",
-        onPrimaryClick = onBackToLogin,
+        title = dialogTitle,
+        message = dialogMessage,
+        primaryButtonText = if (onEnterToken != null) "Enter Reset Token" else "Back to Login",
+        onPrimaryClick = {
+            if (onEnterToken != null) onEnterToken() else onBackToLogin()
+        },
+        secondaryButtonText = if (onEnterToken != null) "Back to Login" else null,
+        onSecondaryClick = if (onEnterToken != null) onBackToLogin else null,
         onDismissRequest = onDismiss
     )
 }

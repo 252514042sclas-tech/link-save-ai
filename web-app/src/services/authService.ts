@@ -21,18 +21,57 @@ export const authService = {
     return res.data.data;
   },
 
-  async forgotPassword(email: string): Promise<{ email: string; status: string; message?: string }> {
-    const res = await apiClient.post<ApiResponse<{ email: string; status: string; message?: string }>>(
-      '/api/auth/forgot-password',
-      { email }
-    );
+  async forgotPassword(
+    email: string
+  ): Promise<{
+    email: string;
+    status: string;
+    resend_cooldown_seconds?: number;
+    otp_expires_in_minutes?: number;
+    message?: string;
+  }> {
+    const res = await apiClient.post<
+      ApiResponse<{
+        email: string;
+        status: string;
+        resend_cooldown_seconds?: number;
+        otp_expires_in_minutes?: number;
+        message?: string;
+      }>
+    >('/api/auth/forgot-password', { email });
     return res.data.data;
   },
 
-  async resetPassword(token: string, newPassword: string): Promise<{ email: string; updated: boolean }> {
-    const res = await apiClient.post<ApiResponse<{ email: string; updated: boolean }>>(
+  async verifyOtp(
+    email: string,
+    otp: string
+  ): Promise<{
+    email: string;
+    verified: boolean;
+    reset_grant: string;
+    grant_expires_in_minutes?: number;
+    message?: string;
+  }> {
+    const res = await apiClient.post<
+      ApiResponse<{
+        email: string;
+        verified: boolean;
+        reset_grant: string;
+        grant_expires_in_minutes?: number;
+        message?: string;
+      }>
+    >('/api/auth/verify-otp', { email, otp });
+    return res.data.data;
+  },
+
+  async resetPassword(
+    email: string,
+    resetGrant: string,
+    newPassword: string
+  ): Promise<{ email: string; updated: boolean; message?: string }> {
+    const res = await apiClient.post<ApiResponse<{ email: string; updated: boolean; message?: string }>>(
       '/api/auth/reset-password',
-      { token, new_password: newPassword }
+      { email, reset_grant: resetGrant, new_password: newPassword }
     );
     return res.data.data;
   },

@@ -282,6 +282,48 @@ class LinkSafeRepository(
         }
     }
 
+    suspend fun verifyOtp(email: String, otp: String): Resource<VerifyOtpDto> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.verifyOtp(VerifyOtpRequest(email = email.trim(), otp = otp.trim()))
+            if (response.isSuccessful && response.body()?.data != null) {
+                Resource.Success(response.body()!!.data!!)
+            } else {
+                val errMsg = parseErrorBodyMessage(response.errorBody()?.string())
+                    ?: response.body()?.message
+                    ?: "OTP verification failed (${response.code()})"
+                Resource.Error(errMsg)
+            }
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
+    suspend fun resetPassword(
+        email: String,
+        resetGrant: String,
+        newPassword: String
+    ): Resource<ResetPasswordDto> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.resetPassword(
+                ResetPasswordRequest(
+                    email = email.trim(),
+                    resetGrant = resetGrant.trim(),
+                    newPassword = newPassword
+                )
+            )
+            if (response.isSuccessful && response.body()?.data != null) {
+                Resource.Success(response.body()!!.data!!)
+            } else {
+                val errMsg = parseErrorBodyMessage(response.errorBody()?.string())
+                    ?: response.body()?.message
+                    ?: "Failed to reset password (${response.code()})"
+                Resource.Error(errMsg)
+            }
+        } catch (e: Exception) {
+            Resource.Error("Network error: ${e.localizedMessage ?: "Could not connect to server"}", e)
+        }
+    }
+
     suspend fun submitReport(
         url: String,
         type: String,

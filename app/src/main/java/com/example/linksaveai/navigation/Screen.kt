@@ -7,6 +7,8 @@ sealed class Screen(val route: String) {
     object Login : Screen("login")
     object SignUp : Screen("signup")
     object ForgotPassword : Screen("forgot_password")
+    object OtpVerification : Screen("otp_verification")
+    object ResetPassword : Screen("reset_password")
     object Home : Screen("home")
     object Scanner : Screen("scanner")
     object ScanningProgress : Screen("scanning_progress")

@@ -2,10 +2,10 @@
 /**
  * Reset Password API Endpoint
  * POST /api/auth/reset-password
- * 
- * Verifies valid unexpired, single-use token, validates strong password,
- * hashes new password with PASSWORD_BCRYPT, marks token as used, and
- * invalidates previous authentication sessions.
+ *
+ * Updates the user's password after /api/auth/verify-otp grants a short-lived,
+ * single-use reset_grant. Hashes with PASSWORD_BCRYPT, invalidates all grants/OTPs,
+ * and revokes active auth sessions across devices.
  */
 
 require_once __DIR__ . '/../../config/cors.php';
@@ -13,6 +13,7 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../services/response_helper.php';
 require_once __DIR__ . '/../../models/User.php';
 require_once __DIR__ . '/../../utils/validator.php';
+require_once __DIR__ . '/../../utils/PasswordResetHelper.php';
 
 handleCors();
 
@@ -21,11 +22,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $input = ResponseHelper::getJsonInput();
-$token = trim($input['token'] ?? '');
-$newPassword = $input['new_password'] ?? ($input['password'] ?? '');
+$email = strtolower(trim((string)($input['email'] ?? '')));
+$resetGrant = trim((string)($input['reset_grant'] ?? ($input['token'] ?? '')));
+$newPassword = (string)($input['new_password'] ?? ($input['password'] ?? ''));
 
-if (empty($token)) {
-    ResponseHelper::error("A valid password reset token is required.", 400);
+if (empty($email) || !Validator::email($email)) {
+    ResponseHelper::error("Account email is required.", 400);
+}
+
+if (empty($resetGrant)) {
+    ResponseHelper::error("OTP verification is required before resetting your password.", 400);
 }
 
 if (empty($newPassword)) {
@@ -42,60 +48,78 @@ if (!Validator::isStrongPassword($newPassword, $passwordErrors)) {
 
 try {
     $pdo = Database::getConnection();
+    PasswordResetHelper::ensureSchema($pdo);
 
-    // Check token hash (or plaintext fallback)
-    $tokenHash = hash('sha256', $token);
+    $pdo->beginTransaction();
+
+    $grantHash = PasswordResetHelper::hashGrant($resetGrant);
     $stmt = $pdo->prepare("
-        SELECT * FROM password_resets 
-        WHERE (token = :token_hash OR token = :token_plain) 
+        SELECT *
+        FROM password_resets
+        WHERE LOWER(TRIM(email)) = :email
+          AND reset_grant_hash = :grant_hash
+        ORDER BY id DESC
         LIMIT 1
+        FOR UPDATE
     ");
     $stmt->execute([
-        ':token_hash'  => $tokenHash,
-        ':token_plain' => $token
+        ':email'      => $email,
+        ':grant_hash' => $grantHash,
     ]);
     $reset = $stmt->fetch();
 
     if (!$reset) {
-        ResponseHelper::error("Invalid or nonexistent password reset token.", 400);
+        $pdo->rollBack();
+        ResponseHelper::error("Invalid or unverified password reset session. Please verify your OTP again.", 400);
     }
 
-    if ((int)$reset['used'] === 1) {
-        ResponseHelper::error("This password reset token has already been used.", 400);
+    if ((int)$reset['used'] === 1 || empty($reset['verified_at'])) {
+        $pdo->rollBack();
+        ResponseHelper::error("This password reset session has already been used or is unverified. Please request a new OTP.", 400);
     }
 
-    if (!empty($reset['expires_at']) && strtotime($reset['expires_at']) < time()) {
-        ResponseHelper::error("Password reset token has expired. Reset links are valid for 60 minutes.", 400);
+    $grantExpiry = $reset['reset_grant_expires_at'] ?? $reset['expires_at'] ?? null;
+    if (!empty($grantExpiry) && strtotime((string)$grantExpiry) < time()) {
+        $pdo->prepare("UPDATE password_resets SET used = 1, otp_hash = NULL, reset_grant_hash = NULL WHERE id = :id")
+            ->execute([':id' => $reset['id']]);
+        $pdo->commit();
+        ResponseHelper::error("Password reset session expired. Please request a new OTP.", 400);
     }
 
-    $targetEmail = strtolower(trim((string)$reset['email']));
+    // Update user password using existing BCrypt implementation
+    if (!User::resetPasswordByEmail($email, $newPassword)) {
+        $pdo->rollBack();
+        ResponseHelper::error("Unable to update password for this account.", 404);
+    }
 
-    $pdo->beginTransaction();
+    // Invalidate ALL outstanding OTPs & reset grants for this account
+    $pdo->prepare("
+        UPDATE password_resets
+        SET used = 1, otp_hash = NULL, reset_grant_hash = NULL, token = NULL, code_hash = NULL
+        WHERE LOWER(TRIM(email)) = :email
+    ")->execute([':email' => $email]);
 
-    // Update password with BCRYPT hash
-    User::resetPasswordByEmail($targetEmail, $newPassword);
-
-    // Mark token used (prevents reuse)
-    $markUsed = $pdo->prepare("UPDATE password_resets SET used = 1 WHERE id = :id");
-    $markUsed->execute([':id' => $reset['id']]);
-
-    // Invalidate existing sessions across all devices
-    $clearSessions = $pdo->prepare("UPDATE users SET auth_token = NULL WHERE LOWER(TRIM(email)) = :email");
-    $clearSessions->execute([':email' => $targetEmail]);
+    // Revoke existing sessions across Android and Website
+    $pdo->prepare("UPDATE users SET auth_token = NULL WHERE LOWER(TRIM(email)) = :email")
+        ->execute([':email' => $email]);
     try {
-        $clearMulti = $pdo->prepare("DELETE ut FROM user_tokens ut INNER JOIN users u ON u.id = ut.user_id WHERE LOWER(TRIM(u.email)) = :email");
-        $clearMulti->execute([':email' => $targetEmail]);
+        $pdo->prepare("
+            DELETE ut FROM user_tokens ut
+            INNER JOIN users u ON u.id = ut.user_id
+            WHERE LOWER(TRIM(u.email)) = :email
+        ")->execute([':email' => $email]);
     } catch (Exception $e) {}
 
     $pdo->commit();
 
     ResponseHelper::json([
-        'email'   => $targetEmail,
-        'updated' => true
-    ], "Password reset successfully. You can now login with your new credentials.");
+        'email'   => $email,
+        'updated' => true,
+        'message' => 'Password updated successfully. You can now sign in with your new password.'
+    ], "Password updated successfully. You can now sign in with your new password.");
 
 } catch (Exception $e) {
-    if ($pdo->inTransaction()) {
+    if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
     ResponseHelper::error("Unable to reset password: " . $e->getMessage(), 500);

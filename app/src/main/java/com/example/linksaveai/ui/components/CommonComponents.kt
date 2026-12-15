@@ -2,6 +2,7 @@ package com.example.linksaveai.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,11 +32,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.linksaveai.R
 import com.example.linksaveai.data.LinkItem
 import com.example.linksaveai.navigation.Screen
 import com.example.linksaveai.ui.theme.*
@@ -1151,6 +1155,40 @@ fun LinkSafeBottomBar(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Displays the LinkSafe AI brand shield logo centered on a clean white circular background
+ * without any outer colored border ring.
+ */
+@Composable
+fun LinkSafeLogoBadge(
+    size: Dp,
+    modifier: Modifier = Modifier,
+    elevation: Dp = 4.dp,
+    logoPadding: Dp = size * 0.14f,
+    contentDescription: String = "LinkSafe AI Logo"
+) {
+    Surface(
+        shape = CircleShape,
+        color = Color.White,
+        modifier = modifier.size(size),
+        shadowElevation = elevation
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(logoPadding)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.linksafe_app_logo),
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }

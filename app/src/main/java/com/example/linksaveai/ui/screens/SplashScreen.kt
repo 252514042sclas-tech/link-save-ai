@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.linksaveai.ui.components.CyberBackground
+import com.example.linksaveai.ui.components.LinkSafeLogoBadge
 import com.example.linksaveai.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -60,36 +61,14 @@ fun SplashScreen(
                 .fillMaxSize()
                 .padding(24.dp)
         ) {
-            // Glowing Cyber Shield Core
-            Box(contentAlignment = Alignment.Center) {
-                // Outer glow ring
-                Surface(
-                    shape = CircleShape,
-                    color = themeColors.accentCyan.copy(alpha = if (themeColors.isDark) 0.09f else 0.14f),
-                    border = BorderStroke(1.dp, themeColors.accentCyan.copy(alpha = 0.35f)),
-                    modifier = Modifier
-                        .size(136.dp)
-                        .scale(pulseScale)
-                ) {}
-
-                // Inner shield container
-                Surface(
-                    shape = CircleShape,
-                    color = themeColors.card,
-                    border = BorderStroke(2.dp, themeColors.accentCyan),
-                    modifier = Modifier.size(98.dp),
-                    shadowElevation = if (!themeColors.isDark) 10.dp else 4.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Shield,
-                            contentDescription = "LinkSafe Shield",
-                            tint = themeColors.accentCyan,
-                            modifier = Modifier.size(52.dp)
-                        )
-                    }
-                }
-            }
+            // Clean White Brand Shield Core
+            LinkSafeLogoBadge(
+                size = 104.dp,
+                elevation = if (!themeColors.isDark) 10.dp else 4.dp,
+                logoPadding = 13.dp,
+                contentDescription = "LinkSafe Shield",
+                modifier = Modifier.scale(pulseScale)
+            )
 
             Spacer(modifier = Modifier.height(30.dp))
 

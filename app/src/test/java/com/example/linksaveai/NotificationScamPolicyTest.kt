@@ -166,4 +166,73 @@ class NotificationScamPolicyTest {
         )
         assertFalse(benignDecision.shouldAlert)
     }
+
+    @Test
+    fun gmailNotificationPolicy_alertsOnSuspiciousUrlAndSilentOnSafeUrl() {
+        val suspiciousGmailItem = LinkItem(
+            id = "201",
+            url = "http://facebook-login-security.example.com/verify-account",
+            domain = "facebook-login-security.example.com",
+            status = "Suspicious",
+            prediction = "phishing",
+            confidence = 0.999f,
+            timestamp = "Just now"
+        )
+        val suspiciousWording = MessageRiskEvaluator.analyzeMessageWording(
+            "Security alert: verify your account immediately at http://facebook-login-security.example.com/verify-account"
+        )
+        val suspiciousDecision = NotificationScamPolicy.evaluateScannedNotification(
+            url = suspiciousGmailItem.url,
+            sourceApp = "Gmail",
+            scanResult = suspiciousGmailItem,
+            wordingResult = suspiciousWording
+        )
+        assertTrue(suspiciousDecision.shouldAlert)
+        assertTrue(suspiciousDecision.alertSummary.contains("Gmail"))
+
+        val safeGmailItem = LinkItem(
+            id = "202",
+            url = "https://www.wikipedia.org",
+            domain = "www.wikipedia.org",
+            status = "Safe",
+            prediction = "legitimate",
+            confidence = 0.98f,
+            timestamp = "Just now"
+        )
+        val safeWording = MessageRiskEvaluator.analyzeMessageWording(
+            "Study notes available at https://www.wikipedia.org"
+        )
+        val safeDecision = NotificationScamPolicy.evaluateScannedNotification(
+            url = safeGmailItem.url,
+            sourceApp = "Gmail",
+            scanResult = safeGmailItem,
+            wordingResult = safeWording
+        )
+        assertFalse(safeDecision.shouldAlert)
+    }
+
+    @Test
+    fun lowMlRiskWithUnableToVerifyAndScamWording_triggersAlertForDiscord() {
+        val unverifiedMlLow = LinkItem(
+            id = "301",
+            url = "http://discord-nitro-gift.top/claim",
+            domain = "discord-nitro-gift.top",
+            status = "Safe",
+            prediction = "legitimate",
+            verificationStatus = "Unable to Verify",
+            confidence = 0.789f,
+            timestamp = "Just now"
+        )
+        val scamWording = MessageRiskEvaluator.analyzeMessageWording(
+            "Urgent alert! Verify account at http://discord-nitro-gift.top/claim"
+        )
+        val decision = NotificationScamPolicy.evaluateScannedNotification(
+            url = unverifiedMlLow.url,
+            sourceApp = "Discord",
+            scanResult = unverifiedMlLow,
+            wordingResult = scamWording
+        )
+        assertTrue(decision.shouldAlert)
+        assertEquals("LinkSafe AI – Scam Message Alert", decision.alertTitle)
+    }
 }

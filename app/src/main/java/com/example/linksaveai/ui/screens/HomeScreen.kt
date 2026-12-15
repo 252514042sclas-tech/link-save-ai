@@ -42,6 +42,7 @@ import com.example.linksaveai.data.SecurityAlert
 import com.example.linksaveai.data.SecurityReportItemDto
 import com.example.linksaveai.data.SessionManager
 import com.example.linksaveai.ui.components.CyberBackground
+import com.example.linksaveai.ui.components.LinkSafeLogoBadge
 import com.example.linksaveai.ui.theme.*
 import com.example.linksaveai.util.UrlExtractor
 import java.text.SimpleDateFormat
@@ -379,22 +380,12 @@ private fun DashboardHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                shape = CircleShape,
-                color = if (isDark) Color(0xFF13223D) else Color(0xFFE0F2FE),
-                border = BorderStroke(1.5.dp, if (isDark) CyanAccent else Color(0xFF0284C7)),
-                modifier = Modifier.size(46.dp),
-                shadowElevation = if (!isDark) 3.dp else 0.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.Shield,
-                        contentDescription = "Shield",
-                        tint = if (isDark) CyanAccent else Color(0xFF0284C7),
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
+            LinkSafeLogoBadge(
+                size = 46.dp,
+                elevation = if (!isDark) 3.dp else 0.dp,
+                logoPadding = 6.dp,
+                contentDescription = "LinkSafe AI Logo"
+            )
 
             Spacer(modifier = Modifier.width(12.dp))
 

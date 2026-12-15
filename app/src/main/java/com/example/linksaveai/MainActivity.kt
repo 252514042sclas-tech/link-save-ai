@@ -119,7 +119,8 @@ class MainActivity : ComponentActivity() {
         ) {
             val url = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_URL)
             if (!url.isNullOrBlank()) {
-                val cachedItem = NotificationAlertManager.getLastAlertScan(url)
+                val sourceApp = intent.getStringExtra(NotificationAlertManager.EXTRA_SOURCE_APP) ?: "Notification"
+                val cachedItem = NotificationAlertManager.getLastAlertScan(url, sourceApp)
                 val itemToOpen = cachedItem ?: LinkItem(
                     id = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_ID) ?: "alert_${System.currentTimeMillis()}",
                     url = url,
@@ -129,7 +130,8 @@ class MainActivity : ComponentActivity() {
                     details = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_DETAILS) ?: "Threat flagged by LinkSafe AI detection engine.",
                     prediction = intent.getStringExtra(NotificationAlertManager.EXTRA_SCAN_PREDICTION) ?: "phishing",
                     confidence = 0f,
-                    confidenceCalibrated = false
+                    confidenceCalibrated = false,
+                    source = sourceApp
                 )
                 Log.i(TAG, "Opening suspicious result analysis for URL: ${itemToOpen.url}")
                 SharedLinkHolder.onOpenScanResult(itemToOpen)

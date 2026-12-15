@@ -19,6 +19,7 @@ import com.example.linksaveai.ui.components.CyberBadge
 import com.example.linksaveai.ui.components.CyberButton
 import com.example.linksaveai.ui.components.CyberCard
 import com.example.linksaveai.ui.components.CyberTopAppBar
+import com.example.linksaveai.ui.components.LinkSafeLogoBadge
 import com.example.linksaveai.ui.theme.*
 
 @Composable
@@ -47,22 +48,12 @@ fun AboutLinkSafeScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Enterprise Shield Emblem
-                Surface(
-                    shape = CircleShape,
-                    color = themeColors.card,
-                    border = BorderStroke(2.dp, themeColors.accentCyan),
-                    modifier = Modifier.size(80.dp),
-                    shadowElevation = 8.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Security,
-                            contentDescription = "LinkSafe AI Emblem",
-                            tint = themeColors.accentCyan,
-                            modifier = Modifier.size(44.dp)
-                        )
-                    }
-                }
+                LinkSafeLogoBadge(
+                    size = 80.dp,
+                    elevation = 8.dp,
+                    logoPadding = 10.dp,
+                    contentDescription = "LinkSafe AI Emblem"
+                )
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(

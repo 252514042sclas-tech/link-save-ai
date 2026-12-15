@@ -42,7 +42,34 @@ data class ForgotPasswordRequest(
 data class ForgotPasswordDto(
     @SerializedName("email") val email: String,
     @SerializedName("status") val status: String,
+    @SerializedName("resend_cooldown_seconds") val resendCooldownSeconds: Int = 60,
+    @SerializedName("otp_expires_in_minutes") val otpExpiresInMinutes: Int = 10,
     @SerializedName("message") val message: String?
+)
+
+data class VerifyOtpRequest(
+    @SerializedName("email") val email: String,
+    @SerializedName("otp") val otp: String
+)
+
+data class VerifyOtpDto(
+    @SerializedName("email") val email: String,
+    @SerializedName("verified") val verified: Boolean,
+    @SerializedName("reset_grant") val resetGrant: String,
+    @SerializedName("grant_expires_in_minutes") val grantExpiresInMinutes: Int = 15,
+    @SerializedName("message") val message: String?
+)
+
+data class ResetPasswordRequest(
+    @SerializedName("email") val email: String,
+    @SerializedName("reset_grant") val resetGrant: String,
+    @SerializedName("new_password") val newPassword: String
+)
+
+data class ResetPasswordDto(
+    @SerializedName("email") val email: String,
+    @SerializedName("updated") val updated: Boolean,
+    @SerializedName("message") val message: String? = null
 )
 
 // Scan DTOs
@@ -370,6 +397,7 @@ data class IncomingLinkDto(
     @SerializedName("xai_reasons") val xaiReasons: List<String>? = null,
     @SerializedName("isSaved") val isSaved: Boolean = false,
     @SerializedName("received_at") val receivedAt: String = "Just now",
+    @SerializedName("received_at_iso") val receivedAtIso: String? = null,
     @SerializedName("scanned_at") val scannedAt: String? = null
 ) {
     fun toCapturedLinkItem(): CapturedLinkItem = CapturedLinkItem(
@@ -379,6 +407,7 @@ data class IncomingLinkDto(
         url = url,
         sourceApp = sourceApp,
         packageName = packageName ?: "",
+        timestamp = parseIncomingTimestampMillis(receivedAtIso, receivedAt),
         formattedTime = receivedAt,
         status = status,
         confidence = confidence,
@@ -390,6 +419,26 @@ data class IncomingLinkDto(
         isSaved = isSaved,
         isAnalysed = !status.equals("Pending", ignoreCase = true)
     )
+}
+
+private fun parseIncomingTimestampMillis(iso: String?, formatted: String?): Long {
+    val candidates = listOf(iso, formatted)
+    val patterns = listOf(
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd'T'HH:mm:ss",
+        "MMM dd, yyyy hh:mm a"
+    )
+    for (raw in candidates) {
+        val clean = raw?.trim()?.takeIf { it.isNotBlank() } ?: continue
+        for (pattern in patterns) {
+            try {
+                val fmt = java.text.SimpleDateFormat(pattern, java.util.Locale.US)
+                val parsed = fmt.parse(clean)
+                if (parsed != null) return parsed.time
+            } catch (_: Exception) {}
+        }
+    }
+    return 0L
 }
 
 data class IncomingLinksResponseData(
