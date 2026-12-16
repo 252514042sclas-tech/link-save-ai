@@ -50,11 +50,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
 
       - name: Set up PHP 8.2 & MySQL client
         uses: shivammathur/setup-php@v2
@@ -77,24 +77,40 @@ jobs:
       - name: Grant gradlew execute permission
         run: chmod +x gradlew
 
-      - name: Initialize MySQL schema and migrations
+      - name: Accept Android SDK licenses if preinstalled
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Initialize MySQL schema
         run: |
           DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}"
           mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/schema.sql
-          mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/migrations/2026_12_11_gmail_otp_password_reset.sql || true
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
+            php -r "require 'backend/php_api/config/database.php'; require 'backend/php_api/utils/PasswordResetHelper.php'; PasswordResetHelper::ensureSchema(Database::getConnection());"
 
       - name: Install backend & QA dependencies and start FastAPI + PHP
         run: |
           python -m pip install -r backend/requirements.txt -r testing/requirements.txt
           nohup uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 > /tmp/fastapi.log 2>&1 &
-          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}" \
+          PHP_CLI_SERVER_WORKERS=4 DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}" \
             nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
-          for i in $(seq 1 20); do
+          READY=0
+          for i in $(seq 1 25); do
             if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:8080/api/faqs >/dev/null; then
+              READY=1
               break
             fi
             sleep 2
           done
+          if [ "$READY" -ne 1 ]; then
+            echo "FastAPI/PHP failed readiness check"
+            cat /tmp/fastapi.log || true
+            cat /tmp/php.log || true
+            exit 1
+          fi
 
       - name: Run Mobile QA Suite (Gradle Unit Tests + Backend Parity Contracts)
         env:

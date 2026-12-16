@@ -269,18 +269,21 @@ def run_dynamic_api_security_checks() -> Tuple[List[CaseResult], List[str]]:
         t0 = time.perf_counter()
         exposed_paths = []
         sensitive_probes = [
-            "http://127.0.0.1/linksafe_api/.env",
-            "http://127.0.0.1/linksafe_api/../.env",
-            "http://127.0.0.1/linksafe_api/../logs/otp_dev_inbox.log",
-            "http://127.0.0.1/linksafe_api/config/database.php",
-            "http://127.0.0.1/linksafe_api/.git/HEAD",
+            f"{API_BASE_URL}/.env",
+            f"{API_BASE_URL}/../.env",
+            f"{API_BASE_URL}/../logs/otp_dev_inbox.log",
+            f"{API_BASE_URL}/config/database.php",
+            f"{API_BASE_URL}/.git/HEAD",
         ]
         for sp in sensitive_probes:
-            rp = requests.get(sp, timeout=5)
-            body_l = rp.text.lower()
-            if rp.status_code == 200 and any(k in body_l for k in ("db_pass", "mail_password", "ref: refs/", "otp", "class database")):
-                if "ref: refs/" in body_l or "mail_password=" in body_l or "db_pass=" in body_l:
-                    exposed_paths.append(f"{sp} -> HTTP 200 leaked secret content")
+            try:
+                rp = requests.get(sp, timeout=5)
+                body_l = rp.text.lower()
+                if rp.status_code == 200 and any(k in body_l for k in ("db_pass", "mail_password", "ref: refs/", "otp", "class database")):
+                    if "ref: refs/" in body_l or "mail_password=" in body_l or "db_pass=" in body_l:
+                        exposed_paths.append(f"{sp} -> HTTP 200 leaked secret content")
+            except requests.RequestException:
+                continue
         results.append(
             CaseResult(
                 test_id="SEC-DYN-06",

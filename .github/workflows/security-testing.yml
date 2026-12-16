@@ -70,17 +70,26 @@ jobs:
         run: |
           DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}"
           mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/schema.sql
-          mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/migrations/2026_12_11_gmail_otp_password_reset.sql || true
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
+            php -r "require 'backend/php_api/config/database.php'; require 'backend/php_api/utils/PasswordResetHelper.php'; PasswordResetHelper::ensureSchema(Database::getConnection());"
           python -m pip install -r backend/requirements.txt -r testing/requirements.txt
           nohup uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 > /tmp/fastapi.log 2>&1 &
-          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
+          PHP_CLI_SERVER_WORKERS=4 DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
             nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
-          for i in $(seq 1 20); do
+          READY=0
+          for i in $(seq 1 25); do
             if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:8080/api/faqs >/dev/null; then
+              READY=1
               break
             fi
             sleep 2
           done
+          if [ "$READY" -ne 1 ]; then
+            echo "FastAPI/PHP failed readiness check"
+            cat /tmp/fastapi.log || true
+            cat /tmp/php.log || true
+            exit 1
+          fi
 
       - name: Run Static & Dynamic OWASP Security Suite
         env:
@@ -90,14 +99,9 @@ jobs:
 
       - name: Run Trivy Vulnerability & Secret Scan (Manual Dispatch)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_heavy_zap_trivy == 'true'
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          skip-dirs: 'web-app/node_modules,backend/database/backups'
-          format: 'json'
-          output: 'testing/security/reports/trivy-report.json'
-          exit-code: '0'
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+          trivy fs --skip-dirs web-app/node_modules,backend/database/backups --format json --output testing/security/reports/trivy-report.json --exit-code 0 .
 
       - name: Write Security Summary to Job Overview
         if: always()

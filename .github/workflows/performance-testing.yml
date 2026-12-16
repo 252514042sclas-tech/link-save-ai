@@ -1,6 +1,17 @@
 name: Load and Performance Testing
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'testing/performance/**'
+      - 'backend/**'
+      - '.github/workflows/performance-testing.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'testing/performance/**'
+      - '.github/workflows/performance-testing.yml'
   workflow_dispatch:
     inputs:
       max_vus:
@@ -75,30 +86,39 @@ jobs:
         run: |
           DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}"
           mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/schema.sql
-          mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/migrations/2026_12_11_gmail_otp_password_reset.sql || true
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
+            php -r "require 'backend/php_api/config/database.php'; require 'backend/php_api/utils/PasswordResetHelper.php'; PasswordResetHelper::ensureSchema(Database::getConnection());"
           python -m pip install -r backend/requirements.txt -r testing/requirements.txt
           nohup uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 > /tmp/fastapi.log 2>&1 &
-          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
+          PHP_CLI_SERVER_WORKERS=4 DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
             nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
-          for i in $(seq 1 20); do
+          READY=0
+          for i in $(seq 1 25); do
             if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:8080/api/faqs >/dev/null; then
+              READY=1
               break
             fi
             sleep 2
           done
+          if [ "$READY" -ne 1 ]; then
+            echo "FastAPI/PHP failed readiness check"
+            cat /tmp/fastapi.log || true
+            cat /tmp/php.log || true
+            exit 1
+          fi
 
       - name: Execute Python Concurrent Latency & Throughput Suite
         env:
           LINKSAFE_API_BASE_URL: http://127.0.0.1:8080
           LINKSAFE_ML_BASE_URL: http://127.0.0.1:8000
-          PERF_MAX_VUS: ${{ github.event.inputs.max_vus || '5' }}
+          PERF_MAX_VUS: ${{ github.event.inputs.max_vus || '3' }}
         run: python testing/performance/scripts/run_performance_suite.py
 
-      - name: Install & Run k6 Staged Profile (Optional)
-        if: github.event.inputs.run_k6_profile != 'false'
+      - name: Install & Run k6 Staged Profile (Manual Dispatch)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_k6_profile != 'false'
         uses: grafana/setup-k6-action@v1
       - name: Execute k6 scenario
-        if: github.event.inputs.run_k6_profile != 'false'
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_k6_profile != 'false'
         run: |
           k6 run -e API_BASE=http://127.0.0.1:8080 -e ML_BASE=http://127.0.0.1:8000 \
             --summary-export=testing/performance/reports/k6-summary.json \

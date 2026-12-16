@@ -25,6 +25,31 @@ class PasswordResetHelper {
         }
         $checked = true;
 
+        // Ensure password_resets exists even on fresh databases initialized before OTP migration
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS `password_resets` (
+              `id` int NOT NULL AUTO_INCREMENT,
+              `email` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+              `token` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+              `otp_hash` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+              `code_hash` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+              `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+              `expires_at` timestamp NULL DEFAULT NULL,
+              `otp_expires_at` datetime DEFAULT NULL,
+              `resend_available_at` datetime DEFAULT NULL,
+              `verified_at` datetime DEFAULT NULL,
+              `reset_grant_hash` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+              `reset_grant_expires_at` datetime DEFAULT NULL,
+              `used` tinyint(1) DEFAULT '0',
+              `attempts` int NOT NULL DEFAULT '0',
+              PRIMARY KEY (`id`),
+              KEY `idx_email` (`email`),
+              KEY `idx_token` (`token`),
+              KEY `idx_pr_email_used` (`email`,`used`),
+              KEY `idx_pr_grant_hash` (`reset_grant_hash`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
         // Ensure legacy `token` column permits NULL for OTP-only rows
         $tokenCol = $pdo->query("SHOW COLUMNS FROM password_resets LIKE 'token'")->fetch();
         if ($tokenCol && strtoupper((string)($tokenCol['Null'] ?? '')) === 'NO') {

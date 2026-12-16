@@ -7,7 +7,7 @@ All four QA workflows reside under `.github/workflows/` and integrate cleanly wi
 | **Mobile Application Automated Testing** | `.github/workflows/mobile-testing.yml` | Push/PR on `app/**`, `testing/mobile/**`, `backend/**` | `run_appium_emulator` (`false`/`true`) | MySQL 8 container + FastAPI ONNX + PHP 8.2 + Gradle 17 | `testing/mobile/reports/`, JUnit test-results, `app-debug.apk` |
 | **Website Automated Testing** | `.github/workflows/website-testing.yml` | Push/PR on `web-app/**`, `testing/website/**`, `backend/php_api/**` | Standard `workflow_dispatch` | MySQL 8 + FastAPI ONNX + PHP 8.2 + Vite + Playwright Chromium | `testing/website/reports/`, HTML report, failure screenshots |
 | **Security and Vulnerability Testing** | `.github/workflows/security-testing.yml` | Push/PR on `backend/**`, `web-app/**`, `app/**`, `testing/security/**` | `run_heavy_zap_trivy` (`true`/`false`) | MySQL 8 + FastAPI ONNX + PHP 8.2 + Bandit + PHP Lint + Trivy | `testing/security/reports/` (HTML, JSON, XML, CSV, XLSX, Trivy JSON) |
-| **Load and Performance Testing** | `.github/workflows/performance-testing.yml` | Manual only (`workflow_dispatch`) to avoid accidental CI runner load bursts | `max_vus` (`3`/`5`/`10`), `run_k6_profile` | MySQL 8 + FastAPI ONNX + PHP 8.2 + k6 + Python Runner | `testing/performance/reports/` (latency metrics + k6 summary) |
+| **Load and Performance Testing** | `.github/workflows/performance-testing.yml` | Push/PR on `testing/performance/**`, `backend/**` (3-VU safe smoke) + Manual `workflow_dispatch` | `max_vus` (`3`/`5`/`10`), `run_k6_profile` | MySQL 8 + FastAPI ONNX + PHP 8.2 + k6 (dispatch) + Python Runner | `testing/performance/reports/` (latency metrics + k6 summary) |
 
 ## Optional GitHub Repository Secrets
 
