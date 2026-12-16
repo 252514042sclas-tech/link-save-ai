@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>LinkSafe AI - Mobile Application QA Execution Report - LinkSafe AI QA Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .stat { background: #f1f5f9; border-radius: 8px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #fff; position: sticky; top: 0; }
+    .status-passed { color: #15803d; font-weight: 700; }
+    .status-failed { color: #b91c1c; font-weight: 700; }
+    .status-blocked { color: #b45309; font-weight: 700; }
+    .status-not-executed, .status-skipped { color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>LinkSafe AI - Mobile Application QA Execution Report</h1>
+    <p><strong>Platform:</strong> Android (Kotlin / Jetpack Compose + Backend Contracts) | <strong>Environment:</strong> http://127.0.0.1/linksafe_api | <strong>Duration:</strong> 10.60s | <strong>Generated:</strong> 2026-12-16T03:58:53+00:00</p>
+    <div class="grid">
+      <div class="stat"><span>Total</span><strong>9</strong></div>
+      <div class="stat"><span>Executed</span><strong>6</strong></div>
+      <div class="stat"><span>Passed</span><strong>6</strong></div>
+      <div class="stat"><span>Failed</span><strong>0</strong></div>
+      <div class="stat"><span>Blocked</span><strong>0</strong></div>
+      <div class="stat"><span>Not Executed</span><strong>3</strong></div>
+      <div class="stat"><span>Pass Rate</span><strong>100.0%</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Recommendations</h2>
+    <ul><li>Run Appium UiAutomator2 server with an attached Android emulator/device for UI E2E coverage.</li><li>Review app/build/test-results/testDebugUnitTest/ for detailed Kotlin JUnit4 assertions.</li></ul>
+  </div>
+  <div class="card">
+    <h2>Detailed Execution Results</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Module</th><th>Title</th><th>Mode</th><th>Status</th><th>Severity</th><th>Duration</th><th>Details / Error</th></tr></thead>
+      <tbody><tr><td><code>MOB-AUTO-01</code></td><td>mobile.tests.test_mobile_appium_e2e</td><td>test_appium_login_scan_and_history_e2e</td><td>Skipped</td><td class='status-skipped'>Skipped</td><td>Info</td><td>2076.0 ms</td><td>Appium server (:4723) or connected Android device/emulator not available</td></tr>
+<tr><td><code>MOB-AUTO-02</code></td><td>mobile.tests.test_mobile_appium_e2e</td><td>test_appium_incoming_links_and_settings_navigation</td><td>Skipped</td><td class='status-skipped'>Skipped</td><td>Info</td><td>0.0 ms</td><td>Appium server (:4723) or connected Android device/emulator not available</td></tr>
+<tr><td><code>MOB-AUTO-03</code></td><td>mobile.tests.test_mobile_appium_e2e</td><td>test_appium_forgot_password_otp_flow_navigation</td><td>Skipped</td><td class='status-skipped'>Skipped</td><td>Info</td><td>0.0 ms</td><td>Appium server (:4723) or connected Android device/emulator not available</td></tr>
+<tr><td><code>MOB-AUTO-04</code></td><td>mobile.tests.test_mobile_contracts</td><td>test_android_manifest_security_and_notification_listener</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>1.0 ms</td><td>Automated execution passed</td></tr>
+<tr><td><code>MOB-AUTO-05</code></td><td>mobile.tests.test_mobile_contracts</td><td>test_android_gradle_build_config_and_junit_presence</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>1.0 ms</td><td>Automated execution passed</td></tr>
+<tr><td><code>MOB-AUTO-06</code></td><td>mobile.tests.test_mobile_contracts</td><td>test_mobile_api_service_matches_php_router_endpoints</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>1.0 ms</td><td>Automated execution passed</td></tr>
+<tr><td><code>MOB-AUTO-07</code></td><td>mobile.tests.test_mobile_contracts</td><td>test_mobile_message_scanner_five_mandatory_accuracy_scenarios</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>584.0 ms</td><td>Automated execution passed</td></tr>
+<tr><td><code>MOB-AUTO-08</code></td><td>mobile.tests.test_mobile_contracts</td><td>test_mobile_incoming_link_capture_scan_and_delete_lifecycle</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>174.0 ms</td><td>Automated execution passed</td></tr>
+<tr><td><code>MOB-AUTO-09</code></td><td>mobile.tests.test_mobile_contracts</td><td>test_android_gradle_unit_test_suite</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>6762.0 ms</td><td>Automated execution passed</td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>

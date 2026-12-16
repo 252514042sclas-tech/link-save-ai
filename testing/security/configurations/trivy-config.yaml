@@ -1,0 +1,18 @@
+# Trivy filesystem & dependency vulnerability configuration
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+  skip-dirs:
+    - web-app/node_modules
+    - testing/.venv
+    - testing/website/node_modules
+    - backend/database/backups
+severity:
+  - CRITICAL
+  - HIGH
+  - MEDIUM
+exit-code: 0
+format: json
+output: testing/security/reports/trivy-report.json

@@ -1,0 +1,31 @@
+rules:
+  - id: linksafe-php-sql-concat-prepare
+    patterns:
+      - pattern-either:
+          - pattern: $PDO->query("..." . $VAR . "...")
+    message: "Verify SQL queries use parameterized PDO prepared statements rather than string concatenation."
+    languages: [php]
+    severity: WARNING
+
+  - id: linksafe-php-dangerous-exec
+    patterns:
+      - pattern-either:
+          - pattern: shell_exec(...)
+          - pattern: exec(...)
+          - pattern: system(...)
+          - pattern: passthru(...)
+    message: "OS command execution sink detected; verify strict input escaping and allowlists."
+    languages: [php]
+    severity: ERROR
+
+  - id: linksafe-php-hardcoded-secret
+    pattern-regex: '(?i)(password|secret|api_key)\s*=\s*["''][A-Za-z0-9!@#$%^&*_\-]{12,}["'']'
+    message: "Potential hardcoded credential detected; load from .env or environment variables."
+    languages: [php, python, javascript, typescript]
+    severity: WARNING
+
+  - id: linksafe-python-subprocess-shell
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    message: "Avoid shell=True in subprocess calls to prevent command injection."
+    languages: [python]
+    severity: ERROR

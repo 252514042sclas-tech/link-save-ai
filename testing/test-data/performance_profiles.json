@@ -1,0 +1,36 @@
+{
+  "assumptions": {
+    "target_environment": "Local single-host development stack (Apache/PHP + MySQL 8 + FastAPI ONNX Uvicorn)",
+    "virtual_users_note": "Virtual users simulate concurrent HTTP sessions via reusable QA tokens; thresholds reflect local hardware baselines.",
+    "safety_limits": {
+      "max_vus_local": 15,
+      "max_duration_seconds": 30,
+      "think_time_ms": 250
+    }
+  },
+  "profiles": {
+    "smoke": {
+      "vus": 2,
+      "iterations_per_vu": 5,
+      "p95_threshold_ms": 1500
+    },
+    "moderate_api_load": {
+      "vus": 5,
+      "duration_seconds": 15,
+      "p95_threshold_ms": 2000,
+      "error_rate_max_pct": 1.0
+    },
+    "ml_inference_stress": {
+      "vus": 5,
+      "duration_seconds": 15,
+      "p95_threshold_ms": 1000,
+      "error_rate_max_pct": 1.0
+    },
+    "spike_burst": {
+      "vus": 10,
+      "duration_seconds": 10,
+      "p95_threshold_ms": 3000,
+      "error_rate_max_pct": 2.0
+    }
+  }
+}

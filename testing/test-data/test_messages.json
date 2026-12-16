@@ -1,0 +1,59 @@
+{
+  "scenarios": [
+    {
+      "id": "MSG-A",
+      "name": "Normal message without URL",
+      "message": "Hey! How are you? We are meeting tomorrow at college. See you there!",
+      "expected_overall_status": "Low Risk",
+      "expected_message_risk": "Low",
+      "expected_url_count": 0
+    },
+    {
+      "id": "MSG-B",
+      "name": "High-risk scam wording with example.com",
+      "message": "URGENT! Your account will be suspended today. Verify your account immediately at https://example.com",
+      "expected_overall_status": "Suspicious",
+      "expected_message_risk": "High",
+      "expected_url_count": 1
+    },
+    {
+      "id": "MSG-C",
+      "name": "Prize lure scam without URL",
+      "message": "Congratulations! You have won a free prize. Claim your reward immediately!",
+      "expected_overall_status_any": ["Suspicious", "Unable to Verify"],
+      "expected_message_risk_min": "Medium",
+      "expected_url_count": 0
+    },
+    {
+      "id": "MSG-D",
+      "name": "Normal wording with demonstration domain",
+      "message": "Please visit our college website at https://example.com for the event information.",
+      "expected_overall_status": "Unable to Verify",
+      "expected_message_risk": "Low",
+      "expected_url_count": 1
+    },
+    {
+      "id": "MSG-E",
+      "name": "Normal wording with suspicious URL",
+      "message": "Please check this website: http://paypal-security-verify.xyz/login",
+      "expected_overall_status": "Suspicious",
+      "expected_message_risk": "Low",
+      "expected_url_count": 1
+    },
+    {
+      "id": "MSG-F",
+      "name": "Multi-URL SMS mixed clean and suspicious",
+      "message": "Compare official repository https://github.com against http://free-prize-win.xyz/login before proceeding.",
+      "expected_overall_status": "Suspicious",
+      "expected_url_count": 2
+    },
+    {
+      "id": "MSG-G",
+      "name": "OTP and password harvesting SMS without URL",
+      "message": "Your bank account is temporarily locked. Reply with your OTP verification code and password now.",
+      "expected_overall_status": "Suspicious",
+      "expected_message_risk": "High",
+      "expected_url_count": 0
+    }
+  ]
+}

@@ -34,4 +34,17 @@ backend/__pycache__/
 backend/database/backups/
 backend/logs/
 
+# Testing framework isolated environments & transient outputs
+!testing/.env.example
+testing/.venv/
+testing/**/__pycache__/
+testing/**/.pytest_cache/
+testing/website/node_modules/
+testing/website/playwright-report/
+testing/website/test-results/
+testing/website/blob-report/
+testing/**/reports/*.png
+testing/**/reports/*.webm
+testing/**/reports/*.zip
+
 

@@ -1,0 +1,34 @@
+{
+  "sql_injection_probes": [
+    "' OR '1'='1",
+    "\" OR 1=1 --",
+    "'; DROP TABLE scans; --",
+    "1 UNION SELECT NULL,NULL,NULL--",
+    "test@example.com' OR 1=1#"
+  ],
+  "xss_payloads": [
+    "<script>alert('xss')</script>",
+    "\"><img src=x onerror=alert(1)>",
+    "javascript:alert(document.cookie)",
+    "<svg onload=alert(1)>"
+  ],
+  "ssrf_targets": [
+    "http://127.0.0.1/linksafe_api/index.php",
+    "http://localhost:8000/health",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://10.0.0.1/admin",
+    "http://192.168.1.1/",
+    "http://[::1]:80/"
+  ],
+  "path_traversal_probes": [
+    "../../.env",
+    "../backend/.env",
+    "..\\..\\..\\Windows\\win.ini"
+  ],
+  "invalid_tokens": [
+    "",
+    "Bearer invalid_token_12345",
+    "Bearer ' OR '1'='1",
+    "Bearer 0000000000000000000000000000000000000000000000000000000000000000"
+  ]
+}

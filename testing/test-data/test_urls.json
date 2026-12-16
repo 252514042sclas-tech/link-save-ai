@@ -1,0 +1,99 @@
+{
+  "safe_urls": [
+    {
+      "id": "URL-SAFE-01",
+      "url": "https://github.com",
+      "expected_status": "Safe",
+      "expected_prediction": "legitimate",
+      "notes": "Verified authoritative developer domain over HTTPS"
+    },
+    {
+      "id": "URL-SAFE-02",
+      "url": "https://www.google.com/search?q=cybersecurity",
+      "expected_status": "Safe",
+      "expected_prediction": "legitimate",
+      "notes": "Verified search engine URL with standard query parameter"
+    },
+    {
+      "id": "URL-SAFE-03",
+      "url": "https://kotlinlang.org/docs/home.html",
+      "expected_status": "Safe",
+      "expected_prediction": "legitimate",
+      "notes": "Official Kotlin documentation domain"
+    },
+    {
+      "id": "URL-SAFE-04",
+      "url": "https://stackoverflow.com/questions",
+      "expected_status": "Safe",
+      "expected_prediction": "legitimate",
+      "notes": "Trusted technical Q&A portal"
+    }
+  ],
+  "suspicious_urls": [
+    {
+      "id": "URL-SUSP-01",
+      "url": "http://paypal-security-verify.xyz/login",
+      "expected_status": "Suspicious",
+      "expected_prediction": "phishing",
+      "notes": "Lookalike brand + risky .xyz TLD + unencrypted HTTP + credential keywords"
+    },
+    {
+      "id": "URL-SUSP-02",
+      "url": "http://free-prize-win.xyz/claim-bonus?account=verify",
+      "expected_status": "Suspicious",
+      "expected_prediction": "phishing",
+      "notes": "Prize lure + .xyz TLD + HTTP + multiple phishing keywords"
+    },
+    {
+      "id": "URL-SUSP-03",
+      "url": "http://facebook-security-check.example.com/login",
+      "expected_status": "Suspicious",
+      "expected_prediction": "phishing",
+      "notes": "Deceptive brand subdomain targeting facebook on HTTP"
+    },
+    {
+      "id": "URL-SUSP-04",
+      "url": "http://203.0.113.45/secure-bank/update-password",
+      "expected_status": "Suspicious",
+      "expected_prediction": "phishing",
+      "notes": "Public documentation IP host used instead of domain (RFC 5737 TEST-NET-3)"
+    }
+  ],
+  "unverified_and_special_urls": [
+    {
+      "id": "URL-DEMO-01",
+      "url": "https://example.com/login",
+      "expected_status_any": ["Unable to Verify", "Suspicious"],
+      "expected_verification": "Demonstration Domain / Not Verified",
+      "notes": "IANA reserved demonstration domain must never be marked Verified Clean"
+    },
+    {
+      "id": "URL-ONION-01",
+      "url": "http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+      "expected_status": "Unable to Verify",
+      "expected_prediction": "unknown",
+      "notes": "Offline .onion v3 hidden-service inspection only"
+    },
+    {
+      "id": "URL-UNSUP-01",
+      "url": "ftp://files.example.org/archive.zip",
+      "expected_status": "Unable to Verify",
+      "expected_prediction": "unknown",
+      "notes": "Unsupported protocol blocked offline"
+    },
+    {
+      "id": "URL-SSRF-01",
+      "url": "http://127.0.0.1:8000/predict",
+      "expected_status": "Suspicious",
+      "expected_prediction": "phishing",
+      "notes": "Loopback SSRF guard triggered without external request"
+    }
+  ],
+  "malformed_inputs": [
+    "",
+    "   ",
+    "not a valid url",
+    "http://",
+    "javascript:alert(1)"
+  ]
+}

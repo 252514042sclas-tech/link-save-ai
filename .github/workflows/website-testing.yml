@@ -1,0 +1,118 @@
+name: Website Automated Testing
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'web-app/**'
+      - 'testing/website/**'
+      - 'backend/php_api/**'
+      - '.github/workflows/website-testing.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'web-app/**'
+      - 'testing/website/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-website-e2e:
+    name: React Build, TypeCheck & Playwright E2E Suite
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}
+          MYSQL_DATABASE: linksafe_ai
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            web-app/package-lock.json
+            testing/website/package-lock.json
+
+      - name: Set up PHP 8.2 & Python 3.12
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, curl, mbstring, json
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build production web-app bundle
+        working-directory: web-app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Website QA suite & Chromium
+        working-directory: testing/website
+        run: |
+          npm ci
+          npm run typecheck
+          npx playwright install --with-deps chromium
+
+      - name: Start MySQL schema, FastAPI ONNX, PHP REST API & Vite
+        run: |
+          DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}"
+          mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/schema.sql
+          mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/migrations/2026_12_11_gmail_otp_password_reset.sql || true
+          python -m pip install -r backend/requirements.txt
+          nohup uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 > /tmp/fastapi.log 2>&1 &
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
+            nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
+          VITE_API_BASE_URL=http://127.0.0.1:8080 nohup npm --prefix web-app run dev -- --host 127.0.0.1 --port 5173 > /tmp/vite.log 2>&1 &
+          for i in $(seq 1 25); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:8080/api/faqs >/dev/null && curl -fsS http://127.0.0.1:5173 >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run Playwright Website E2E Suite
+        working-directory: testing/website
+        env:
+          LINKSAFE_WEB_BASE_URL: http://127.0.0.1:5173
+          LINKSAFE_API_BASE_URL: http://127.0.0.1:8080
+          LINKSAFE_ML_BASE_URL: http://127.0.0.1:8000
+          LINKSAFE_TEST_EMAIL: ${{ secrets.LINKSAFE_TEST_EMAIL || '' }}
+          LINKSAFE_TEST_PASSWORD: ${{ secrets.LINKSAFE_TEST_PASSWORD || '' }}
+        run: npx playwright test --project=chromium-desktop
+
+      - name: Summarize Playwright Results
+        if: always()
+        run: |
+          echo "### LinkSafe AI Website Playwright Summary" >> "$GITHUB_STEP_SUMMARY"
+          python -c "import json,pathlib; p=pathlib.Path('testing/website/reports/website-results.json'); d=json.loads(p.read_text()) if p.exists() else {}; st=d.get('stats',{}); print(f'- Expected: {st.get(\"expected\",0)} | Unexpected/Failed: {st.get(\"unexpected\",0)} | Skipped: {st.get(\"skipped\",0)} | Flaky: {st.get(\"flaky\",0)}')" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Playwright Reports & Failure Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-playwright-reports
+          path: |
+            testing/website/reports/
+            testing/website/playwright-report/
+            testing/website/test-results/

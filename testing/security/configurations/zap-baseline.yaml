@@ -1,0 +1,36 @@
+# OWASP ZAP Automation Framework Configuration for LinkSafe AI (Safe Local Baseline)
+# Never run against production or external unauthorized targets.
+env:
+  contexts:
+    - name: linksafe-local-web
+      urls:
+        - "http://127.0.0.1:5173"
+        - "http://127.0.0.1/linksafe_api"
+      includePaths:
+        - "http://127.0.0.1:5173.*"
+        - "http://127.0.0.1/linksafe_api.*"
+      excludePaths:
+        - ".*/api/auth/logout.*"
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+  - type: spider
+    parameters:
+      context: linksafe-local-web
+      maxDuration: 2
+      maxDepth: 5
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: "testing/security/reports"
+      reportFile: "zap-baseline-report"
+      reportTitle: "LinkSafe AI OWASP ZAP Passive Baseline"

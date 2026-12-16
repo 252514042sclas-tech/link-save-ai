@@ -1,0 +1,11 @@
+{
+  "platformName": "Android",
+  "appium:automationName": "UiAutomator2",
+  "appium:appPackage": "com.example.linksaveai",
+  "appium:appActivity": "com.example.linksaveai.MainActivity",
+  "appium:noReset": false,
+  "appium:autoGrantPermissions": true,
+  "appium:newCommandTimeout": 120,
+  "appium:ensureWebviewsHavePages": false,
+  "appium:nativeWebScreenshot": true
+}

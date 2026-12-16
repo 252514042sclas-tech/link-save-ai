@@ -1,0 +1,118 @@
+name: Load and Performance Testing
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_vus:
+        description: 'Maximum virtual users (capped safely <= 15 for CI runner)'
+        required: false
+        default: '5'
+        type: choice
+        options:
+          - '3'
+          - '5'
+          - '10'
+      run_k6_profile:
+        description: 'Also run k6 staged load script against CI backend'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+permissions:
+  contents: read
+
+jobs:
+  controlled-performance-benchmark:
+    name: Controlled API, ONNX ML & Asset Performance Suite
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}
+          MYSQL_DATABASE: linksafe_ai
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2, Node 22 & Python 3.12
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, curl, mbstring, json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            testing/requirements.txt
+
+      - name: Build production web assets for bundle budget inspection
+        working-directory: web-app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start MySQL schema, FastAPI ONNX & PHP API
+        run: |
+          DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}"
+          mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/schema.sql
+          mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/migrations/2026_12_11_gmail_otp_password_reset.sql || true
+          python -m pip install -r backend/requirements.txt -r testing/requirements.txt
+          nohup uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 > /tmp/fastapi.log 2>&1 &
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
+            nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:8080/api/faqs >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Execute Python Concurrent Latency & Throughput Suite
+        env:
+          LINKSAFE_API_BASE_URL: http://127.0.0.1:8080
+          LINKSAFE_ML_BASE_URL: http://127.0.0.1:8000
+          PERF_MAX_VUS: ${{ github.event.inputs.max_vus || '5' }}
+        run: python testing/performance/scripts/run_performance_suite.py
+
+      - name: Install & Run k6 Staged Profile (Optional)
+        if: github.event.inputs.run_k6_profile != 'false'
+        uses: grafana/setup-k6-action@v1
+      - name: Execute k6 scenario
+        if: github.event.inputs.run_k6_profile != 'false'
+        run: |
+          k6 run -e API_BASE=http://127.0.0.1:8080 -e ML_BASE=http://127.0.0.1:8000 \
+            --summary-export=testing/performance/reports/k6-summary.json \
+            testing/performance/scenarios/k6_api_load.js
+
+      - name: Write Performance Summary
+        if: always()
+        run: |
+          echo "### LinkSafe AI Controlled Performance Report" >> "$GITHUB_STEP_SUMMARY"
+          python -c "import json,pathlib; p=pathlib.Path('testing/performance/reports/performance_report.json'); d=json.loads(p.read_text()) if p.exists() else {}; [print(f'- **{r[\"test_id\"]}** ({r[\"status\"]}): {r[\"details\"]}') for r in d.get('results',[])]" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Performance Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-benchmark-reports
+          path: testing/performance/reports/

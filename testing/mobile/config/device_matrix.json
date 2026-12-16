@@ -1,0 +1,29 @@
+{
+  "project_android_config": {
+    "application_id": "com.example.linksaveai",
+    "min_sdk": 24,
+    "compile_sdk": 37,
+    "target_sdk": 37,
+    "version_name": "12.0"
+  },
+  "target_devices": [
+    {
+      "profile": "android_14_pixel_ci",
+      "api_level": 34,
+      "resolution": "1080x2400",
+      "ci_supported": true
+    },
+    {
+      "profile": "android_13_post_notifications",
+      "api_level": 33,
+      "resolution": "1080x2340",
+      "ci_supported": true
+    },
+    {
+      "profile": "android_10_legacy_compat",
+      "api_level": 29,
+      "resolution": "720x1520",
+      "ci_supported": false
+    }
+  ]
+}

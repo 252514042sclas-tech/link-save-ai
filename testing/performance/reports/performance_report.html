@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>LinkSafe AI - Controlled Load &amp; Performance Benchmark Report - LinkSafe AI QA Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .stat { background: #f1f5f9; border-radius: 8px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #fff; position: sticky; top: 0; }
+    .status-passed { color: #15803d; font-weight: 700; }
+    .status-failed { color: #b91c1c; font-weight: 700; }
+    .status-blocked { color: #b45309; font-weight: 700; }
+    .status-not-executed, .status-skipped { color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>LinkSafe AI - Controlled Load &amp; Performance Benchmark Report</h1>
+    <p><strong>Platform:</strong> PHP + MySQL + FastAPI Linear SVM ONNX + Frontend/Mobile Artifacts | <strong>Environment:</strong> http://127.0.0.1/linksafe_api | <strong>Duration:</strong> 1.51s | <strong>Generated:</strong> 2026-12-16T03:54:51+00:00</p>
+    <div class="grid">
+      <div class="stat"><span>Total</span><strong>10</strong></div>
+      <div class="stat"><span>Executed</span><strong>10</strong></div>
+      <div class="stat"><span>Passed</span><strong>10</strong></div>
+      <div class="stat"><span>Failed</span><strong>0</strong></div>
+      <div class="stat"><span>Blocked</span><strong>0</strong></div>
+      <div class="stat"><span>Not Executed</span><strong>0</strong></div>
+      <div class="stat"><span>Pass Rate</span><strong>100.0%</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Recommendations</h2>
+    <ul><li>Virtual users simulate concurrent HTTP threads using ephemeral QA tokens; local single-host CPU shares Apache, MySQL, and Python Uvicorn.</li><li>Run heavy multi-worker production stress tests (e.g. k6 50+ VUs) only against dedicated staging servers.</li></ul>
+  </div>
+  <div class="card">
+    <h2>Detailed Execution Results</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Module</th><th>Title</th><th>Mode</th><th>Status</th><th>Severity</th><th>Duration</th><th>Details / Error</th></tr></thead>
+      <tbody><tr><td><code>PERF-ONNX-2VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (2 Concurrent VUs, 20 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>8.4 ms</td><td>p50=5.03ms | p95=8.45ms | p99=8.79ms | RPS=321.07 | Err=0.0%</td></tr>
+<tr><td><code>PERF-ONNX-5VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (5 Concurrent VUs, 50 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>14.1 ms</td><td>p50=10.79ms | p95=14.1ms | p99=15.06ms | RPS=434.67 | Err=0.0%</td></tr>
+<tr><td><code>PERF-ONNX-10VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (10 Concurrent VUs, 80 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>23.1 ms</td><td>p50=19.38ms | p95=23.14ms | p99=24.04ms | RPS=489.49 | Err=0.0%</td></tr>
+<tr><td><code>PERF-API-01</code></td><td>Core API</td><td>PHP GET /api/faqs Concurrent Read (5 VUs, 50 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>27.4 ms</td><td>p50=5.82ms | p95=27.45ms | RPS=300.34 | Err=0.0%</td></tr>
+<tr><td><code>PERF-API-02</code></td><td>Scan Pipeline</td><td>E2E PHP -&gt; FastAPI ONNX -&gt; MySQL Scan Pipeline (3 VUs, 9 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>42.3 ms</td><td>p50=25.29ms | p95=42.28ms | RPS=85.28 | Err=0.0%</td></tr>
+<tr><td><code>PERF-API-03</code></td><td>Message Pipeline</td><td>Message Scanner Layer-1 Text Wording Analysis (2 VUs, 10 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>33.0 ms</td><td>p50=16.07ms | p95=33.03ms | RPS=103.39</td></tr>
+<tr><td><code>PERF-DB-01</code></td><td>Database Scalability</td><td>MySQL Dashboard Aggregation &amp; History Read (5 VUs, 40 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>34.4 ms</td><td>p50=17.16ms | p95=34.39ms | RPS=180.13</td></tr>
+<tr><td><code>PERF-AUTH-01</code></td><td>Authentication Load</td><td>BCrypt Login Authentication Throughput (2 VUs, 8 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>90.6 ms</td><td>p50=79.73ms | p95=90.6ms | RPS=23.97</td></tr>
+<tr><td><code>PERF-ASSET-APK</code></td><td>Mobile Artifact</td><td>Android Debug APK Size Footprint Budget (&lt;= 40 MB)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>0.0 ms</td><td>app-debug.apk size = 21.28 MB</td></tr>
+<tr><td><code>PERF-ASSET-WEB</code></td><td>Frontend Assets</td><td>Website Production Bundle Assets Size Check (web-app/dist/assets)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>0.0 ms</td><td>Total built JS+CSS assets size = 497.5 KB</td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>

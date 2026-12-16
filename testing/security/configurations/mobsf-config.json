@@ -1,0 +1,16 @@
+{
+  "tool": "MobSF",
+  "target_apk": "../../app/build/outputs/apk/debug/app-debug.apk",
+  "manifest_checks": {
+    "package": "com.example.linksaveai",
+    "require_usesCleartextTraffic": false,
+    "require_allowBackup": false,
+    "sensitive_permissions": [
+      "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.RECEIVE_SENSITIVE_NOTIFICATIONS"
+    ]
+  },
+  "scan_type": "apk",
+  "report_format": "json"
+}
