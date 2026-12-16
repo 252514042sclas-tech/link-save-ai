@@ -5,6 +5,8 @@
   "appium:appActivity": "com.example.linksaveai.MainActivity",
   "appium:noReset": false,
   "appium:autoGrantPermissions": true,
+  "appium:unicodeKeyboard": true,
+  "appium:resetKeyboard": true,
   "appium:newCommandTimeout": 120,
   "appium:ensureWebviewsHavePages": false,
   "appium:nativeWebScreenshot": true

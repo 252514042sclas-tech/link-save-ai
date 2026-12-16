@@ -16,7 +16,13 @@ class SettingsPage(BaseAndroidPage):
         self.click_text("Notification")
 
     def tap_logout(self) -> None:
-        self.click_text("Logout")
+        self.click_text("Sign Out from Device")
+        if self.has_text("Log Out", timeout=5):
+            self.click_text("Log Out")
+        elif self.has_text("Sign Out", timeout=3):
+            self.click_text("Sign Out")
+        elif self.has_text("Confirm", timeout=3):
+            self.click_text("Confirm")
 
 
 class ReportLinkPage(BaseAndroidPage):

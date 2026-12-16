@@ -304,8 +304,9 @@ function handleScans(string $method, ?int $scanId = null): void {
             }
 
             if (!empty($search)) {
-                $where[] = "(s.original_url LIKE :search OR s.domain LIKE :search)";
-                $params[':search'] = "%$search%";
+                $where[] = "(s.original_url LIKE :search_url OR s.domain LIKE :search_domain)";
+                $params[':search_url'] = "%$search%";
+                $params[':search_domain'] = "%$search%";
             }
 
             $whereClause = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
@@ -335,7 +336,8 @@ function handleScans(string $method, ?int $scanId = null): void {
             ResponseHelper::json($items, "Scan history retrieved");
 
         } catch (Exception $e) {
-            ResponseHelper::error("Failed to retrieve scan history: " . $e->getMessage(), 500);
+            error_log("Scan history retrieval error: " . $e->getMessage());
+            ResponseHelper::error("Failed to retrieve scan history.", 500);
         }
 
     } elseif ($method === 'DELETE') {
@@ -362,6 +364,7 @@ function handleMessageScan(): void {
         ResponseHelper::error("Method not allowed", 405);
     }
 
+    $userId = resolveScanUserId();
     $pdo = Database::getConnection();
     $input = ResponseHelper::getJsonInput();
     $message = trim($input['message'] ?? '');
@@ -373,8 +376,6 @@ function handleMessageScan(): void {
     if (strlen($message) > 5000) {
         ResponseHelper::error("Message text exceeds maximum allowed length (5000 characters).", 400);
     }
-
-    $userId = resolveScanUserId();
 
     try {
         $extractedUrls = UrlAnalyzer::extractMessageCandidateUrls($message, 10);

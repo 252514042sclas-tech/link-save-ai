@@ -5,10 +5,11 @@ from .base_page import BaseAndroidPage
 
 class HomeDashboardPage(BaseAndroidPage):
     def is_loaded(self) -> bool:
-        return self.has_text("Security", timeout=10) or self.has_text("Scan", timeout=10)
+        return self.has_text("Incoming", timeout=12) or self.has_text("Security", timeout=12)
 
     def navigate_tab(self, tab_label: str) -> None:
-        self.click_text(tab_label)
+        target = "Scan" if tab_label == "Scanner" else tab_label
+        self.click_text(target, exact=True)
 
     def open_incoming_links(self) -> None:
         self.click_text("Incoming")

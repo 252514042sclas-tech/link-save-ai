@@ -121,10 +121,23 @@ def appium_driver() -> Generator[Optional[object], None, None]:
     from appium.options.android import UiAutomator2Options
 
     caps = json.loads(CAPS_PATH.read_text(encoding="utf-8"))
-    apk_env = os.getenv("ANDROID_APK_PATH")
+    caps.setdefault("appium:adbExecTimeout", 60000)
+    default_apk = REPO_ROOT / "app" / "build" / "outputs" / "apk" / "debug" / "app-debug.apk"
+    apk_env = os.getenv("ANDROID_APK_PATH") or (str(default_apk) if default_apk.exists() else "")
     if apk_env and Path(apk_env).exists():
         caps["appium:app"] = str(Path(apk_env).resolve())
+    else:
+        caps["appium:noReset"] = True
     udid = os.getenv("ANDROID_DEVICE_UDID")
+    if not udid:
+        adb = shutil.which("adb") or str(Path(os.getenv("LOCALAPPDATA", "")) / "Android/Sdk/platform-tools/adb.exe")
+        try:
+            out = subprocess.check_output([adb, "devices"], text=True, timeout=5)
+            attached = [ln.split("\t")[0] for ln in out.splitlines()[1:] if "\tdevice" in ln]
+            if attached:
+                udid = attached[0]
+        except Exception:
+            pass
     if udid:
         caps["appium:udid"] = udid
 

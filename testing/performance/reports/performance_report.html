@@ -21,7 +21,7 @@
 <body>
   <div class="card">
     <h1>LinkSafe AI - Controlled Load &amp; Performance Benchmark Report</h1>
-    <p><strong>Platform:</strong> PHP + MySQL + FastAPI Linear SVM ONNX + Frontend/Mobile Artifacts | <strong>Environment:</strong> http://127.0.0.1/linksafe_api | <strong>Duration:</strong> 1.51s | <strong>Generated:</strong> 2026-12-16T03:54:51+00:00</p>
+    <p><strong>Platform:</strong> PHP + MySQL + FastAPI Linear SVM ONNX + Frontend/Mobile Artifacts | <strong>Environment:</strong> http://127.0.0.1/linksafe_api | <strong>Duration:</strong> 1.45s | <strong>Generated:</strong> 2026-12-16T04:45:59+00:00</p>
     <div class="grid">
       <div class="stat"><span>Total</span><strong>10</strong></div>
       <div class="stat"><span>Executed</span><strong>10</strong></div>
@@ -40,14 +40,14 @@
     <h2>Detailed Execution Results</h2>
     <table>
       <thead><tr><th>ID</th><th>Module</th><th>Title</th><th>Mode</th><th>Status</th><th>Severity</th><th>Duration</th><th>Details / Error</th></tr></thead>
-      <tbody><tr><td><code>PERF-ONNX-2VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (2 Concurrent VUs, 20 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>8.4 ms</td><td>p50=5.03ms | p95=8.45ms | p99=8.79ms | RPS=321.07 | Err=0.0%</td></tr>
-<tr><td><code>PERF-ONNX-5VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (5 Concurrent VUs, 50 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>14.1 ms</td><td>p50=10.79ms | p95=14.1ms | p99=15.06ms | RPS=434.67 | Err=0.0%</td></tr>
-<tr><td><code>PERF-ONNX-10VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (10 Concurrent VUs, 80 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>23.1 ms</td><td>p50=19.38ms | p95=23.14ms | p99=24.04ms | RPS=489.49 | Err=0.0%</td></tr>
-<tr><td><code>PERF-API-01</code></td><td>Core API</td><td>PHP GET /api/faqs Concurrent Read (5 VUs, 50 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>27.4 ms</td><td>p50=5.82ms | p95=27.45ms | RPS=300.34 | Err=0.0%</td></tr>
-<tr><td><code>PERF-API-02</code></td><td>Scan Pipeline</td><td>E2E PHP -&gt; FastAPI ONNX -&gt; MySQL Scan Pipeline (3 VUs, 9 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>42.3 ms</td><td>p50=25.29ms | p95=42.28ms | RPS=85.28 | Err=0.0%</td></tr>
-<tr><td><code>PERF-API-03</code></td><td>Message Pipeline</td><td>Message Scanner Layer-1 Text Wording Analysis (2 VUs, 10 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>33.0 ms</td><td>p50=16.07ms | p95=33.03ms | RPS=103.39</td></tr>
-<tr><td><code>PERF-DB-01</code></td><td>Database Scalability</td><td>MySQL Dashboard Aggregation &amp; History Read (5 VUs, 40 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>34.4 ms</td><td>p50=17.16ms | p95=34.39ms | RPS=180.13</td></tr>
-<tr><td><code>PERF-AUTH-01</code></td><td>Authentication Load</td><td>BCrypt Login Authentication Throughput (2 VUs, 8 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>90.6 ms</td><td>p50=79.73ms | p95=90.6ms | RPS=23.97</td></tr>
+      <tbody><tr><td><code>PERF-ONNX-2VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (2 Concurrent VUs, 20 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>7.3 ms</td><td>p50=4.49ms | p95=7.27ms | p99=26.09ms | RPS=264.64 | Err=0.0%</td></tr>
+<tr><td><code>PERF-ONNX-5VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (5 Concurrent VUs, 50 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>15.5 ms</td><td>p50=11.03ms | p95=15.54ms | p99=23.71ms | RPS=420.45 | Err=0.0%</td></tr>
+<tr><td><code>PERF-ONNX-10VU</code></td><td>Linear SVM ONNX</td><td>FastAPI Linear SVM ONNX /predict (10 Concurrent VUs, 80 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>23.6 ms</td><td>p50=19.8ms | p95=23.6ms | p99=27.52ms | RPS=476.6 | Err=0.0%</td></tr>
+<tr><td><code>PERF-API-01</code></td><td>Core API</td><td>PHP GET /api/faqs Concurrent Read (5 VUs, 50 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>28.3 ms</td><td>p50=6.31ms | p95=28.29ms | RPS=393.4 | Err=0.0%</td></tr>
+<tr><td><code>PERF-API-02</code></td><td>Scan Pipeline</td><td>E2E PHP -&gt; FastAPI ONNX -&gt; MySQL Scan Pipeline (3 VUs, 9 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>39.7 ms</td><td>p50=29.49ms | p95=39.7ms | RPS=90.92 | Err=0.0%</td></tr>
+<tr><td><code>PERF-API-03</code></td><td>Message Pipeline</td><td>Message Scanner Layer-1 Text Wording Analysis (2 VUs, 10 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>31.1 ms</td><td>p50=20.3ms | p95=31.08ms | RPS=99.99</td></tr>
+<tr><td><code>PERF-DB-01</code></td><td>Database Scalability</td><td>MySQL Dashboard Aggregation &amp; History Read (5 VUs, 40 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>34.8 ms</td><td>p50=13.46ms | p95=34.81ms | RPS=219.22</td></tr>
+<tr><td><code>PERF-AUTH-01</code></td><td>Authentication Load</td><td>BCrypt Login Authentication Throughput (2 VUs, 8 reqs)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>87.4 ms</td><td>p50=70.25ms | p95=87.42ms | RPS=27.18</td></tr>
 <tr><td><code>PERF-ASSET-APK</code></td><td>Mobile Artifact</td><td>Android Debug APK Size Footprint Budget (&lt;= 40 MB)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>0.0 ms</td><td>app-debug.apk size = 21.28 MB</td></tr>
 <tr><td><code>PERF-ASSET-WEB</code></td><td>Frontend Assets</td><td>Website Production Bundle Assets Size Check (web-app/dist/assets)</td><td>Automated</td><td class='status-passed'>Passed</td><td>Info</td><td>0.0 ms</td><td>Total built JS+CSS assets size = 497.5 KB</td></tr></tbody>
     </table>

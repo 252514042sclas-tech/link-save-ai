@@ -40,6 +40,8 @@ testing/.venv/
 testing/**/__pycache__/
 testing/**/.pytest_cache/
 testing/website/node_modules/
+testing/mobile/node_modules/
+testing/mobile/appium-home/
 testing/website/playwright-report/
 testing/website/test-results/
 testing/website/blob-report/

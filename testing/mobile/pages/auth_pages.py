@@ -12,8 +12,12 @@ class LoginPage(BaseAndroidPage):
     def tap_sign_in(self) -> None:
         self.click_text("Sign In")
 
+    def confirm_login_dialog_if_shown(self) -> None:
+        if self.has_text("Continue", timeout=10):
+            self.click_text("Continue")
+
     def tap_forgot_password(self) -> None:
-        self.click_text("Forgot Password")
+        self.click_text("Forgot password?")
 
     def tap_create_account(self) -> None:
         self.click_text("Create Account")
@@ -31,9 +35,13 @@ class SignUpPage(BaseAndroidPage):
 
 class ForgotPasswordPage(BaseAndroidPage):
     def request_otp(self, email: str) -> None:
+        self.wait_for_text("Send OTP")
         self.type_into_field_by_hint_or_index(email, 0)
         self.hide_keyboard_safe()
-        self.click_text("Send")
+        self.click_text("Send OTP")
+
+    def return_to_login(self) -> None:
+        self.click_text("Return to Login")
 
 
 class OtpVerificationPage(BaseAndroidPage):

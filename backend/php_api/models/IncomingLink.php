@@ -69,8 +69,10 @@ class IncomingLink {
         }
 
         if ($search !== '') {
-            $where[] = "(il.url LIKE :search OR il.domain LIKE :search OR il.source_app LIKE :search)";
-            $params[':search'] = '%' . $search . '%';
+            $where[] = "(il.url LIKE :search_url OR il.domain LIKE :search_domain OR il.source_app LIKE :search_app)";
+            $params[':search_url'] = '%' . $search . '%';
+            $params[':search_domain'] = '%' . $search . '%';
+            $params[':search_app'] = '%' . $search . '%';
         }
 
         $safeLimit = max(1, min(300, $limit));

@@ -1,0 +1,8 @@
+{
+  "name": "linksafeai-mobile-appium-runner",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "appium": "^2.15.0"
+  }
+}

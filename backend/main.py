@@ -116,7 +116,7 @@ load_onnx_model()
 
 
 class PredictRequest(BaseModel):
-    url: str = Field(..., example="https://example.com")
+    url: str = Field(..., min_length=1, max_length=2048, example="https://example.com")
 
 
 class PredictResponse(BaseModel):

@@ -15,7 +15,7 @@ class ScannerPage(BaseAndroidPage):
         self.click_text("Paste")
 
     def tap_scan(self) -> None:
-        self.click_text("Scan")
+        self.click_text("Scan Link")
 
 
 class ScanResultPage(BaseAndroidPage):
