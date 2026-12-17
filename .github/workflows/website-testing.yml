@@ -142,6 +142,7 @@ jobs:
           echo "### LinkSafe AI Website QA Summary" >> "$GITHUB_STEP_SUMMARY"
           python -c "import xml.etree.ElementTree as ET, pathlib; p=pathlib.Path('testing/website/reports/selenium-junit.xml'); s=ET.parse(p).getroot().find('.//testsuite').attrib if p.exists() else {}; print(f'- Selenium Chrome E2E: Tests={s.get(\"tests\",0)} | Failures={s.get(\"failures\",0)} | Errors={s.get(\"errors\",0)}')" >> "$GITHUB_STEP_SUMMARY"
           python -c "import json,pathlib; p=pathlib.Path('testing/website/reports/website-results.json'); d=json.loads(p.read_text()) if p.exists() else {}; st=d.get('stats',{}); print(f'- Playwright Chromium E2E: Expected={st.get(\"expected\",0)} | Unexpected={st.get(\"unexpected\",0)} | Skipped={st.get(\"skipped\",0)}')" >> "$GITHUB_STEP_SUMMARY"
+          python -c "import xml.etree.ElementTree as ET, pathlib; xp=pathlib.Path('testing/website/reports/selenium-junit.xml'); root=ET.parse(xp).getroot() if xp.exists() else None; msgs=[(tc.attrib.get('name','?'), el.tag, (el.attrib.get('message','') + ' | ' + (el.text or '')).replace('\n',' ')[:300]) for tc in (root.findall('.//testcase') if root is not None else []) for el in (tc.findall('failure')+tc.findall('error'))]; print('NO_SEL_XML' if root is None else f'SEL_ISSUES={len(msgs)}'); [print(f'::error title=Selenium {tag}: {name}::{msg}') for name,tag,msg in msgs[:10]]"
 
       - name: Upload Selenium & Playwright Reports
         if: always()

@@ -101,8 +101,8 @@ def chrome_driver() -> Generator[webdriver.Chrome, None, None]:
     assert severe_errors == [], f"Uncaught browser SEVERE console errors: {severe_errors}"
 
 
-def _login_ui(driver: webdriver.Chrome, email: str, password: str) -> None:
-    wait = WebDriverWait(driver, 15)
+def _login_ui(driver: webdriver.Chrome, email: str, password: str, wait_for_dashboard: bool = True) -> None:
+    wait = WebDriverWait(driver, 20)
     driver.get(f"{WEB_BASE}/login")
     email_el = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, 'input[type="email"]')))
     email_el.clear()
@@ -110,7 +110,9 @@ def _login_ui(driver: webdriver.Chrome, email: str, password: str) -> None:
     pw_el = driver.find_element(By.CSS_SELECTOR, 'input[placeholder="Enter your password"]')
     pw_el.clear()
     pw_el.send_keys(password)
-    driver.find_element(By.XPATH, '//button[contains(., "Sign In")]').click()
+    wait.until(EC.element_to_be_clickable((By.XPATH, '//button[contains(., "Sign In")]'))).click()
+    if wait_for_dashboard:
+        wait.until(lambda d: "/dashboard" in d.current_url or d.execute_script("return Boolean(localStorage.getItem('linksafe_token'));"))
 
 
 def test_selenium_auth_negative_positive_otp_and_logout(chrome_driver: webdriver.Chrome, selenium_user):
@@ -121,7 +123,7 @@ def test_selenium_auth_negative_positive_otp_and_logout(chrome_driver: webdriver
     wait.until(lambda d: "/login" in d.current_url)
 
     # 2. Password visibility eye button & invalid credentials error (skip SEVERE noise by valid UI rejection check)
-    _login_ui(chrome_driver, selenium_user["email"], "WrongPassword#999")
+    _login_ui(chrome_driver, selenium_user["email"], "WrongPassword#999", wait_for_dashboard=False)
     wait.until(EC.presence_of_element_located((By.XPATH, '//*[contains(., "Invalid email address or password")]')))
 
     pw_input = chrome_driver.find_element(By.CSS_SELECTOR, 'input[placeholder="Enter your password"]')
