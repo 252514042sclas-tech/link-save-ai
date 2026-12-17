@@ -390,6 +390,46 @@ def run_dynamic_api_security_checks() -> Tuple[List[CaseResult], List[str]]:
                     details=f"FastAPI {ML_BASE_URL} unreachable: {exc}",
                 )
             )
+
+        # 10. CSRF Immunity & Forged Bearer Token Tampering Guard
+        t0 = time.perf_counter()
+        csrf_failures = []
+        for method, ep, payload in [
+            ("POST", "/api/scans", {"url": "https://github.com"}),
+            ("POST", "/api/saved", {"scan_id": 1}),
+            ("PUT", "/api/settings", {"dark_mode_enabled": True}),
+            ("POST", "/api/reports", {"url": "https://csrf-probe.xyz", "report_type": "Phishing"}),
+        ]:
+            # Cookie-only cross-origin simulation without Bearer token + tampered Bearer token
+            r_cookie = requests.request(
+                method,
+                f"{API_BASE_URL}{ep}",
+                json=payload,
+                headers={"Origin": "https://evil-attacker.example", "Cookie": "PHPSESSID=forged_cookie"},
+                timeout=6,
+            )
+            r_forged = requests.request(
+                method,
+                f"{API_BASE_URL}{ep}",
+                json=payload,
+                headers={"Authorization": "Bearer forged_invalid_token_0000000000"},
+                timeout=6,
+            )
+            if r_cookie.status_code != 401 or r_forged.status_code != 401:
+                csrf_failures.append(f"{method} {ep} -> cookie={r_cookie.status_code}, forged={r_forged.status_code}")
+
+        results.append(
+            CaseResult(
+                test_id="SEC-DYN-10",
+                title="Stateless Bearer CSRF Immunity & Token Forgery Rejection",
+                module="CSRF & Token Security",
+                status="Failed" if csrf_failures else "Passed",
+                duration_ms=(time.perf_counter() - t0) * 1000.0,
+                details="Verified cross-origin cookie-only mutations and forged Bearer tokens return strict HTTP 401.",
+                error_message=", ".join(csrf_failures),
+                severity="Critical" if csrf_failures else "Info",
+            )
+        )
     finally:
         _cleanup_ephemeral(user_a["token"])
         _cleanup_ephemeral(user_b["token"])

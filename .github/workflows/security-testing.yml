@@ -8,13 +8,14 @@ on:
       - 'web-app/**'
       - 'app/**'
       - 'testing/security/**'
+      - 'testing/requirements.txt'
       - '.github/workflows/security-testing.yml'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
     inputs:
       run_heavy_zap_trivy:
-        description: 'Run Trivy FS scan & OWASP ZAP passive scan on CI stack'
+        description: 'Run full Trivy FS scan in addition to OWASP ZAP baseline & Security suite'
         required: false
         default: 'true'
         type: choice
@@ -26,8 +27,8 @@ permissions:
   contents: read
 
 jobs:
-  security-audit:
-    name: SAST, SCA & Dynamic API Security Posture Audit
+  vulnerability-audit:
+    name: Vulnerability SAST, SCA, OWASP ZAP Baseline & Dynamic API Audit
     runs-on: ubuntu-latest
 
     services:
@@ -66,13 +67,14 @@ jobs:
             backend/requirements.txt
             testing/requirements.txt
 
-      - name: Prepare CI database, FastAPI ONNX & PHP API
+      - name: Prepare CI database, FastAPI ONNX, PHP API & mobsfscan
         run: |
           DB_PASS="${{ secrets.CI_MYSQL_PASSWORD || 'ci_root_pass_local' }}"
           mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/schema.sql
           DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
             php -r "require 'backend/php_api/config/database.php'; require 'backend/php_api/utils/PasswordResetHelper.php'; PasswordResetHelper::ensureSchema(Database::getConnection());"
           python -m pip install -r backend/requirements.txt -r testing/requirements.txt
+          python -m pip install semgrep mobsfscan || true
           nohup uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 > /tmp/fastapi.log 2>&1 &
           PHP_CLI_SERVER_WORKERS=4 DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
             nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
@@ -85,31 +87,50 @@ jobs:
             sleep 2
           done
           if [ "$READY" -ne 1 ]; then
-            echo "FastAPI/PHP failed readiness check"
             cat /tmp/fastapi.log || true
             cat /tmp/php.log || true
             exit 1
           fi
 
-      - name: Run Static & Dynamic OWASP Security Suite
+      - name: Run Bandit, detect-secrets, pip-audit, npm audit, mobsfscan & OWASP Dynamic Suite
         env:
           LINKSAFE_API_BASE_URL: http://127.0.0.1:8080
           LINKSAFE_ML_BASE_URL: http://127.0.0.1:8000
         run: python testing/security/scanners/run_security_suite.py
 
-      - name: Run Trivy Vulnerability & Secret Scan (Manual Dispatch)
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_heavy_zap_trivy == 'true'
+      - name: Run OWASP ZAP Baseline DAST Scan Against CI API
+        run: |
+          mkdir -p testing/security/reports
+          chmod 777 testing/security/reports
+          docker run --rm --network host \
+            -v "${{ github.workspace }}/testing/security/reports:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t http://127.0.0.1:8080/api/faqs \
+            -I \
+            -r zap-api-report.html \
+            -J zap-api-report.json
+
+      - name: Run Trivy Vulnerability & Secret Scan
+        if: github.event_name == 'workflow_dispatch' || github.event.inputs.run_heavy_zap_trivy != 'false'
         run: |
           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
           trivy fs --skip-dirs web-app/node_modules,backend/database/backups --format json --output testing/security/reports/trivy-report.json --exit-code 0 .
 
-      - name: Write Security Summary to Job Overview
+      - name: Run Semgrep OWASP SAST Scan (SEC-247)
+        run: |
+          if command -v semgrep >/dev/null 2>&1; then
+            semgrep scan --config auto --json --output testing/security/reports/semgrep-report.json --timeout 20 backend web-app app || true
+          else
+            echo '{"skipped": true, "reason": "semgrep binary unavailable"}' > testing/security/reports/semgrep-report.json
+          fi
+
+      - name: Write Vulnerability Summary to Job Overview
         if: always()
         run: |
-          echo "### LinkSafe AI Security Audit Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "### LinkSafe AI Vulnerability Audit Summary" >> "$GITHUB_STEP_SUMMARY"
           python -c "import json,pathlib; p=pathlib.Path('testing/security/reports/security_audit_report.json'); d=json.loads(p.read_text()) if p.exists() else {}; s=d.get('summary',{}); print(f'- Total Checks: {s.get(\"total\",0)} | Passed: {s.get(\"passed\",0)} | Failed: {s.get(\"failed\",0)} | Blocked: {s.get(\"blocked\",0)}')" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Security Reports
+      - name: Upload Vulnerability, ZAP & Trivy Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:

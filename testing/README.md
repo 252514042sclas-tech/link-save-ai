@@ -1,8 +1,6 @@
-# LinkSafe AI – Complete Automated Software Testing, Security & Performance Framework
+# LinkSafe AI – Complete QA, Automation, Vulnerability & Performance Testing Framework
 
-An isolated, production-quality QA automation, security auditing, performance benchmarking, and Excel test management suite built specifically for the **LinkSafe AI** ecosystem (**Kotlin/Compose Android App**, **React/Vite Website**, **PHP 8 REST API**, **MySQL 8 Database**, and **Python FastAPI + Linear SVM ONNX Microservice**).
-
-> **Project Safety Guarantee:** All testing scripts, configurations, Page Objects, and reports are isolated under `testing/` and `.github/workflows/`. Zero application source files, UI components, or MySQL schemas are modified.
+A modular, executable QA automation, vulnerability scanning, k6 performance benchmarking, and 300-case Excel test management suite built specifically for the **LinkSafe AI** ecosystem (**Kotlin/Compose Android App**, **React/Vite Website**, **PHP 8 REST API**, **MySQL 8 Database**, and **Python FastAPI + Linear SVM ONNX Microservice**).
 
 ---
 
@@ -13,42 +11,40 @@ testing/
 ├── README.md                                 # Setup, execution & troubleshooting guide
 ├── pytest.ini                                # Shared Pytest markers & discovery config
 ├── .env.example                              # Environment variable template (never commit .env)
-├── requirements.txt                          # Isolated Python QA dependencies
+├── requirements.txt                          # Isolated Python QA dependencies (pytest, selenium, bandit, pip-audit, detect-secrets, locust, Appium)
 ├── shared_reporter.py                        # Multi-format reporter (HTML, JSON, XML, CSV, XLSX) with secret redaction
-├── test-cases/
-│   ├── generate_test_suite_workbook.py       # Generator & validator for all 1,200 unique cases
-│   └── Complete_Software_Testing_Suite.xlsx  # 5-sheet Excel test management workbook (1,200 cases)
-├── test-data/
-│   ├── test_urls.json                        # Safe, Phishing, Demo, .onion, SSRF & Malformed URL fixtures
-│   ├── test_messages.json                    # Message Scanner wording & multi-URL parity fixtures (Tests A–G)
-│   ├── security_payloads.json                # Non-destructive SQLi, XSS, SSRF & traversal probes
-│   └── performance_profiles.json             # Controlled VU profiles & local safety limits
+├── api/
+│   ├── tests/test_backend_api_full.py        # Comprehensive Pytest REST API, CRUD, IDOR & ML Outage Fallback suite
+│   └── reports/                              # api-junit.xml & api-report.html
 ├── mobile/
 │   ├── config/                               # Appium UiAutomator2 capabilities & Android device matrix
 │   ├── pages/                                # Page Object Models (Login, OTP, Dashboard, Scanner, History, Incoming, Settings)
-│   ├── tests/                                # Contract parity tests + Gradle JUnit runner + Appium UI E2E tests
+│   ├── tests/                                # Contract parity tests + Gradle JUnit/Lint runner + Appium UI E2E tests
 │   ├── run_mobile_tests.py                   # Mobile QA orchestrator
 │   └── reports/                              # Generated HTML, JSON, JUnit XML, CSV, XLSX mobile reports
 ├── website/
-│   ├── package.json                          # @playwright/test + TypeScript setup
-│   ├── playwright.config.ts                  # Desktop & mobile viewport Playwright configuration
-│   ├── config/env.ts                         # Ephemeral QA user lifecycle helpers & JSON fixture loaders
+│   ├── selenium/test_selenium_e2e.py         # Selenium WebDriver (Chrome) UI E2E, 1440x900/390x844 responsive, SEVERE console & a11y suite
+│   ├── playwright.config.ts                  # Playwright configuration
 │   ├── pages/                                # Playwright TypeScript Page Objects
-│   ├── tests/                                # Smoke, Auth/OTP, Scanner/ONNX, and Operations E2E specs
-│   └── reports/                              # Generated Playwright JSON, JUnit XML & HTML reports
+│   ├── tests/                                # Playwright E2E cross-check specs
+│   └── reports/                              # selenium-junit.xml, selenium-report.html, website-results.json, website-junit.xml
 ├── security/
-│   ├── configurations/                       # OWASP ZAP, Semgrep, MobSF, and Trivy configs
-│   ├── scanners/                             # Bandit/PHP/Secret SAST + Safe Dynamic OWASP API Audit
-│   └── reports/                              # Generated HTML, JSON, JUnit XML, CSV, XLSX security reports
+│   ├── configurations/                       # OWASP ZAP, Semgrep, Trivy, and MobSF configs
+│   ├── scanners/                             # Bandit, PHP Lint, detect-secrets, pip-audit, npm audit, mobsfscan & Dynamic OWASP API Audit
+│   └── reports/                              # security_audit_report.* & CI OWASP ZAP Baseline / Trivy reports
 ├── performance/
-│   ├── scenarios/k6_api_load.js              # Staged k6 script
+│   ├── scenarios/k6_api_load.js              # Staged k6 script (API, Dashboard, Auth burst, FastAPI ONNX & Web SPA)
 │   ├── scripts/locustfile.py                 # Locust virtual user behavior simulation
 │   ├── scripts/run_performance_suite.py      # Controlled concurrent Python load & artifact size runner
-│   └── reports/                              # Generated latency percentile & throughput reports
-└── documentation/
-    ├── ARCHITECTURE_AND_COVERAGE.md          # Detected LinkSafe AI architecture & 1,200-case breakdown
-    ├── GITHUB_ACTIONS_GUIDE.md               # CI/CD workflows, secrets & artifact details
-    └── DEFECTS_AND_LIMITATIONS.md            # Security hardening notes & environment limitations
+│   └── reports/                              # k6-summary.json & performance_report.*
+├── regression/
+│   └── test_excel_300_validation.py          # Full Regression schema, uniqueness & Excel formula validator
+├── test-data/                                # Safe URL, Message Scanner, SQLi/SSRF payload & VU profile fixtures
+├── documentation/                            # Architecture, GitHub Actions Guide & Defects/Limitations logs
+└── test-cases/
+    ├── catalogs/suite_300_cases.py           # 300 unique cases across Appium, Selenium, Vulnerability, API / Pytest, Unit / Static, Performance (k6), Manual Compatibility
+    ├── generate_test_suite_workbook.py       # Programmatic generator & output-synced updater
+    └── Complete_Software_Testing_Suite.xlsx  # 2-sheet workbook: Test Cases (TC-001..TC-300, 17 columns) & Execution Summary
 ```
 
 ---

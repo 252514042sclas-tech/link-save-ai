@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>LinkSafe AI - Backend API &amp; ML Unit Test Report - LinkSafe AI QA Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .stat { background: #f1f5f9; border-radius: 8px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #fff; position: sticky; top: 0; }
+    .status-passed { color: #15803d; font-weight: 700; }
+    .status-failed { color: #b91c1c; font-weight: 700; }
+    .status-blocked { color: #b45309; font-weight: 700; }
+    .status-not-executed, .status-skipped { color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>LinkSafe AI - Backend API &amp; ML Unit Test Report</h1>
+    <p><strong>Platform:</strong> PHP 8.2 REST API + MySQL + FastAPI Linear SVM ONNX | <strong>Environment:</strong> http://127.0.0.1:60495 | <strong>Duration:</strong> 3.02s | <strong>Generated:</strong> 2026-12-16T05:27:30+00:00</p>
+    <div class="grid">
+      <div class="stat"><span>Total</span><strong>4</strong></div>
+      <div class="stat"><span>Executed</span><strong>4</strong></div>
+      <div class="stat"><span>Passed</span><strong>0</strong></div>
+      <div class="stat"><span>Failed</span><strong>4</strong></div>
+      <div class="stat"><span>Blocked</span><strong>0</strong></div>
+      <div class="stat"><span>Not Executed</span><strong>0</strong></div>
+      <div class="stat"><span>Pass Rate</span><strong>0.0%</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Recommendations</h2>
+    <ul><li>No action required.</li></ul>
+  </div>
+  <div class="card">
+    <h2>Detailed Execution Results</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Module</th><th>Title</th><th>Mode</th><th>Status</th><th>Severity</th><th>Duration</th><th>Details / Error</th></tr></thead>
+      <tbody><tr><td><code>API-AUTO-01</code></td><td></td><td>api.tests.test_api_auth_otp</td><td>Automated</td><td class='status-failed'>Failed</td><td>High</td><td>0.0 ms</td><td>ImportError while importing test module &#x27;C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_api_auth_otp.py&#x27;.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(module_</td></tr>
+<tr><td><code>API-AUTO-02</code></td><td></td><td>api.tests.test_api_modules_crud_idor</td><td>Automated</td><td class='status-failed'>Failed</td><td>High</td><td>0.0 ms</td><td>ImportError while importing test module &#x27;C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_api_modules_crud_idor.py&#x27;.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_modul</td></tr>
+<tr><td><code>API-AUTO-03</code></td><td></td><td>api.tests.test_python_ml_unit</td><td>Automated</td><td class='status-failed'>Failed</td><td>High</td><td>0.0 ms</td><td>ImportError while importing test module &#x27;C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_python_ml_unit.py&#x27;.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(modul</td></tr>
+<tr><td><code>API-AUTO-04</code></td><td></td><td>api.tests.test_scans_message_and_outage</td><td>Automated</td><td class='status-failed'>Failed</td><td>High</td><td>0.0 ms</td><td>ImportError while importing test module &#x27;C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_scans_message_and_outage.py&#x27;.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_mo</td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>

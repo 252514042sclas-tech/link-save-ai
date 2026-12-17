@@ -6,6 +6,7 @@ on:
     paths:
       - 'web-app/**'
       - 'testing/website/**'
+      - 'testing/requirements.txt'
       - 'backend/php_api/**'
       - 'backend/database/**'
       - 'backend/main.py'
@@ -21,8 +22,8 @@ permissions:
   contents: read
 
 jobs:
-  playwright-website-e2e:
-    name: React Build, TypeCheck & Playwright E2E Suite
+  selenium-and-playwright-website-e2e:
+    name: React Build, TypeCheck, Selenium & Playwright E2E
     runs-on: ubuntu-latest
 
     services:
@@ -62,6 +63,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            testing/requirements.txt
 
       - name: Build production web-app bundle
         working-directory: web-app
@@ -69,12 +74,12 @@ jobs:
           npm ci
           npm run build
 
-      - name: Install Website QA suite & Chromium
+      - name: Install Website Playwright & Selenium Chromium Dependencies
         working-directory: testing/website
         run: |
           npm ci
           npm run typecheck
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox
 
       - name: Start MySQL schema, FastAPI ONNX, PHP REST API & Vite
         run: |
@@ -82,7 +87,7 @@ jobs:
           mysql -h 127.0.0.1 -u root -p"$DB_PASS" linksafe_ai < backend/database/schema.sql
           DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
             php -r "require 'backend/php_api/config/database.php'; require 'backend/php_api/utils/PasswordResetHelper.php'; PasswordResetHelper::ensureSchema(Database::getConnection());"
-          python -m pip install -r backend/requirements.txt
+          python -m pip install -r backend/requirements.txt -r testing/requirements.txt
           nohup uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 > /tmp/fastapi.log 2>&1 &
           PHP_CLI_SERVER_WORKERS=4 DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=linksafe_ai DB_USER=root DB_PASS="$DB_PASS" \
             nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
@@ -96,12 +101,23 @@ jobs:
             sleep 2
           done
           if [ "$READY" -ne 1 ]; then
-            echo "Services failed readiness check"
             cat /tmp/fastapi.log || true
             cat /tmp/php.log || true
             cat /tmp/vite.log || true
             exit 1
           fi
+
+      - name: Run Selenium WebDriver Chrome E2E Suite (Desktop 1440x900 + Mobile 390x844 + Console/A11y)
+        env:
+          LINKSAFE_WEB_BASE_URL: http://127.0.0.1:5173
+          LINKSAFE_API_BASE_URL: http://127.0.0.1:8080
+          SELENIUM_HEADLESS: '1'
+        run: |
+          mkdir -p testing/website/reports
+          pytest testing/website/selenium/test_selenium_e2e.py \
+            --junitxml=testing/website/reports/selenium-junit.xml \
+            --html=testing/website/reports/selenium-report.html \
+            --self-contained-html -v
 
       - name: Run Playwright Website E2E Suite
         working-directory: testing/website
@@ -113,13 +129,21 @@ jobs:
           LINKSAFE_TEST_PASSWORD: ${{ secrets.LINKSAFE_TEST_PASSWORD || '' }}
         run: npx playwright test --project=chromium-desktop
 
-      - name: Summarize Playwright Results
+      - name: Run Cross-Browser Headless Firefox Smoke Suite (WEB-284)
+        working-directory: testing/website
+        env:
+          LINKSAFE_WEB_BASE_URL: http://127.0.0.1:5173
+          LINKSAFE_API_BASE_URL: http://127.0.0.1:8080
+        run: node firefox_smoke.mjs
+
+      - name: Summarize Website Selenium & Playwright Results
         if: always()
         run: |
-          echo "### LinkSafe AI Website Playwright Summary" >> "$GITHUB_STEP_SUMMARY"
-          python -c "import json,pathlib; p=pathlib.Path('testing/website/reports/website-results.json'); d=json.loads(p.read_text()) if p.exists() else {}; st=d.get('stats',{}); print(f'- Expected: {st.get(\"expected\",0)} | Unexpected/Failed: {st.get(\"unexpected\",0)} | Skipped: {st.get(\"skipped\",0)} | Flaky: {st.get(\"flaky\",0)}')" >> "$GITHUB_STEP_SUMMARY"
+          echo "### LinkSafe AI Website QA Summary" >> "$GITHUB_STEP_SUMMARY"
+          python -c "import xml.etree.ElementTree as ET, pathlib; p=pathlib.Path('testing/website/reports/selenium-junit.xml'); s=ET.parse(p).getroot().find('.//testsuite').attrib if p.exists() else {}; print(f'- Selenium Chrome E2E: Tests={s.get(\"tests\",0)} | Failures={s.get(\"failures\",0)} | Errors={s.get(\"errors\",0)}')" >> "$GITHUB_STEP_SUMMARY"
+          python -c "import json,pathlib; p=pathlib.Path('testing/website/reports/website-results.json'); d=json.loads(p.read_text()) if p.exists() else {}; st=d.get('stats',{}); print(f'- Playwright Chromium E2E: Expected={st.get(\"expected\",0)} | Unexpected={st.get(\"unexpected\",0)} | Skipped={st.get(\"skipped\",0)}')" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Playwright Reports & Failure Screenshots
+      - name: Upload Selenium & Playwright Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:

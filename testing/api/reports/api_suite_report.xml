@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="LinkSafe AI - Backend API &amp; ML Unit Test Report" tests="4" failures="4" skipped="0" time="3.023" timestamp="2026-12-16T05:27:27+00:00"><testcase classname="PHP 8.2 REST API + MySQL + FastAPI Linear SVM ONNX." name="API-AUTO-01 - api.tests.test_api_auth_otp" time="0.000"><failure message="collection failure">ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_api_auth_otp.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(module_</failure></testcase><testcase classname="PHP 8.2 REST API + MySQL + FastAPI Linear SVM ONNX." name="API-AUTO-02 - api.tests.test_api_modules_crud_idor" time="0.000"><failure message="collection failure">ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_api_modules_crud_idor.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_modul</failure></testcase><testcase classname="PHP 8.2 REST API + MySQL + FastAPI Linear SVM ONNX." name="API-AUTO-03 - api.tests.test_python_ml_unit" time="0.000"><failure message="collection failure">ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_python_ml_unit.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(modul</failure></testcase><testcase classname="PHP 8.2 REST API + MySQL + FastAPI Linear SVM ONNX." name="API-AUTO-04 - api.tests.test_scans_message_and_outage" time="0.000"><failure message="collection failure">ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_scans_message_and_outage.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_mo</failure></testcase></testsuite>

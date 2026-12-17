@@ -9,6 +9,7 @@ import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.example.linksaveai.data.CapturedLinkItem
 import com.example.linksaveai.data.CapturedLinkStorage
 import com.example.linksaveai.data.LinkItem
@@ -126,11 +127,12 @@ class LinkSafeNotificationService : NotificationListenerService() {
 
         val filter = IntentFilter(ACTION_TEST_NOTIFICATION)
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(testReceiver, filter, Context.RECEIVER_EXPORTED)
-            } else {
-                registerReceiver(testReceiver, filter)
-            }
+            ContextCompat.registerReceiver(
+                this,
+                testReceiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED
+            )
         } catch (e: Exception) {
             Log.w(TAG, "Could not register test receiver: ${e.message}")
         }

@@ -1,0 +1,73 @@
+{
+  "suite_name": "LinkSafe AI - Backend API & ML Unit Test Report",
+  "platform": "PHP 8.2 REST API + MySQL + FastAPI Linear SVM ONNX",
+  "environment": "http://127.0.0.1:60495",
+  "started_at": "2026-12-16T05:27:27+00:00",
+  "finished_at": "2026-12-16T05:27:30+00:00",
+  "duration_seconds": 3.023,
+  "summary": {
+    "total": 4,
+    "executed": 4,
+    "passed": 0,
+    "failed": 4,
+    "blocked": 0,
+    "not_executed": 0,
+    "pass_percentage": 0.0
+  },
+  "metadata": {},
+  "recommendations": [],
+  "results": [
+    {
+      "test_id": "API-AUTO-01",
+      "title": "api.tests.test_api_auth_otp",
+      "module": "",
+      "status": "Failed",
+      "duration_ms": 0.0,
+      "execution_mode": "Automated",
+      "details": "ImportError while importing test module 'C:\\Users\\SCAD LAB\\AndroidStudioProjects\\linksaveai\\testing\\api\\tests\\test_api_auth_otp.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n.venv\\Lib\\site-packages\\_pytest\\python.py:528: in importtestmodule\n    mod = import_path(\n.venv\\Lib\\site-packages\\_pytest\\pathlib.py:640: in import_path\n    importlib.import_module(module_",
+      "error_message": "collection failure",
+      "evidence": "api-report.html",
+      "severity": "High",
+      "metrics": {}
+    },
+    {
+      "test_id": "API-AUTO-02",
+      "title": "api.tests.test_api_modules_crud_idor",
+      "module": "",
+      "status": "Failed",
+      "duration_ms": 0.0,
+      "execution_mode": "Automated",
+      "details": "ImportError while importing test module 'C:\\Users\\SCAD LAB\\AndroidStudioProjects\\linksaveai\\testing\\api\\tests\\test_api_modules_crud_idor.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n.venv\\Lib\\site-packages\\_pytest\\python.py:528: in importtestmodule\n    mod = import_path(\n.venv\\Lib\\site-packages\\_pytest\\pathlib.py:640: in import_path\n    importlib.import_modul",
+      "error_message": "collection failure",
+      "evidence": "api-report.html",
+      "severity": "High",
+      "metrics": {}
+    },
+    {
+      "test_id": "API-AUTO-03",
+      "title": "api.tests.test_python_ml_unit",
+      "module": "",
+      "status": "Failed",
+      "duration_ms": 0.0,
+      "execution_mode": "Automated",
+      "details": "ImportError while importing test module 'C:\\Users\\SCAD LAB\\AndroidStudioProjects\\linksaveai\\testing\\api\\tests\\test_python_ml_unit.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n.venv\\Lib\\site-packages\\_pytest\\python.py:528: in importtestmodule\n    mod = import_path(\n.venv\\Lib\\site-packages\\_pytest\\pathlib.py:640: in import_path\n    importlib.import_module(modul",
+      "error_message": "collection failure",
+      "evidence": "api-report.html",
+      "severity": "High",
+      "metrics": {}
+    },
+    {
+      "test_id": "API-AUTO-04",
+      "title": "api.tests.test_scans_message_and_outage",
+      "module": "",
+      "status": "Failed",
+      "duration_ms": 0.0,
+      "execution_mode": "Automated",
+      "details": "ImportError while importing test module 'C:\\Users\\SCAD LAB\\AndroidStudioProjects\\linksaveai\\testing\\api\\tests\\test_scans_message_and_outage.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n.venv\\Lib\\site-packages\\_pytest\\python.py:528: in importtestmodule\n    mod = import_path(\n.venv\\Lib\\site-packages\\_pytest\\pathlib.py:640: in import_path\n    importlib.import_mo",
+      "error_message": "collection failure",
+      "evidence": "api-report.html",
+      "severity": "High",
+      "metrics": {}
+    }
+  ]
+}

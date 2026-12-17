@@ -6,6 +6,7 @@ on:
     paths:
       - 'testing/performance/**'
       - 'backend/**'
+      - 'web-app/**'
       - '.github/workflows/performance-testing.yml'
   pull_request:
     branches: [ main ]
@@ -24,7 +25,7 @@ on:
           - '5'
           - '10'
       run_k6_profile:
-        description: 'Also run k6 staged load script against CI backend'
+        description: 'Also run k6 staged load script against CI backend & Web SPA'
         required: false
         default: 'true'
         type: choice
@@ -37,7 +38,7 @@ permissions:
 
 jobs:
   controlled-performance-benchmark:
-    name: Controlled API, ONNX ML & Asset Performance Suite
+    name: Controlled k6 Load, API Latency & Asset Performance Suite
     runs-on: ubuntu-latest
 
     services:
@@ -76,11 +77,12 @@ jobs:
             backend/requirements.txt
             testing/requirements.txt
 
-      - name: Build production web assets for bundle budget inspection
+      - name: Build production web assets & start preview SPA server
         working-directory: web-app
         run: |
           npm ci
-          npm run build
+          VITE_API_BASE_URL=http://127.0.0.1:8080 npm run build
+          nohup npm run preview -- --host 127.0.0.1 --port 5173 > /tmp/vite-preview.log 2>&1 &
 
       - name: Start MySQL schema, FastAPI ONNX & PHP API
         run: |
@@ -94,16 +96,16 @@ jobs:
             nohup php -S 127.0.0.1:8080 -t backend/php_api backend/php_api/index.php > /tmp/php.log 2>&1 &
           READY=0
           for i in $(seq 1 25); do
-            if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:8080/api/faqs >/dev/null; then
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:8080/api/faqs >/dev/null && curl -fsS http://127.0.0.1:5173 >/dev/null; then
               READY=1
               break
             fi
             sleep 2
           done
           if [ "$READY" -ne 1 ]; then
-            echo "FastAPI/PHP failed readiness check"
             cat /tmp/fastapi.log || true
             cat /tmp/php.log || true
+            cat /tmp/vite-preview.log || true
             exit 1
           fi
 
@@ -114,23 +116,26 @@ jobs:
           PERF_MAX_VUS: ${{ github.event.inputs.max_vus || '3' }}
         run: python testing/performance/scripts/run_performance_suite.py
 
-      - name: Install & Run k6 Staged Profile (Manual Dispatch)
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_k6_profile != 'false'
+      - name: Install k6 Load Tool
+        if: github.event.inputs.run_k6_profile != 'false'
         uses: grafana/setup-k6-action@v1
-      - name: Execute k6 scenario
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_k6_profile != 'false'
+
+      - name: Execute k6 Staged Load Test (API + Auth + ONNX + Web SPA)
+        if: github.event.inputs.run_k6_profile != 'false'
         run: |
-          k6 run -e API_BASE=http://127.0.0.1:8080 -e ML_BASE=http://127.0.0.1:8000 \
+          mkdir -p testing/performance/reports
+          k6 run -e API_BASE=http://127.0.0.1:8080 -e ML_BASE=http://127.0.0.1:8000 -e WEB_BASE=http://127.0.0.1:5173 \
             --summary-export=testing/performance/reports/k6-summary.json \
             testing/performance/scenarios/k6_api_load.js
 
       - name: Write Performance Summary
         if: always()
         run: |
-          echo "### LinkSafe AI Controlled Performance Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "### LinkSafe AI k6 & Performance Benchmark Report" >> "$GITHUB_STEP_SUMMARY"
           python -c "import json,pathlib; p=pathlib.Path('testing/performance/reports/performance_report.json'); d=json.loads(p.read_text()) if p.exists() else {}; [print(f'- **{r[\"test_id\"]}** ({r[\"status\"]}): {r[\"details\"]}') for r in d.get('results',[])]" >> "$GITHUB_STEP_SUMMARY"
+          python -c "import json,pathlib; p=pathlib.Path('testing/performance/reports/k6-summary.json'); kd=json.loads(p.read_text()) if p.exists() else {}; m=kd.get('metrics',{}); d=m.get('http_req_duration',{}).get('values',{}); f=m.get('http_req_failed',{}).get('values',{}); print(f'- **k6 Summary**: p95={d.get(\"p(95)\",\"?\")}ms | avg={d.get(\"avg\",\"?\")}ms | err_rate={f.get(\"rate\",\"?\")}')" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Performance Reports
+      - name: Upload Performance & k6 Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:

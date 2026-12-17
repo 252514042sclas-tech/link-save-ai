@@ -121,8 +121,8 @@ jobs:
         run: |
           python testing/mobile/run_mobile_tests.py
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build Debug APK & Run Android Lint
+        run: ./gradlew assembleDebug lintDebug --no-daemon
 
       - name: Write GitHub Step Summary
         if: always()
@@ -138,6 +138,7 @@ jobs:
           path: |
             testing/mobile/reports/
             app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html
             app/build/outputs/apk/debug/app-debug.apk
 
   android-appium-emulator-e2e:

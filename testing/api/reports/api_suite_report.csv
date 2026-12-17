@@ -1,0 +1,29 @@
+Test ID,Title,Module,Execution Mode,Status,Severity,Duration (ms),Details,Error Message,Evidence
+API-AUTO-01,api.tests.test_api_auth_otp,,Automated,Failed,High,0.0,"ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_api_auth_otp.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(module_",collection failure,api-report.html
+API-AUTO-02,api.tests.test_api_modules_crud_idor,,Automated,Failed,High,0.0,"ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_api_modules_crud_idor.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_modul",collection failure,api-report.html
+API-AUTO-03,api.tests.test_python_ml_unit,,Automated,Failed,High,0.0,"ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_python_ml_unit.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(modul",collection failure,api-report.html
+API-AUTO-04,api.tests.test_scans_message_and_outage,,Automated,Failed,High,0.0,"ImportError while importing test module 'C:\Users\SCAD LAB\AndroidStudioProjects\linksaveai\testing\api\tests\test_scans_message_and_outage.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_mo",collection failure,api-report.html

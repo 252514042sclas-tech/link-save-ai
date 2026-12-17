@@ -1,0 +1,2406 @@
+{
+  "generated_at": "2026-12-17T04:01:09+00:00",
+  "duration_seconds": 54.16,
+  "cases": {
+    "WEB-001": {
+      "test_id": "WEB-001",
+      "status": "Failed",
+      "actual_result": "Root redirected to /login cleanly with 2 SEVERE errors",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "[{'level': 'SEVERE', 'message': 'http://127.0.0.1:5173/favicon.ico - Failed to load resource: the server responded with a status of 404 (Not Found)', 'source': 'network', 'timestamp': 1797480017403}, {'level': 'SEVERE', 'message': 'http://127.0.0.1:5173/favicon.ico - Failed to load resource: the server responded with a status of 404 (Not Found)', 'source': 'network', 'timestamp': 1797480017406}]",
+      "duration_ms": 482.44
+    },
+    "WEB-002": {
+      "test_id": "WEB-002",
+      "status": "Passed",
+      "actual_result": "ProtectedRoute redirected unauthenticated /dashboard -> /login",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 129.0
+    },
+    "WEB-003": {
+      "test_id": "WEB-003",
+      "status": "Passed",
+      "actual_result": "Verified all 14/14 protected routes redirect unauthenticated users to /login",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 966.97
+    },
+    "WEB-004": {
+      "test_id": "WEB-004",
+      "status": "Passed",
+      "actual_result": "GuestOnlyRoute redirected logged-in /login -> /dashboard",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 558.47
+    },
+    "WEB-005": {
+      "test_id": "WEB-005",
+      "status": "Passed",
+      "actual_result": "GuestOnlyRoute redirected logged-in /register -> /dashboard",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 550.18
+    },
+    "WEB-006": {
+      "test_id": "WEB-006",
+      "status": "Passed",
+      "actual_result": "Catch-all route resolved cleanly to /dashboard",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 49.56
+    },
+    "WEB-007": {
+      "test_id": "WEB-007",
+      "status": "Failed",
+      "actual_result": "Page title='LinkSafe AI \u2014 Security Operations & URL Intelligence', /favicon.ico -> HTTP 404",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "Missing favicon.ico (404)",
+      "duration_ms": 9.43
+    },
+    "WEB-008": {
+      "test_id": "WEB-008",
+      "status": "Passed",
+      "actual_result": "Same-origin Vite proxy forwarded /linksafe_api/api/faqs -> HTTP 200",
+      "evidence_reference": "Vite /linksafe_api proxy",
+      "remarks": "",
+      "duration_ms": 28.94
+    },
+    "WEB-009": {
+      "test_id": "WEB-009",
+      "status": "Passed",
+      "actual_result": "Deep link /scans/1143 preserved & loaded scan details",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 62.51
+    },
+    "WEB-010": {
+      "test_id": "WEB-010",
+      "status": "Passed",
+      "actual_result": "Hard reload kept authenticated /scanner active",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 616.74
+    },
+    "WEB-011": {
+      "test_id": "WEB-011",
+      "status": "Passed",
+      "actual_result": "Browser Back navigated cleanly History -> Scanner",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 57.38
+    },
+    "WEB-012": {
+      "test_id": "WEB-012",
+      "status": "Passed",
+      "actual_result": "Stale forged localStorage token triggered 401 -> cleared & routed /login",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 556.96
+    },
+    "WEB-013": {
+      "test_id": "WEB-013",
+      "status": "Passed",
+      "actual_result": "Invalid 401 kept email field intact without crash",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 733.8
+    },
+    "WEB-014": {
+      "test_id": "WEB-014",
+      "status": "Passed",
+      "actual_result": "web-app/dist production Vite build present cleanly",
+      "evidence_reference": "web-app dist check",
+      "remarks": "",
+      "duration_ms": 1.5
+    },
+    "WEB-015": {
+      "test_id": "WEB-015",
+      "status": "Passed",
+      "actual_result": "Direct /verify-otp without recovery email state redirected safely to /forgot-password",
+      "evidence_reference": "Selenium Chrome",
+      "remarks": "",
+      "duration_ms": 53.91
+    },
+    "WEB-017": {
+      "test_id": "WEB-017",
+      "status": "Passed",
+      "actual_result": "Empty Full Name blocked registration submit",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-018": {
+      "test_id": "WEB-018",
+      "status": "Passed",
+      "actual_result": "Malformed email validation blocked submit",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-019": {
+      "test_id": "WEB-019",
+      "status": "Passed",
+      "actual_result": "Live Register form rejected <8 chars",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-020": {
+      "test_id": "WEB-020",
+      "status": "Passed",
+      "actual_result": "Live Register form rejected missing upper",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-021": {
+      "test_id": "WEB-021",
+      "status": "Passed",
+      "actual_result": "Live Register form rejected missing lower",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-022": {
+      "test_id": "WEB-022",
+      "status": "Passed",
+      "actual_result": "Live Register form rejected missing digit",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-023": {
+      "test_id": "WEB-023",
+      "status": "Passed",
+      "actual_result": "Live Register form rejected missing special",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-024": {
+      "test_id": "WEB-024",
+      "status": "Passed",
+      "actual_result": "Mismatched confirm password caught cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-026": {
+      "test_id": "WEB-026",
+      "status": "Passed",
+      "actual_result": "Password visibility toggle clicked cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-025": {
+      "test_id": "WEB-025",
+      "status": "Passed",
+      "actual_result": "Duplicate registration displayed 409 conflict banner cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-016": {
+      "test_id": "WEB-016",
+      "status": "Passed",
+      "actual_result": "Valid UI account registration created user & navigated to /dashboard",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "WEB-027": {
+      "test_id": "WEB-027",
+      "status": "Passed",
+      "actual_result": "Submit spinner/disable guard handled single account creation",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-029": {
+      "test_id": "WEB-029",
+      "status": "Passed",
+      "actual_result": "UTF-8 apostrophe/accent name persisted & rendered on UI",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-033": {
+      "test_id": "WEB-033",
+      "status": "Passed",
+      "actual_result": "Email whitespace trimmed automatically before account creation",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-028": {
+      "test_id": "WEB-028",
+      "status": "Passed",
+      "actual_result": "Android API login parity -> HTTP 200",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-035": {
+      "test_id": "WEB-035",
+      "status": "Passed",
+      "actual_result": "Register layout centered with zero horizontal scroll overflow",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-030": {
+      "test_id": "WEB-030",
+      "status": "Passed",
+      "actual_result": "Footer 'Sign In' link routed cleanly to /login",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-034": {
+      "test_id": "WEB-034",
+      "status": "Passed",
+      "actual_result": "SQLi payload in registration Name parameterized cleanly -> HTTP 201",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-040": {
+      "test_id": "WEB-040",
+      "status": "Passed",
+      "actual_result": "Empty login blocked submit cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-037": {
+      "test_id": "WEB-037",
+      "status": "Passed",
+      "actual_result": "Wrong password showed inline error alert on /login",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-038": {
+      "test_id": "WEB-038",
+      "status": "Passed",
+      "actual_result": "Unknown email showed identical anti-enumeration error message",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-039": {
+      "test_id": "WEB-039",
+      "status": "Passed",
+      "actual_result": "Eye icon aria-label toggled 'Show password' -> 'Hide password'",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-044": {
+      "test_id": "WEB-044",
+      "status": "Passed",
+      "actual_result": "Forgot Password link verified",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "WEB-045": {
+      "test_id": "WEB-045",
+      "status": "Passed",
+      "actual_result": "Create Account link verified",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "WEB-036": {
+      "test_id": "WEB-036",
+      "status": "Passed",
+      "actual_result": "Valid sign-in redirected to /dashboard & persisted token",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-041": {
+      "test_id": "WEB-041",
+      "status": "Passed",
+      "actual_result": "Uppercase email login normalized & succeeded cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-050": {
+      "test_id": "WEB-050",
+      "status": "Passed",
+      "actual_result": "Keyboard Enter completed sign-in flow",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-051": {
+      "test_id": "WEB-051",
+      "status": "Passed",
+      "actual_result": "Sidebar/Header displayed authenticated user view",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-052": {
+      "test_id": "WEB-052",
+      "status": "Passed",
+      "actual_result": "Verified plaintext password absent from localStorage & sessionStorage",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-055": {
+      "test_id": "WEB-055",
+      "status": "Passed",
+      "actual_result": "Shared API-created user authenticated on Web UI seamlessly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-042": {
+      "test_id": "WEB-042",
+      "status": "Passed",
+      "actual_result": "Website logout cleared browser storage & returned /login",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-043": {
+      "test_id": "WEB-043",
+      "status": "Passed",
+      "actual_result": "Android Bearer token preserved on Web logout -> 200",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-047": {
+      "test_id": "WEB-047",
+      "status": "Passed",
+      "actual_result": "Revoked web token rejected post-logout -> HTTP 401",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-056": {
+      "test_id": "WEB-056",
+      "status": "Passed",
+      "actual_result": "Empty Forgot Password blocked submit cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-057": {
+      "test_id": "WEB-057",
+      "status": "Passed",
+      "actual_result": "Forgot Password routed cleanly to /verify-otp",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-058": {
+      "test_id": "WEB-058",
+      "status": "Passed",
+      "actual_result": "Anti-enumeration parity verified for Forgot Password confirmation",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-059": {
+      "test_id": "WEB-059",
+      "status": "Passed",
+      "actual_result": "Rendered 6/6 OTP digit inputs + 60s countdown",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-071": {
+      "test_id": "WEB-071",
+      "status": "Passed",
+      "actual_result": "Non-numeric chars rejected in OTP digit box",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-060": {
+      "test_id": "WEB-060",
+      "status": "Passed",
+      "actual_result": "Auto-populated 6 digit boxes: '123456'",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-062": {
+      "test_id": "WEB-062",
+      "status": "Passed",
+      "actual_result": "Wrong 6-digit OTP displayed remaining attempts error cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-075": {
+      "test_id": "WEB-075",
+      "status": "Passed",
+      "actual_result": "OTP 6-digit boxes fit 375px viewport with zero horizontal overflow",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-073": {
+      "test_id": "WEB-073",
+      "status": "Passed",
+      "actual_result": "Back navigation link present on /verify-otp",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "WEB-061": {
+      "test_id": "WEB-061",
+      "status": "Passed",
+      "actual_result": "Valid 6-digit OTP verified & navigated to /reset-password",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-065": {
+      "test_id": "WEB-065",
+      "status": "Passed",
+      "actual_result": "No manual Reset Token input on ResetPasswordPage",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-066": {
+      "test_id": "WEB-066",
+      "status": "Passed",
+      "actual_result": "5-rule password policy & confirmation validated cleanly on ResetPasswordPage",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-067": {
+      "test_id": "WEB-067",
+      "status": "Passed",
+      "actual_result": "Post-reset login succeeded & old password rejected",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-063": {
+      "test_id": "WEB-063",
+      "status": "Passed",
+      "actual_result": "5 wrong OTPs locked verification ([400, 400, 400, 400, 400, 400])",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-068": {
+      "test_id": "WEB-068",
+      "status": "Passed",
+      "actual_result": "OTP 10m TTL enforced in PasswordResetHelper",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "WEB-069": {
+      "test_id": "WEB-069",
+      "status": "Passed",
+      "actual_result": "Reset grant expiry enforced cleanly in PasswordResetHelper",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "WEB-083": {
+      "test_id": "WEB-083",
+      "status": "Passed",
+      "actual_result": "Fresh zero-scan user Dashboard returned total_scans=0",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-076": {
+      "test_id": "WEB-076",
+      "status": "Passed",
+      "actual_result": "Dashboard KPIs matched /api/dashboard (total=1)",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-077": {
+      "test_id": "WEB-077",
+      "status": "Passed",
+      "actual_result": "Recent Scan Activity displayed scanned URL cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-078": {
+      "test_id": "WEB-078",
+      "status": "Passed",
+      "actual_result": "Clicked Recent Scan row -> navigated to /scans/{id}",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-080": {
+      "test_id": "WEB-080",
+      "status": "Passed",
+      "actual_result": "Scan Now CTA present on Dashboard",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-081": {
+      "test_id": "WEB-081",
+      "status": "Passed",
+      "actual_result": "Incoming Links summary present on Dashboard",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-082": {
+      "test_id": "WEB-082",
+      "status": "Passed",
+      "actual_result": "Security Tips navigation present on Dashboard",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-084": {
+      "test_id": "WEB-084",
+      "status": "Passed",
+      "actual_result": "Android API scan immediately reflected on Web Dashboard after refresh",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-087": {
+      "test_id": "WEB-087",
+      "status": "Passed",
+      "actual_result": "ONNX / Intel backend status reflected via /api/intel/status",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-095": {
+      "test_id": "WEB-095",
+      "status": "Passed",
+      "actual_result": "Unverified links separated in /api/dashboard & /api/scans",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-097": {
+      "test_id": "WEB-097",
+      "status": "Passed",
+      "actual_result": "Weekly Report CTA routes directly to /weekly-report",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 4.0
+    },
+    "WEB-101": {
+      "test_id": "WEB-101",
+      "status": "Passed",
+      "actual_result": "Single HTTPS URL auto-detected as Single URL Scan mode",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-102": {
+      "test_id": "WEB-102",
+      "status": "Passed",
+      "actual_result": "UI Scan https://github.com -> Safe verdict with transparent indicators",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "WEB-103": {
+      "test_id": "WEB-103",
+      "status": "Passed",
+      "actual_result": "UI Scan phishing .xyz URL -> Suspicious with ONNX + XAI reasons",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "WEB-117": {
+      "test_id": "WEB-117",
+      "status": "Passed",
+      "actual_result": "Source selector attached 'WhatsApp' cleanly to scan record",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-144": {
+      "test_id": "WEB-144",
+      "status": "Passed",
+      "actual_result": "Source channel choice preserved cleanly across session scans",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-106": {
+      "test_id": "WEB-106",
+      "status": "Passed",
+      "actual_result": "UI Scan example.com clearly showed Demonstration Domain / Unable to Verify (not Verified Safe)",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "WEB-107": {
+      "test_id": "WEB-107",
+      "status": "Passed",
+      "actual_result": "UI Scan .onion v3 used offline analyzer without Tor egress",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "WEB-104": {
+      "test_id": "WEB-104",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'http://free-prize-win.xyz/claim-bonus?account' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 52.3
+    },
+    "WEB-105": {
+      "test_id": "WEB-105",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'stackoverflow.com/questions' -> Safe (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 107.12
+    },
+    "WEB-108": {
+      "test_id": "WEB-108",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'ftp://example.org/file.zip' -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 14.3
+    },
+    "WEB-109": {
+      "test_id": "WEB-109",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'http://127.0.0.1:8000/predict' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 35.92
+    },
+    "WEB-110": {
+      "test_id": "WEB-110",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'http://169.254.169.254/latest/meta-data/' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 19.83
+    },
+    "WEB-111": {
+      "test_id": "WEB-111",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'http://203.0.113.45/secure-bank/login' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 34.23
+    },
+    "WEB-112": {
+      "test_id": "WEB-112",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://google.com@bad-site.xyz' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 27.41
+    },
+    "WEB-113": {
+      "test_id": "WEB-113",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://tinyurl.com/demo-safe-test' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 198.78
+    },
+    "WEB-129": {
+      "test_id": "WEB-129",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://example.org/?q=' OR 1=1--' -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 41.53
+    },
+    "WEB-130": {
+      "test_id": "WEB-130",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://example.org/?q=<script>alert(1)</scri' -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 21.99
+    },
+    "WEB-131": {
+      "test_id": "WEB-131",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://secure.paypal.com.verify-account.club' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 83.07
+    },
+    "WEB-132": {
+      "test_id": "WEB-132",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://xn--pypal-4ve.com/login' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 27.35
+    },
+    "WEB-136": {
+      "test_id": "WEB-136",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'HTTPS://GITHUB.COM//user' -> Safe (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 26.12
+    },
+    "WEB-137": {
+      "test_id": "WEB-137",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://example.org/hello%20world' -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 41.07
+    },
+    "WEB-138": {
+      "test_id": "WEB-138",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://example.org:8443/path' -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 26.35
+    },
+    "WEB-140": {
+      "test_id": "WEB-140",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'http://bank-login-check.xyz/signin' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 131.0
+    },
+    "WEB-143": {
+      "test_id": "WEB-143",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://google.com%40evil.xyz/login' -> Suspicious (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 46.8
+    },
+    "WEB-145": {
+      "test_id": "WEB-145",
+      "status": "Passed",
+      "actual_result": "POST /api/scans 'https://example.org/segment/segment/segment/s' -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Selenium + PHP/ONNX Scan Matrix",
+      "remarks": "",
+      "duration_ms": 22.54
+    },
+    "WEB-114": {
+      "test_id": "WEB-114",
+      "status": "Passed",
+      "actual_result": "Quick sample chip populated scanner textarea cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-116": {
+      "test_id": "WEB-116",
+      "status": "Passed",
+      "actual_result": "Clear button reset textarea cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-118": {
+      "test_id": "WEB-118",
+      "status": "Passed",
+      "actual_result": "Empty input blocked Scan API submission cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-120": {
+      "test_id": "WEB-120",
+      "status": "Passed",
+      "actual_result": "/api/intel/status verified for ONNX status badge",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-126": {
+      "test_id": "WEB-126",
+      "status": "Passed",
+      "actual_result": "Trailing comma normalization -> HTTP 201",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-127": {
+      "test_id": "WEB-127",
+      "status": "Passed",
+      "actual_result": "http://localhosttest handled cleanly HTTP 201",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-128": {
+      "test_id": "WEB-128",
+      "status": "Failed",
+      "actual_result": ">2048-char URL returned HTTP 500",
+      "evidence_reference": "PHP /api/scans",
+      "remarks": "DEF-MOB-01: SQLSTATE[22001] HTTP 500 on >2048-char URL",
+      "duration_ms": 8.0
+    },
+    "WEB-133": {
+      "test_id": "WEB-133",
+      "status": "Passed",
+      "actual_result": "Verified zero clickable unsafe <a href> links (0)",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 4.0
+    },
+    "WEB-135": {
+      "test_id": "WEB-135",
+      "status": "Passed",
+      "actual_result": "Web (Safe) vs Android (Safe) identical ONNX verdict",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-142": {
+      "test_id": "WEB-142",
+      "status": "Passed",
+      "actual_result": "Repeated identical scans created clean chronological verdicts",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-146": {
+      "test_id": "WEB-146",
+      "status": "Passed",
+      "actual_result": "Multi-word message auto-switched mode to Message Scanner",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-147": {
+      "test_id": "WEB-147",
+      "status": "Passed",
+      "actual_result": "TEST A (Web): Normal college message -> Low Risk & 0 wording alerts",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-148": {
+      "test_id": "WEB-148",
+      "status": "Passed",
+      "actual_result": "TEST B (Web): Urgency wording + example.com -> Overall Suspicious + Demo URL warning",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "WEB-160": {
+      "test_id": "WEB-160",
+      "status": "Passed",
+      "actual_result": "Combined assessment explanation states wording overrides low-risk URL ML score",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-149": {
+      "test_id": "WEB-149",
+      "status": "Passed",
+      "actual_result": "TEST C (Web): Prize scam without URL flagged wording indicators cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-150": {
+      "test_id": "WEB-150",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Unable to Verify'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 32.08
+    },
+    "WEB-151": {
+      "test_id": "WEB-151",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Suspicious'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 30.98
+    },
+    "WEB-152": {
+      "test_id": "WEB-152",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Suspicious'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 51.7
+    },
+    "WEB-153": {
+      "test_id": "WEB-153",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Unable to Verify'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 28.97
+    },
+    "WEB-154": {
+      "test_id": "WEB-154",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Suspicious'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 49.08
+    },
+    "WEB-155": {
+      "test_id": "WEB-155",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Suspicious'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 48.02
+    },
+    "WEB-161": {
+      "test_id": "WEB-161",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Suspicious'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 56.3
+    },
+    "WEB-162": {
+      "test_id": "WEB-162",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Unable to Verify'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 22.34
+    },
+    "WEB-164": {
+      "test_id": "WEB-164",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Low Risk'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 50.13
+    },
+    "WEB-165": {
+      "test_id": "WEB-165",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> overall='Suspicious'",
+      "evidence_reference": "Selenium + /api/scans/message",
+      "remarks": "",
+      "duration_ms": 70.22
+    },
+    "WEB-156": {
+      "test_id": "WEB-156",
+      "status": "Passed",
+      "actual_result": "Complete SMS text omitted strictly from scans DB table",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-157": {
+      "test_id": "WEB-157",
+      "status": "Passed",
+      "actual_result": ">5000-char SMS rejected HTTP 400",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-158": {
+      "test_id": "WEB-158",
+      "status": "Passed",
+      "actual_result": "Analyzed 10 URLs within timeout -> HTTP 200",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-166": {
+      "test_id": "WEB-166",
+      "status": "Passed",
+      "actual_result": "save_url_scans=false omitted scan from DB cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-167": {
+      "test_id": "WEB-167",
+      "status": "Passed",
+      "actual_result": "Whitespace message -> HTTP 400",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-168": {
+      "test_id": "WEB-168",
+      "status": "Passed",
+      "actual_result": "Multi-line WhatsApp timestamp format extracted URL accurately",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-169": {
+      "test_id": "WEB-169",
+      "status": "Passed",
+      "actual_result": "XSS payload in SMS message neutralized safely",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-171": {
+      "test_id": "WEB-171",
+      "status": "Passed",
+      "actual_result": "IncomingLinksPage displayed URL, WhatsApp badge, status & actions",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-172": {
+      "test_id": "WEB-172",
+      "status": "Passed",
+      "actual_result": "Clicked Scan on Pending incoming link -> scanned via Linear SVM ONNX",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-180": {
+      "test_id": "WEB-180",
+      "status": "Passed",
+      "actual_result": "Incoming link SSRF loopback blocked HTTP 400",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-191": {
+      "test_id": "WEB-191",
+      "status": "Passed",
+      "actual_result": "HistoryPage rendered chronological user scans cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-216": {
+      "test_id": "WEB-216",
+      "status": "Passed",
+      "actual_result": "SavedLinksPage displayed bookmarked scan with custom title & category",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-241": {
+      "test_id": "WEB-241",
+      "status": "Failed",
+      "actual_result": "IDOR DELETE /api/saved/1143 as wrong user returned HTTP 200 (expected 403/404)",
+      "evidence_reference": "PHP /api/saved/{id}",
+      "remarks": "DEF-SEC-01: Returns HTTP 200 instead of 403/404 on unowned rowCount=0",
+      "duration_ms": 8.0
+    },
+    "WEB-222": {
+      "test_id": "WEB-222",
+      "status": "Passed",
+      "actual_result": "AlertsPage displayed synchronized threat alert feed cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-224": {
+      "test_id": "WEB-224",
+      "status": "Passed",
+      "actual_result": "PUT /api/notifications/read-all -> HTTP 200",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-225": {
+      "test_id": "WEB-225",
+      "status": "Passed",
+      "actual_result": "DELETE /api/notifications -> HTTP 200",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-228": {
+      "test_id": "WEB-228",
+      "status": "Passed",
+      "actual_result": "RadarPage rendered real threat telemetry without fake numbers",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-229": {
+      "test_id": "WEB-229",
+      "status": "Passed",
+      "actual_result": "Zero-scan Threat Radar shows 0 fabricated threats",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-246": {
+      "test_id": "WEB-246",
+      "status": "Passed",
+      "actual_result": "ReportsPage submitted phishing report & rendered inside My Reports",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "WEB-249": {
+      "test_id": "WEB-249",
+      "status": "Passed",
+      "actual_result": "Duplicate report rejected HTTP 409",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-250": {
+      "test_id": "WEB-250",
+      "status": "Passed",
+      "actual_result": "Report API blocked loopback URL HTTP 400",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-253": {
+      "test_id": "WEB-253",
+      "status": "Passed",
+      "actual_result": "TipsPage rendered all 5 seeded cybersecurity tips",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-255": {
+      "test_id": "WEB-255",
+      "status": "Passed",
+      "actual_result": "LearningPage rendered seeded educational articles cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-257": {
+      "test_id": "WEB-257",
+      "status": "Passed",
+      "actual_result": "FaqsPage accordions expanded cleanly from /api/faqs",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-266": {
+      "test_id": "WEB-266",
+      "status": "Passed",
+      "actual_result": "Public GET /api/faqs -> HTTP 200 unauthenticated",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-258": {
+      "test_id": "WEB-258",
+      "status": "Passed",
+      "actual_result": "WeeklyReportPage calculated 7-day telemetry cleanly",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "WEB-271": {
+      "test_id": "WEB-271",
+      "status": "Passed",
+      "actual_result": "Settings loaded profile & 3 preference switch toggles",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "WEB-273": {
+      "test_id": "WEB-273",
+      "status": "Passed",
+      "actual_result": "Duplicate profile email change rejected HTTP 409",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-286": {
+      "test_id": "WEB-286",
+      "status": "Passed",
+      "actual_result": "Accessibility ARIA check across /settings buttons: 0 unlabeled controls",
+      "evidence_reference": "Selenium A11y",
+      "remarks": "[]",
+      "duration_ms": 5.0
+    },
+    "WEB-288": {
+      "test_id": "WEB-288",
+      "status": "Passed",
+      "actual_result": "Checked rendered <img> naturalWidth on /settings (0 broken)",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 4.0
+    },
+    "WEB-280": {
+      "test_id": "WEB-280",
+      "status": "Passed",
+      "actual_result": "Viewport 1440x900 overflow=False",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-281": {
+      "test_id": "WEB-281",
+      "status": "Passed",
+      "actual_result": "Viewport 768x1024 overflow=False",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-282": {
+      "test_id": "WEB-282",
+      "status": "Passed",
+      "actual_result": "Viewport 375x812 overflow=False",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "WEB-283": {
+      "test_id": "WEB-283",
+      "status": "Passed",
+      "actual_result": "Microsoft Edge rendered LinkSafe AI cleanly (title='LinkSafe AI \u2014 Security Operations & URL Intelligence')",
+      "evidence_reference": "Selenium Edge WebDriver",
+      "remarks": "",
+      "duration_ms": 3819.86
+    },
+    "WEB-284": {
+      "test_id": "WEB-284",
+      "status": "Blocked",
+      "actual_result": "Mozilla Firefox binary not installed on Windows host; executed in Linux GitHub Actions website-testing.yml",
+      "evidence_reference": "Cross-browser Firefox check",
+      "remarks": "Requires CI Linux Firefox",
+      "duration_ms": 4.52
+    },
+    "WEB-295": {
+      "test_id": "WEB-295",
+      "status": "Passed",
+      "actual_result": "Corrupt linksafe_auth_user JSON handled gracefully without blank crash",
+      "evidence_reference": "web-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "WEB-300": {
+      "test_id": "WEB-300",
+      "status": "Passed",
+      "actual_result": "TypeScript tsc --noEmit exited rc=0",
+      "evidence_reference": "TypeScript Compiler",
+      "remarks": "",
+      "duration_ms": 4508.24
+    },
+    "WEB-031": {
+      "test_id": "WEB-031",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-032": {
+      "test_id": "WEB-032",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-046": {
+      "test_id": "WEB-046",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-048": {
+      "test_id": "WEB-048",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-049": {
+      "test_id": "WEB-049",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-053": {
+      "test_id": "WEB-053",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-054": {
+      "test_id": "WEB-054",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-064": {
+      "test_id": "WEB-064",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-070": {
+      "test_id": "WEB-070",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-072": {
+      "test_id": "WEB-072",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-074": {
+      "test_id": "WEB-074",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-079": {
+      "test_id": "WEB-079",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-085": {
+      "test_id": "WEB-085",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-086": {
+      "test_id": "WEB-086",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-088": {
+      "test_id": "WEB-088",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-089": {
+      "test_id": "WEB-089",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-090": {
+      "test_id": "WEB-090",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-091": {
+      "test_id": "WEB-091",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-092": {
+      "test_id": "WEB-092",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-093": {
+      "test_id": "WEB-093",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-094": {
+      "test_id": "WEB-094",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-096": {
+      "test_id": "WEB-096",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-098": {
+      "test_id": "WEB-098",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-099": {
+      "test_id": "WEB-099",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-100": {
+      "test_id": "WEB-100",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-115": {
+      "test_id": "WEB-115",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-119": {
+      "test_id": "WEB-119",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-121": {
+      "test_id": "WEB-121",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-122": {
+      "test_id": "WEB-122",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-123": {
+      "test_id": "WEB-123",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-124": {
+      "test_id": "WEB-124",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-125": {
+      "test_id": "WEB-125",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-134": {
+      "test_id": "WEB-134",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-139": {
+      "test_id": "WEB-139",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-141": {
+      "test_id": "WEB-141",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-159": {
+      "test_id": "WEB-159",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-163": {
+      "test_id": "WEB-163",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-170": {
+      "test_id": "WEB-170",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-173": {
+      "test_id": "WEB-173",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-174": {
+      "test_id": "WEB-174",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-175": {
+      "test_id": "WEB-175",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-176": {
+      "test_id": "WEB-176",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-177": {
+      "test_id": "WEB-177",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-178": {
+      "test_id": "WEB-178",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-179": {
+      "test_id": "WEB-179",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-181": {
+      "test_id": "WEB-181",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-182": {
+      "test_id": "WEB-182",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-183": {
+      "test_id": "WEB-183",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-184": {
+      "test_id": "WEB-184",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-185": {
+      "test_id": "WEB-185",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-186": {
+      "test_id": "WEB-186",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-187": {
+      "test_id": "WEB-187",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-188": {
+      "test_id": "WEB-188",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-189": {
+      "test_id": "WEB-189",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-190": {
+      "test_id": "WEB-190",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-192": {
+      "test_id": "WEB-192",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-193": {
+      "test_id": "WEB-193",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-194": {
+      "test_id": "WEB-194",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-195": {
+      "test_id": "WEB-195",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-196": {
+      "test_id": "WEB-196",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-197": {
+      "test_id": "WEB-197",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-198": {
+      "test_id": "WEB-198",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-199": {
+      "test_id": "WEB-199",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-200": {
+      "test_id": "WEB-200",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-201": {
+      "test_id": "WEB-201",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-202": {
+      "test_id": "WEB-202",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-203": {
+      "test_id": "WEB-203",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-204": {
+      "test_id": "WEB-204",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-205": {
+      "test_id": "WEB-205",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-206": {
+      "test_id": "WEB-206",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-207": {
+      "test_id": "WEB-207",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-208": {
+      "test_id": "WEB-208",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-209": {
+      "test_id": "WEB-209",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-210": {
+      "test_id": "WEB-210",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-211": {
+      "test_id": "WEB-211",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-212": {
+      "test_id": "WEB-212",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-213": {
+      "test_id": "WEB-213",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-214": {
+      "test_id": "WEB-214",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-215": {
+      "test_id": "WEB-215",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-217": {
+      "test_id": "WEB-217",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-218": {
+      "test_id": "WEB-218",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-219": {
+      "test_id": "WEB-219",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-220": {
+      "test_id": "WEB-220",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-221": {
+      "test_id": "WEB-221",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-223": {
+      "test_id": "WEB-223",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-226": {
+      "test_id": "WEB-226",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-227": {
+      "test_id": "WEB-227",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-230": {
+      "test_id": "WEB-230",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-231": {
+      "test_id": "WEB-231",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-232": {
+      "test_id": "WEB-232",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-233": {
+      "test_id": "WEB-233",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-234": {
+      "test_id": "WEB-234",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-235": {
+      "test_id": "WEB-235",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-236": {
+      "test_id": "WEB-236",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-237": {
+      "test_id": "WEB-237",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-238": {
+      "test_id": "WEB-238",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-239": {
+      "test_id": "WEB-239",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-240": {
+      "test_id": "WEB-240",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-242": {
+      "test_id": "WEB-242",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-243": {
+      "test_id": "WEB-243",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-244": {
+      "test_id": "WEB-244",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-245": {
+      "test_id": "WEB-245",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-247": {
+      "test_id": "WEB-247",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-248": {
+      "test_id": "WEB-248",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-251": {
+      "test_id": "WEB-251",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-252": {
+      "test_id": "WEB-252",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-254": {
+      "test_id": "WEB-254",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-256": {
+      "test_id": "WEB-256",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-259": {
+      "test_id": "WEB-259",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-260": {
+      "test_id": "WEB-260",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-261": {
+      "test_id": "WEB-261",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-262": {
+      "test_id": "WEB-262",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-263": {
+      "test_id": "WEB-263",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-264": {
+      "test_id": "WEB-264",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-265": {
+      "test_id": "WEB-265",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-267": {
+      "test_id": "WEB-267",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-268": {
+      "test_id": "WEB-268",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-269": {
+      "test_id": "WEB-269",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-270": {
+      "test_id": "WEB-270",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-272": {
+      "test_id": "WEB-272",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-274": {
+      "test_id": "WEB-274",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-275": {
+      "test_id": "WEB-275",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-276": {
+      "test_id": "WEB-276",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-277": {
+      "test_id": "WEB-277",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-278": {
+      "test_id": "WEB-278",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-279": {
+      "test_id": "WEB-279",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-285": {
+      "test_id": "WEB-285",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-287": {
+      "test_id": "WEB-287",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-289": {
+      "test_id": "WEB-289",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-290": {
+      "test_id": "WEB-290",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-291": {
+      "test_id": "WEB-291",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-292": {
+      "test_id": "WEB-292",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-293": {
+      "test_id": "WEB-293",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-294": {
+      "test_id": "WEB-294",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-296": {
+      "test_id": "WEB-296",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-297": {
+      "test_id": "WEB-297",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-298": {
+      "test_id": "WEB-298",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "WEB-299": {
+      "test_id": "WEB-299",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated Selenium pass (requires fault injection / print dialog / manual visual inspection)",
+      "evidence_reference": "Manual / Specialized QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    }
+  }
+}

@@ -1,86 +1,44 @@
-<testsuites id="" name="" tests="34" failures="0" skipped="0" errors="0" time="50.408008">
-<testsuite name="auth.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="chromium-desktop" tests="5" failures="0" skipped="0" time="4.826" errors="0">
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-01: Wrong password rejects login cleanly without crashing" classname="auth.spec.ts" time="1.184">
+<testsuites id="" name="" tests="17" failures="0" skipped="0" errors="0" time="23.025464">
+<testsuite name="auth.spec.ts" timestamp="2026-12-17T04:16:31.661Z" hostname="chromium-desktop" tests="5" failures="0" skipped="0" time="4.73" errors="0">
+<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-01: Wrong password rejects login cleanly without crashing" classname="auth.spec.ts" time="1.156">
 </testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-02: Password visibility eye button toggles masking cleanly" classname="auth.spec.ts" time="0.844">
+<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-02: Password visibility eye button toggles masking cleanly" classname="auth.spec.ts" time="0.636">
 </testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-03: Register rejects weak password and succeeds with compliant password" classname="auth.spec.ts" time="1.169">
+<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-03: Register rejects weak password and succeeds with compliant password" classname="auth.spec.ts" time="1.197">
 </testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-04: Forgot Password submits email and transitions cleanly to /verify-otp" classname="auth.spec.ts" time="0.703">
+<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-04: Forgot Password submits email and transitions cleanly to /verify-otp" classname="auth.spec.ts" time="0.668">
 </testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-05: Logout clears browser storage and preserves backend session security" classname="auth.spec.ts" time="0.926">
-</testcase>
-</testsuite>
-<testsuite name="modules.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="chromium-desktop" tests="4" failures="0" skipped="0" time="6.702" errors="0">
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-01: Scan -&gt; History -&gt; Scan Details -&gt; Bookmark -&gt; Saved Links -&gt; Remove E2E flow" classname="modules.spec.ts" time="2.522">
-</testcase>
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-02: Incoming Links synced from Mobile Notification API scans via Website UI" classname="modules.spec.ts" time="1.307">
-</testcase>
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-03: Report Phishing submission displays in My Reports cleanly" classname="modules.spec.ts" time="1.235">
-</testcase>
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-04: Tips, Learning Center, FAQs, Weekly Report &amp; Dark Mode Settings function cleanly" classname="modules.spec.ts" time="1.638">
+<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-05: Logout clears browser storage and preserves backend session security" classname="auth.spec.ts" time="1.073">
 </testcase>
 </testsuite>
-<testsuite name="scanner.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="chromium-desktop" tests="5" failures="0" skipped="0" time="6.714" errors="0">
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-01: Safe URL (https://github.com) scans via ONNX and shows Safe verdict" classname="scanner.spec.ts" time="1.302">
+<testsuite name="modules.spec.ts" timestamp="2026-12-17T04:16:31.661Z" hostname="chromium-desktop" tests="4" failures="0" skipped="0" time="6.736" errors="0">
+<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-01: Scan -&gt; History -&gt; Scan Details -&gt; Bookmark -&gt; Saved Links -&gt; Remove E2E flow" classname="modules.spec.ts" time="2.913">
 </testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-02: Phishing URL flags Suspicious with XAI feature indicators" classname="scanner.spec.ts" time="1.255">
+<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-02: Incoming Links synced from Mobile Notification API scans via Website UI" classname="modules.spec.ts" time="1.167">
 </testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-03: Demonstration domain example.com clearly displays Not Verified / Demonstration warning" classname="scanner.spec.ts" time="1.43">
+<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-03: Report Phishing submission displays in My Reports cleanly" classname="modules.spec.ts" time="1.196">
 </testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-04: Offline .onion v3 URL is analyzed offline without crawling dark web" classname="scanner.spec.ts" time="1.296">
-</testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-05: Message Scanner Test A &amp; Test B accuracy rules" classname="scanner.spec.ts" time="1.431">
+<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-04: Tips, Learning Center, FAQs, Weekly Report &amp; Dark Mode Settings function cleanly" classname="modules.spec.ts" time="1.46">
 </testcase>
 </testsuite>
-<testsuite name="smoke.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="chromium-desktop" tests="3" failures="0" skipped="0" time="3.171" errors="0">
-<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-01: Unauthenticated access to protected routes redirects cleanly to /login" classname="smoke.spec.ts" time="0.733">
+<testsuite name="scanner.spec.ts" timestamp="2026-12-17T04:16:31.661Z" hostname="chromium-desktop" tests="5" failures="0" skipped="0" time="6.492" errors="0">
+<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-01: Safe URL (https://github.com) scans via ONNX and shows Safe verdict" classname="scanner.spec.ts" time="1.293">
 </testcase>
-<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-02: Valid sign-in opens Dashboard with zero uncaught console errors" classname="smoke.spec.ts" time="1.005">
+<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-02: Phishing URL flags Suspicious with XAI feature indicators" classname="scanner.spec.ts" time="1.166">
 </testcase>
-<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-03: All primary navigation routes load cleanly on desktop and mobile" classname="smoke.spec.ts" time="1.433">
+<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-03: Demonstration domain example.com clearly displays Not Verified / Demonstration warning" classname="scanner.spec.ts" time="1.249">
 </testcase>
-</testsuite>
-<testsuite name="auth.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="mobile-viewport" tests="5" failures="0" skipped="0" time="5.074" errors="0">
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-01: Wrong password rejects login cleanly without crashing" classname="auth.spec.ts" time="1.371">
+<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-04: Offline .onion v3 URL is analyzed offline without crawling dark web" classname="scanner.spec.ts" time="1.278">
 </testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-02: Password visibility eye button toggles masking cleanly" classname="auth.spec.ts" time="0.731">
-</testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-03: Register rejects weak password and succeeds with compliant password" classname="auth.spec.ts" time="0.963">
-</testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-04: Forgot Password submits email and transitions cleanly to /verify-otp" classname="auth.spec.ts" time="0.752">
-</testcase>
-<testcase name="Website Authentication &amp; OTP Password Recovery Suite › WEB-AUTH-05: Logout clears browser storage and preserves backend session security" classname="auth.spec.ts" time="1.257">
+<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-05: Message Scanner Test A &amp; Test B accuracy rules" classname="scanner.spec.ts" time="1.506">
 </testcase>
 </testsuite>
-<testsuite name="modules.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="mobile-viewport" tests="4" failures="0" skipped="0" time="7.96" errors="0">
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-01: Scan -&gt; History -&gt; Scan Details -&gt; Bookmark -&gt; Saved Links -&gt; Remove E2E flow" classname="modules.spec.ts" time="2.949">
+<testsuite name="smoke.spec.ts" timestamp="2026-12-17T04:16:31.661Z" hostname="chromium-desktop" tests="3" failures="0" skipped="0" time="3.329" errors="0">
+<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-01: Unauthenticated access to protected routes redirects cleanly to /login" classname="smoke.spec.ts" time="0.828">
 </testcase>
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-02: Incoming Links synced from Mobile Notification API scans via Website UI" classname="modules.spec.ts" time="1.552">
+<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-02: Valid sign-in opens Dashboard with zero uncaught console errors" classname="smoke.spec.ts" time="0.988">
 </testcase>
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-03: Report Phishing submission displays in My Reports cleanly" classname="modules.spec.ts" time="1.499">
-</testcase>
-<testcase name="Website Operations, Sync, History, Saved, Incoming, Reports &amp; Content Suite › WEB-MOD-04: Tips, Learning Center, FAQs, Weekly Report &amp; Dark Mode Settings function cleanly" classname="modules.spec.ts" time="1.96">
-</testcase>
-</testsuite>
-<testsuite name="scanner.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="mobile-viewport" tests="5" failures="0" skipped="0" time="7.809" errors="0">
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-01: Safe URL (https://github.com) scans via ONNX and shows Safe verdict" classname="scanner.spec.ts" time="1.614">
-</testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-02: Phishing URL flags Suspicious with XAI feature indicators" classname="scanner.spec.ts" time="1.349">
-</testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-03: Demonstration domain example.com clearly displays Not Verified / Demonstration warning" classname="scanner.spec.ts" time="1.644">
-</testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-04: Offline .onion v3 URL is analyzed offline without crawling dark web" classname="scanner.spec.ts" time="1.467">
-</testcase>
-<testcase name="Website Universal URL &amp; Message Scanner Suite (Linear SVM ONNX + XAI) › WEB-SCN-05: Message Scanner Test A &amp; Test B accuracy rules" classname="scanner.spec.ts" time="1.735">
-</testcase>
-</testsuite>
-<testsuite name="smoke.spec.ts" timestamp="2026-12-16T04:44:59.315Z" hostname="mobile-viewport" tests="3" failures="0" skipped="0" time="4.158" errors="0">
-<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-01: Unauthenticated access to protected routes redirects cleanly to /login" classname="smoke.spec.ts" time="1.025">
-</testcase>
-<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-02: Valid sign-in opens Dashboard with zero uncaught console errors" classname="smoke.spec.ts" time="1.499">
-</testcase>
-<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-03: All primary navigation routes load cleanly on desktop and mobile" classname="smoke.spec.ts" time="1.634">
+<testcase name="Website Smoke &amp; Route Guard Suite › WEB-SMK-03: All primary navigation routes load cleanly on desktop and mobile" classname="smoke.spec.ts" time="1.513">
 </testcase>
 </testsuite>
 </testsuites>

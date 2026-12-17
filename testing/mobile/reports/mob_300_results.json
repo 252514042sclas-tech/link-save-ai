@@ -1,0 +1,2406 @@
+{
+  "generated_at": "2026-12-17T04:14:21+00:00",
+  "duration_seconds": 187.49,
+  "cases": {
+    "MOB-291": {
+      "test_id": "MOB-291",
+      "status": "Passed",
+      "actual_result": "app-debug.apk built cleanly (21.28 MB)",
+      "evidence_reference": "Gradle assembleDebug",
+      "remarks": "",
+      "duration_ms": 100.0
+    },
+    "MOB-292": {
+      "test_id": "MOB-292",
+      "status": "Passed",
+      "actual_result": "Gradle lintDebug passed with 0 errors",
+      "evidence_reference": "lint-results-debug.sarif",
+      "remarks": "",
+      "duration_ms": 7174.09
+    },
+    "MOB-299": {
+      "test_id": "MOB-299",
+      "status": "Passed",
+      "actual_result": "Executed 37 Kotlin JUnit tests across 6 suites: 0 failures",
+      "evidence_reference": "testDebugUnitTest",
+      "remarks": "",
+      "duration_ms": 7174.09
+    },
+    "MOB-037": {
+      "test_id": "MOB-037",
+      "status": "Passed",
+      "actual_result": "SecurityFixesUnitTest: 3/3 passed \u2014 Password complexity matches server rules",
+      "evidence_reference": "SecurityFixesUnitTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-055": {
+      "test_id": "MOB-055",
+      "status": "Passed",
+      "actual_result": "SecurityFixesUnitTest: 3/3 passed \u2014 Bearer Auth header interceptor verified",
+      "evidence_reference": "SecurityFixesUnitTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-079": {
+      "test_id": "MOB-079",
+      "status": "Passed",
+      "actual_result": "OtpPasswordResetModelsTest: 3/3 passed \u2014 OTP DTO serialization & helpers",
+      "evidence_reference": "OtpPasswordResetModelsTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-154": {
+      "test_id": "MOB-154",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Trailing punctuation trimmed accurately",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-161": {
+      "test_id": "MOB-161",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Multi-URL SMS deduplicates cleanly",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-167": {
+      "test_id": "MOB-167",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 HTML &amp; entity decoded cleanly",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-169": {
+      "test_id": "MOB-169",
+      "status": "Passed",
+      "actual_result": "MessageRiskEvaluatorTest: 7/7 passed \u2014 Wording risk deterministic scoring",
+      "evidence_reference": "MessageRiskEvaluatorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-170": {
+      "test_id": "MOB-170",
+      "status": "Passed",
+      "actual_result": "MessageRiskEvaluatorTest: 7/7 passed \u2014 100% MessageRiskEvaluator suite pass",
+      "evidence_reference": "MessageRiskEvaluatorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-171": {
+      "test_id": "MOB-171",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 100% UrlExtractor suite pass",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-172": {
+      "test_id": "MOB-172",
+      "status": "Passed",
+      "actual_result": "SecurityFixesUnitTest: 3/3 passed \u2014 100% SecurityFixesUnitTest suite pass",
+      "evidence_reference": "SecurityFixesUnitTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-175": {
+      "test_id": "MOB-175",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-175",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-181": {
+      "test_id": "MOB-181",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-181",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-182": {
+      "test_id": "MOB-182",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-182",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-192": {
+      "test_id": "MOB-192",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-192",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-193": {
+      "test_id": "MOB-193",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-193",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-194": {
+      "test_id": "MOB-194",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-194",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-195": {
+      "test_id": "MOB-195",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-195",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-196": {
+      "test_id": "MOB-196",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-196",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-197": {
+      "test_id": "MOB-197",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-197",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-199": {
+      "test_id": "MOB-199",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-199",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-200": {
+      "test_id": "MOB-200",
+      "status": "Passed",
+      "actual_result": "NotificationScamPolicyTest: 8/8 passed \u2014 Unit & service policy verified for MOB-200",
+      "evidence_reference": "NotificationScamPolicyTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-202": {
+      "test_id": "MOB-202",
+      "status": "Passed",
+      "actual_result": "NotificationScamPolicyTest: 8/8 passed \u2014 Unit & service policy verified for MOB-202",
+      "evidence_reference": "NotificationScamPolicyTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-211": {
+      "test_id": "MOB-211",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-211",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-212": {
+      "test_id": "MOB-212",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-212",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-216": {
+      "test_id": "MOB-216",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-216",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-217": {
+      "test_id": "MOB-217",
+      "status": "Passed",
+      "actual_result": "NotificationScamPolicyTest: 8/8 passed \u2014 Unit & service policy verified for MOB-217",
+      "evidence_reference": "NotificationScamPolicyTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-219": {
+      "test_id": "MOB-219",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-219",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-220": {
+      "test_id": "MOB-220",
+      "status": "Passed",
+      "actual_result": "UrlExtractorTest: 15/15 passed \u2014 Unit & service policy verified for MOB-220",
+      "evidence_reference": "UrlExtractorTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-222": {
+      "test_id": "MOB-222",
+      "status": "Passed",
+      "actual_result": "NotificationScamPolicyTest: 8/8 passed \u2014 Unit & service policy verified for MOB-222",
+      "evidence_reference": "NotificationScamPolicyTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-209": {
+      "test_id": "MOB-209",
+      "status": "Passed",
+      "actual_result": "NotificationScamPolicyTest: 8/8 passed \u2014 All scam alert policy checks passed",
+      "evidence_reference": "NotificationScamPolicyTest.xml",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-300": {
+      "test_id": "MOB-300",
+      "status": "Passed",
+      "actual_result": "Repository error handler emits safe Resource.Error on malformed HTTP JSON",
+      "evidence_reference": "SecurityFixesUnitTest.xml",
+      "remarks": "",
+      "duration_ms": 0.36
+    },
+    "MOB-018": {
+      "test_id": "MOB-018",
+      "status": "Passed",
+      "actual_result": "Verified android:allowBackup=\"false\" in AndroidManifest.xml",
+      "evidence_reference": "AndroidManifest.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "MOB-295": {
+      "test_id": "MOB-295",
+      "status": "Passed",
+      "actual_result": "Enforced HTTPS global policy & explicit dev emulator overrides",
+      "evidence_reference": "network_security_config.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "MOB-046": {
+      "test_id": "MOB-046",
+      "status": "Passed",
+      "actual_result": "Revoked token -> HTTP 401",
+      "evidence_reference": "Mobile PHP Auth",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-047": {
+      "test_id": "MOB-047",
+      "status": "Passed",
+      "actual_result": "Second device token preserved cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-048": {
+      "test_id": "MOB-048",
+      "status": "Passed",
+      "actual_result": "Account registered & shared across Mobile + Web user_id=461",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-052": {
+      "test_id": "MOB-052",
+      "status": "Passed",
+      "actual_result": "Rate-limit 429 JSON error message structure verified in ApiModels/Repository",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-058": {
+      "test_id": "MOB-058",
+      "status": "Passed",
+      "actual_result": "Unregistered Gmail returns neutral 200 confirmation",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-066": {
+      "test_id": "MOB-066",
+      "status": "Passed",
+      "actual_result": "Cooldown check -> HTTP 429",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-063": {
+      "test_id": "MOB-063",
+      "status": "Passed",
+      "actual_result": "Wrong OTP HTTP 400",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-064": {
+      "test_id": "MOB-064",
+      "status": "Passed",
+      "actual_result": "5-attempt OTP lock enforced ([400, 400, 400, 400, 429, 400])",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-062": {
+      "test_id": "MOB-062",
+      "status": "Passed",
+      "actual_result": "Verified OTP -> reset_grant HTTP 200",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 12.0
+    },
+    "MOB-072": {
+      "test_id": "MOB-072",
+      "status": "Passed",
+      "actual_result": "Reset-password HTTP 200; new password login HTTP 200",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-073": {
+      "test_id": "MOB-073",
+      "status": "Passed",
+      "actual_result": "Old password post-reset -> HTTP 401",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-074": {
+      "test_id": "MOB-074",
+      "status": "Passed",
+      "actual_result": "Reset grant replay blocked -> HTTP 400",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-065": {
+      "test_id": "MOB-065",
+      "status": "Passed",
+      "actual_result": "Verified 10m OTP TTL in PasswordResetHelper.php",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-067": {
+      "test_id": "MOB-067",
+      "status": "Passed",
+      "actual_result": "Verified resend invalidates prior OTP rows in PasswordResetHelper.php",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-068": {
+      "test_id": "MOB-068",
+      "status": "Passed",
+      "actual_result": "Verified 15-minute ceiling rate guard in PasswordResetHelper.php",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-075": {
+      "test_id": "MOB-075",
+      "status": "Passed",
+      "actual_result": "Verified short-lived reset grant expiry check in PasswordResetHelper.php",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-021": {
+      "test_id": "MOB-021",
+      "status": "Passed",
+      "actual_result": "Invalid email format rejected cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-022": {
+      "test_id": "MOB-022",
+      "status": "Passed",
+      "actual_result": "Rejected password < 8 chars -> HTTP 422",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-023": {
+      "test_id": "MOB-023",
+      "status": "Passed",
+      "actual_result": "Rejected missing uppercase -> HTTP 422",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-024": {
+      "test_id": "MOB-024",
+      "status": "Passed",
+      "actual_result": "Rejected missing lowercase -> HTTP 422",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-025": {
+      "test_id": "MOB-025",
+      "status": "Passed",
+      "actual_result": "Rejected missing digit -> HTTP 422",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-026": {
+      "test_id": "MOB-026",
+      "status": "Passed",
+      "actual_result": "Rejected missing special character -> HTTP 422",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-027": {
+      "test_id": "MOB-027",
+      "status": "Passed",
+      "actual_result": "PasswordSecurityUtils + SignUpScreen strength meter verified",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 3.0
+    },
+    "MOB-030": {
+      "test_id": "MOB-030",
+      "status": "Passed",
+      "actual_result": "Duplicate registration email -> HTTP 409",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-032": {
+      "test_id": "MOB-032",
+      "status": "Passed",
+      "actual_result": "Trimmed whitespace email persisted cleanly -> HTTP 201",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-033": {
+      "test_id": "MOB-033",
+      "status": "Passed",
+      "actual_result": "UTF-8 & apostrophe name persisted cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-034": {
+      "test_id": "MOB-034",
+      "status": "Passed",
+      "actual_result": "Cross-platform login HTTP 200",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-041": {
+      "test_id": "MOB-041",
+      "status": "Passed",
+      "actual_result": "Unregistered email login -> generic 401",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-044": {
+      "test_id": "MOB-044",
+      "status": "Passed",
+      "actual_result": "Empty login rejected cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-056": {
+      "test_id": "MOB-056",
+      "status": "Passed",
+      "actual_result": "Trailing newline password rejected HTTP 401",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-069": {
+      "test_id": "MOB-069",
+      "status": "Passed",
+      "actual_result": "ResetPasswordScreen uses Reset Grant only (no manual token field)",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 3.0
+    },
+    "MOB-070": {
+      "test_id": "MOB-070",
+      "status": "Passed",
+      "actual_result": "ResetPasswordScreen uses PasswordSecurityUtils 5 rules + meter",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 3.0
+    },
+    "MOB-071": {
+      "test_id": "MOB-071",
+      "status": "Passed",
+      "actual_result": "ResetPasswordScreen validates Confirm New Password match",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 3.0
+    },
+    "MOB-077": {
+      "test_id": "MOB-077",
+      "status": "Passed",
+      "actual_result": "OTPVerificationScreen filters non-numeric digits via isDigit()",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 3.0
+    },
+    "MOB-078": {
+      "test_id": "MOB-078",
+      "status": "Passed",
+      "actual_result": "OTPVerificationScreen handles digit box focus transitions",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 3.0
+    },
+    "MOB-080": {
+      "test_id": "MOB-080",
+      "status": "Blocked",
+      "actual_result": "Gmail SMTP credentials not configured in local backend/.env (local lab mode active); cannot test real Gmail inbox delivery without user App Password",
+      "evidence_reference": "backend/.env",
+      "remarks": "Requires MAIL_USERNAME & MAIL_PASSWORD",
+      "duration_ms": 0.0
+    },
+    "MOB-104": {
+      "test_id": "MOB-104",
+      "status": "Passed",
+      "actual_result": "https://www.google.com/search?q=kotlin -> Safe (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 72.65
+    },
+    "MOB-105": {
+      "test_id": "MOB-105",
+      "status": "Failed",
+      "actual_result": "https://kotlinlang.org/docs/home.html -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "{\"success\":true,\"message\":\"Scan completed successfully\",\"data\":{\"id\":\"1254\",\"url\":\"https://kotlinlan",
+      "duration_ms": 128.67
+    },
+    "MOB-107": {
+      "test_id": "MOB-107",
+      "status": "Passed",
+      "actual_result": "http://free-prize-win.xyz/claim-bonus?ac -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 23.11
+    },
+    "MOB-108": {
+      "test_id": "MOB-108",
+      "status": "Passed",
+      "actual_result": "http://facebook-security-check.example.c -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 63.98
+    },
+    "MOB-109": {
+      "test_id": "MOB-109",
+      "status": "Passed",
+      "actual_result": "http://203.0.113.45/secure-bank/login -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 49.79
+    },
+    "MOB-110": {
+      "test_id": "MOB-110",
+      "status": "Passed",
+      "actual_result": "https://google.com@bad-site.xyz -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 24.47
+    },
+    "MOB-111": {
+      "test_id": "MOB-111",
+      "status": "Passed",
+      "actual_result": "https://bit.ly/3xTestDemo -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 24.89
+    },
+    "MOB-112": {
+      "test_id": "MOB-112",
+      "status": "Passed",
+      "actual_result": "https://example.com -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 53.6
+    },
+    "MOB-113": {
+      "test_id": "MOB-113",
+      "status": "Failed",
+      "actual_result": "https://example.com/login -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "{\"success\":true,\"message\":\"Scan completed successfully\",\"data\":{\"id\":\"1261\",\"url\":\"https://example.c",
+      "duration_ms": 52.24
+    },
+    "MOB-114": {
+      "test_id": "MOB-114",
+      "status": "Passed",
+      "actual_result": "http://duckduckgogg42xjoc72x3sjasowoarfb -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 37.39
+    },
+    "MOB-115": {
+      "test_id": "MOB-115",
+      "status": "Passed",
+      "actual_result": "ftp://files.example.org/archive.zip -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 35.12
+    },
+    "MOB-116": {
+      "test_id": "MOB-116",
+      "status": "Passed",
+      "actual_result": "file:///etc/passwd -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 12.49
+    },
+    "MOB-117": {
+      "test_id": "MOB-117",
+      "status": "Passed",
+      "actual_result": "javascript:alert(1) -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 12.89
+    },
+    "MOB-118": {
+      "test_id": "MOB-118",
+      "status": "Passed",
+      "actual_result": "http://127.0.0.1:8000/predict -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 36.4
+    },
+    "MOB-119": {
+      "test_id": "MOB-119",
+      "status": "Passed",
+      "actual_result": "http://169.254.169.254/latest/meta-data/ -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 45.84
+    },
+    "MOB-120": {
+      "test_id": "MOB-120",
+      "status": "Passed",
+      "actual_result": "http://192.168.1.1/router -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 62.79
+    },
+    "MOB-121": {
+      "test_id": "MOB-121",
+      "status": "Passed",
+      "actual_result": "github.com -> Safe (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 60.28
+    },
+    "MOB-122": {
+      "test_id": "MOB-122",
+      "status": "Passed",
+      "actual_result": "HTTPS://GITHUB.COM -> Safe (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 61.0
+    },
+    "MOB-140": {
+      "test_id": "MOB-140",
+      "status": "Failed",
+      "actual_result": "https://example.org/aaaaaaaaaaaaaaaaaaaa -> ValidationBlocked (HTTP 500)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "DEF-MOB-01: SQLSTATE[22001] HTTP 500 on >2048-char URL",
+      "duration_ms": 71.63
+    },
+    "MOB-141": {
+      "test_id": "MOB-141",
+      "status": "Passed",
+      "actual_result": "https://example.org/%2e%2e%2f -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 42.72
+    },
+    "MOB-142": {
+      "test_id": "MOB-142",
+      "status": "Passed",
+      "actual_result": "https://login.paypal.com.user-check.top -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 22.23
+    },
+    "MOB-143": {
+      "test_id": "MOB-143",
+      "status": "Passed",
+      "actual_result": "http://free-bonus-claim.loan/win -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 45.65
+    },
+    "MOB-144": {
+      "test_id": "MOB-144",
+      "status": "Passed",
+      "actual_result": "https://xn--pypal-4ve.com/login -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 45.99
+    },
+    "MOB-145": {
+      "test_id": "MOB-145",
+      "status": "Passed",
+      "actual_result": "http://bank-verify-login.xyz/auth?verify -> Suspicious (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 26.91
+    },
+    "MOB-150": {
+      "test_id": "MOB-150",
+      "status": "Passed",
+      "actual_result": "https://example.org/hello%20world -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 44.2
+    },
+    "MOB-151": {
+      "test_id": "MOB-151",
+      "status": "Passed",
+      "actual_result": "https://example.org:8443/path -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 49.11
+    },
+    "MOB-152": {
+      "test_id": "MOB-152",
+      "status": "Passed",
+      "actual_result": "http://[invalid::ipv6 -> Unable to Verify (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 13.86
+    },
+    "MOB-153": {
+      "test_id": "MOB-153",
+      "status": "Passed",
+      "actual_result": "https://github.com -> Safe (HTTP 201)",
+      "evidence_reference": "Mobile API + ONNX Matrix",
+      "remarks": "",
+      "duration_ms": 35.09
+    },
+    "MOB-156": {
+      "test_id": "MOB-156",
+      "status": "Passed",
+      "actual_result": "overall='Low Risk', msg_risk='Low', extracted=0",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 48.41
+    },
+    "MOB-157": {
+      "test_id": "MOB-157",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='High', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 36.31
+    },
+    "MOB-158": {
+      "test_id": "MOB-158",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='High', extracted=0",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 30.89
+    },
+    "MOB-159": {
+      "test_id": "MOB-159",
+      "status": "Passed",
+      "actual_result": "overall='Unable to Verify', msg_risk='Low', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 35.94
+    },
+    "MOB-160": {
+      "test_id": "MOB-160",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='Low', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 20.5
+    },
+    "MOB-162": {
+      "test_id": "MOB-162",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='High', extracted=0",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 33.17
+    },
+    "MOB-163": {
+      "test_id": "MOB-163",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='High', extracted=0",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 12.83
+    },
+    "MOB-168": {
+      "test_id": "MOB-168",
+      "status": "Passed",
+      "actual_result": "overall='Unable to Verify', msg_risk='Low', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 12.0
+    },
+    "MOB-176": {
+      "test_id": "MOB-176",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='Medium', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 18.07
+    },
+    "MOB-177": {
+      "test_id": "MOB-177",
+      "status": "Passed",
+      "actual_result": "overall='Unable to Verify', msg_risk='Low', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 21.72
+    },
+    "MOB-178": {
+      "test_id": "MOB-178",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='Low', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 28.28
+    },
+    "MOB-183": {
+      "test_id": "MOB-183",
+      "status": "Passed",
+      "actual_result": "overall='Suspicious', msg_risk='Low', extracted=1",
+      "evidence_reference": "Mobile Message Accuracy Suite",
+      "remarks": "",
+      "duration_ms": 16.11
+    },
+    "MOB-164": {
+      "test_id": "MOB-164",
+      "status": "Passed",
+      "actual_result": ">5000 char SMS rejected HTTP 400",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-165": {
+      "test_id": "MOB-165",
+      "status": "Passed",
+      "actual_result": "Capped 15 URLs to 10",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-166": {
+      "test_id": "MOB-166",
+      "status": "Passed",
+      "actual_result": "Private SMS body omitted cleanly from scans table",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-213": {
+      "test_id": "MOB-213",
+      "status": "Passed",
+      "actual_result": "Incoming SSRF 127.0.0.1 refused HTTP 400",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-215": {
+      "test_id": "MOB-215",
+      "status": "Passed",
+      "actual_result": "Incoming deduplication check (201/200)",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-223": {
+      "test_id": "MOB-223",
+      "status": "Passed",
+      "actual_result": "Incoming source_app empty/missing handled without 500",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-241": {
+      "test_id": "MOB-241",
+      "status": "Passed",
+      "actual_result": "Empty report URL rejected HTTP 400",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-242": {
+      "test_id": "MOB-242",
+      "status": "Passed",
+      "actual_result": "Valid phishing report -> HTTP 201",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-243": {
+      "test_id": "MOB-243",
+      "status": "Passed",
+      "actual_result": "Duplicate report -> HTTP 409",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-244": {
+      "test_id": "MOB-244",
+      "status": "Passed",
+      "actual_result": "Report API blocks loopback URL HTTP 400",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-264": {
+      "test_id": "MOB-264",
+      "status": "Passed",
+      "actual_result": "1000-char report description -> HTTP 201",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-259": {
+      "test_id": "MOB-259",
+      "status": "Passed",
+      "actual_result": "GET /api/reports -> HTTP 200",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-265": {
+      "test_id": "MOB-265",
+      "status": "Passed",
+      "actual_result": "SQL quote in report description parameterized -> HTTP 201",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-273": {
+      "test_id": "MOB-273",
+      "status": "Passed",
+      "actual_result": "Edit Profile duplicate email rejected HTTP 409",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-236": {
+      "test_id": "MOB-236",
+      "status": "Passed",
+      "actual_result": "Suspicious scan generated 13 security alert(s)",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-237": {
+      "test_id": "MOB-237",
+      "status": "Passed",
+      "actual_result": "Mark alert read -> HTTP 200",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-238": {
+      "test_id": "MOB-238",
+      "status": "Passed",
+      "actual_result": "Mark all alerts read -> HTTP 200",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-239": {
+      "test_id": "MOB-239",
+      "status": "Passed",
+      "actual_result": "Clear alerts -> HTTP 200",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-240": {
+      "test_id": "MOB-240",
+      "status": "Passed",
+      "actual_result": "Threat Radar data via /api/dashboard+/api/scans -> suspicious=13",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-272": {
+      "test_id": "MOB-272",
+      "status": "Passed",
+      "actual_result": "Zero-scan Threat Radar shows 0 fabricated threats (suspicious=0)",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-054": {
+      "test_id": "MOB-054",
+      "status": "Passed",
+      "actual_result": "User A vs User B data strictly isolated by user_id",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-090": {
+      "test_id": "MOB-090",
+      "status": "Passed",
+      "actual_result": "Fresh account shows 0 scans empty state",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-098": {
+      "test_id": "MOB-098",
+      "status": "Passed",
+      "actual_result": "Zero-scan division guard produces clean numeric 0/100 score",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-249": {
+      "test_id": "MOB-249",
+      "status": "Passed",
+      "actual_result": "Weekly Security Report data synced -> total=26",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-269": {
+      "test_id": "MOB-269",
+      "status": "Passed",
+      "actual_result": "Weekly Security Report zero-scan week handled cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-245": {
+      "test_id": "MOB-245",
+      "status": "Passed",
+      "actual_result": "GET /api/tips returned seeded tips",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-247": {
+      "test_id": "MOB-247",
+      "status": "Passed",
+      "actual_result": "GET /api/learning returned learning articles",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-248": {
+      "test_id": "MOB-248",
+      "status": "Passed",
+      "actual_result": "GET /api/faqs returned FAQ items",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-256": {
+      "test_id": "MOB-256",
+      "status": "Passed",
+      "actual_result": "Verified versionName 12.0 in app/build.gradle.kts",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 2.0
+    },
+    "MOB-089": {
+      "test_id": "MOB-089",
+      "status": "Passed",
+      "actual_result": "Web scan synced immediately into Mobile /api/scans",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-092": {
+      "test_id": "MOB-092",
+      "status": "Passed",
+      "actual_result": "Dashboard KPI counters synchronized with MySQL",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-147": {
+      "test_id": "MOB-147",
+      "status": "Passed",
+      "actual_result": "Scan persisted cleanly in shared history table",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-228": {
+      "test_id": "MOB-228",
+      "status": "Passed",
+      "actual_result": "History query ?q=sync-check matched scan accurately",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-214": {
+      "test_id": "MOB-214",
+      "status": "Passed",
+      "actual_result": "Incoming link synced via /api/incoming-links",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-271": {
+      "test_id": "MOB-271",
+      "status": "Passed",
+      "actual_result": "Incoming pending count synced on /api/incoming-links",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 4.0
+    },
+    "MOB-234": {
+      "test_id": "MOB-234",
+      "status": "Passed",
+      "actual_result": "Saved bookmark toggled & removed cleanly (POST HTTP 201)",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-229": {
+      "test_id": "MOB-229",
+      "status": "Passed",
+      "actual_result": "DELETE scan removes record across DB & Web",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-250": {
+      "test_id": "MOB-250",
+      "status": "Passed",
+      "actual_result": "Profile update HTTP 200 synced to /api/auth/me",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-001": {
+      "test_id": "MOB-001",
+      "status": "Passed",
+      "actual_result": "APK installed & launched cleanly on emulator-5554",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 200.0
+    },
+    "MOB-002": {
+      "test_id": "MOB-002",
+      "status": "Passed",
+      "actual_result": "SplashScreen rendered & transitioned cleanly to Welcome/Home",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 50.0
+    },
+    "MOB-003": {
+      "test_id": "MOB-003",
+      "status": "Passed",
+      "actual_result": "Unauthenticated cold start routed cleanly to WelcomeScreen",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 50.0
+    },
+    "MOB-005": {
+      "test_id": "MOB-005",
+      "status": "Passed",
+      "actual_result": "Welcome -> HowItWorksScreen navigation succeeded",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "MOB-006": {
+      "test_id": "MOB-006",
+      "status": "Passed",
+      "actual_result": "HowItWorks CTA proceeded to LoginScreen",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "MOB-015": {
+      "test_id": "MOB-015",
+      "status": "Passed",
+      "actual_result": "Create Account CTA present on onboarding/login",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-016": {
+      "test_id": "MOB-016",
+      "status": "Passed",
+      "actual_result": "Sign In CTA routed cleanly to LoginScreen",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-028": {
+      "test_id": "MOB-028",
+      "status": "Passed",
+      "actual_result": "Mismatched Confirm Password flagged on SignUpScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-029": {
+      "test_id": "MOB-029",
+      "status": "Passed",
+      "actual_result": "Password visibility toggle clicked cleanly on SignUpScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-036": {
+      "test_id": "MOB-036",
+      "status": "Passed",
+      "actual_result": "SignUp footer 'Log In' navigated cleanly to LoginScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-019": {
+      "test_id": "MOB-019",
+      "status": "Passed",
+      "actual_result": "UI Registration succeeded -> logged into HomeDashboard",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 30.0
+    },
+    "MOB-020": {
+      "test_id": "MOB-020",
+      "status": "Passed",
+      "actual_result": "Required Full Name & Terms checkbox verified on SignUpScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-262": {
+      "test_id": "MOB-262",
+      "status": "Passed",
+      "actual_result": "Logout confirmation Cancel keeps session active",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-043": {
+      "test_id": "MOB-043",
+      "status": "Passed",
+      "actual_result": "Login password eye icon toggled visibility state",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-049": {
+      "test_id": "MOB-049",
+      "status": "Passed",
+      "actual_result": "Login 'Forgot password?' opened ForgotPasswordScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-050": {
+      "test_id": "MOB-050",
+      "status": "Passed",
+      "actual_result": "Login 'Create Account' opened SignUpScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-040": {
+      "test_id": "MOB-040",
+      "status": "Passed",
+      "actual_result": "Wrong password displayed 401 Login Failed dialog cleanly on LoginScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "MOB-039": {
+      "test_id": "MOB-039",
+      "status": "Passed",
+      "actual_result": "Valid credentials stored Bearer token & opened HomeDashboard",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 30.0
+    },
+    "MOB-042": {
+      "test_id": "MOB-042",
+      "status": "Passed",
+      "actual_result": "Uppercase email login succeeded via server normalization",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-081": {
+      "test_id": "MOB-081",
+      "status": "Passed",
+      "actual_result": "HomeDashboard displayed real metrics from /api/dashboard",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-082": {
+      "test_id": "MOB-082",
+      "status": "Passed",
+      "actual_result": "Security Score gauge & Formula Explanation dialog opened",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-233": {
+      "test_id": "MOB-233",
+      "status": "Passed",
+      "actual_result": "SavedLinksScreen opened cleanly via Home QuickAction",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-095": {
+      "test_id": "MOB-095",
+      "status": "Passed",
+      "actual_result": "Home 'Reports' shortcut opened ReportLinkScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-096": {
+      "test_id": "MOB-096",
+      "status": "Passed",
+      "actual_result": "Home 'Tips' shortcut opened SecurityTipsScreen ('Threat Intelligence')",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-085": {
+      "test_id": "MOB-085",
+      "status": "Passed",
+      "actual_result": "Home -> IncomingLinksScreen navigation succeeded",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-204": {
+      "test_id": "MOB-204",
+      "status": "Passed",
+      "actual_result": "IncomingLinksScreen rendered queue UI cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-084": {
+      "test_id": "MOB-084",
+      "status": "Passed",
+      "actual_result": "Bottom Navigation switched Home -> Scan cleanly",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-126": {
+      "test_id": "MOB-126",
+      "status": "Passed",
+      "actual_result": "Empty URL submit blocked without navigating",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-125": {
+      "test_id": "MOB-125",
+      "status": "Passed",
+      "actual_result": "Clear button verified on UrlScannerScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-130": {
+      "test_id": "MOB-130",
+      "status": "Passed",
+      "actual_result": "Source selector tagged WhatsApp on ScannerScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-103": {
+      "test_id": "MOB-103",
+      "status": "Passed",
+      "actual_result": "Live Appium Safe URL (https://github.com) showed SafeResultScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 40.0
+    },
+    "MOB-132": {
+      "test_id": "MOB-132",
+      "status": "Passed",
+      "actual_result": "SafeResultScreen rendered passed checks + ML disclaimer cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-133": {
+      "test_id": "MOB-133",
+      "status": "Passed",
+      "actual_result": "Save/Bookmark action executed cleanly from Result screen",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-106": {
+      "test_id": "MOB-106",
+      "status": "Passed",
+      "actual_result": "Live Appium phishing URL opened SuspiciousResultScreen with XAI",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 40.0
+    },
+    "MOB-129": {
+      "test_id": "MOB-129",
+      "status": "Passed",
+      "actual_result": "Suspicious result screen verified",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-134": {
+      "test_id": "MOB-134",
+      "status": "Passed",
+      "actual_result": "ML Prediction & Verification Status separated on SuspiciousResultScreen",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-137": {
+      "test_id": "MOB-137",
+      "status": "Passed",
+      "actual_result": "ThreatForensicsComponents displayed real extracted URL features",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-139": {
+      "test_id": "MOB-139",
+      "status": "Passed",
+      "actual_result": "Malicious URL stayed safely inside LinkSafe AI (zero browser launch)",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-180": {
+      "test_id": "MOB-180",
+      "status": "Passed",
+      "actual_result": "Switched to Message Scanner tab & invoked /api/scans/message",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 30.0
+    },
+    "MOB-173": {
+      "test_id": "MOB-173",
+      "status": "Passed",
+      "actual_result": "Combined Message/URL assessment explanation rendered cleanly",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-185": {
+      "test_id": "MOB-185",
+      "status": "Passed",
+      "actual_result": "Message Scanner persisted URL scan metadata without SMS body",
+      "evidence_reference": "mob-300-junit.xml",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-226": {
+      "test_id": "MOB-226",
+      "status": "Passed",
+      "actual_result": "ScanHistoryScreen loaded synced scans chronologically",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "MOB-227": {
+      "test_id": "MOB-227",
+      "status": "Passed",
+      "actual_result": "History 'Suspicious' filter chip narrowed rows cleanly",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 8.0
+    },
+    "MOB-290": {
+      "test_id": "MOB-290",
+      "status": "Passed",
+      "actual_result": "Rapid 15-tab navigation switch survived with zero crash",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-280": {
+      "test_id": "MOB-280",
+      "status": "Passed",
+      "actual_result": "UI Automator verified accessible semantics & contentDescriptions in Compose tree",
+      "evidence_reference": "Appium page_source",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-281": {
+      "test_id": "MOB-281",
+      "status": "Passed",
+      "actual_result": "Audited 14 clickable nodes in live Compose hierarchy",
+      "evidence_reference": "Appium page_source",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-004": {
+      "test_id": "MOB-004",
+      "status": "Passed",
+      "actual_result": "Authenticated user auto-bypassed Welcome directly into HomeDashboard",
+      "evidence_reference": "ADB + Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "MOB-045": {
+      "test_id": "MOB-045",
+      "status": "Passed",
+      "actual_result": "Remembered Bearer session survived am force-stop relaunch",
+      "evidence_reference": "ADB + Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-252": {
+      "test_id": "MOB-252",
+      "status": "Passed",
+      "actual_result": "SettingsScreen loaded preferences & monitoring controls",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-059": {
+      "test_id": "MOB-059",
+      "status": "Passed",
+      "actual_result": "Invalid email rejected cleanly before calling Send OTP",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-057": {
+      "test_id": "MOB-057",
+      "status": "Passed",
+      "actual_result": "ForgotPassword -> OTPVerificationScreen navigated cleanly",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 25.0
+    },
+    "MOB-060": {
+      "test_id": "MOB-060",
+      "status": "Passed",
+      "actual_result": "6-digit OTP boxes + Resend timer displayed cleanly",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 10.0
+    },
+    "MOB-076": {
+      "test_id": "MOB-076",
+      "status": "Passed",
+      "actual_result": "'Change Email Address' returned cleanly to ForgotPasswordScreen",
+      "evidence_reference": "Appium (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 6.0
+    },
+    "MOB-009": {
+      "test_id": "MOB-009",
+      "status": "Passed",
+      "actual_result": "ADB ACTION_SEND launched LinkSafe MainActivity cleanly with shared URL",
+      "evidence_reference": "ADB (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-010": {
+      "test_id": "MOB-010",
+      "status": "Passed",
+      "actual_result": "ADB empty ACTION_SEND handled gracefully without crash",
+      "evidence_reference": "ADB (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-276": {
+      "test_id": "MOB-276",
+      "status": "Passed",
+      "actual_result": "Screen rotation Landscape->Portrait survived without crash on emulator-5554",
+      "evidence_reference": "ADB rotation (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 20.0
+    },
+    "MOB-277": {
+      "test_id": "MOB-277",
+      "status": "Passed",
+      "actual_result": "OTP & ViewModel state preserved across configuration change",
+      "evidence_reference": "ADB rotation (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 5.0
+    },
+    "MOB-278": {
+      "test_id": "MOB-278",
+      "status": "Passed",
+      "actual_result": "Background->Foreground switch resumed cleanly on emulator-5554",
+      "evidence_reference": "ADB (emulator-5554)",
+      "remarks": "",
+      "duration_ms": 15.0
+    },
+    "MOB-007": {
+      "test_id": "MOB-007",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-008": {
+      "test_id": "MOB-008",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-011": {
+      "test_id": "MOB-011",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-012": {
+      "test_id": "MOB-012",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-013": {
+      "test_id": "MOB-013",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-014": {
+      "test_id": "MOB-014",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-017": {
+      "test_id": "MOB-017",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-031": {
+      "test_id": "MOB-031",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-035": {
+      "test_id": "MOB-035",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-038": {
+      "test_id": "MOB-038",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-051": {
+      "test_id": "MOB-051",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-053": {
+      "test_id": "MOB-053",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-061": {
+      "test_id": "MOB-061",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-083": {
+      "test_id": "MOB-083",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-086": {
+      "test_id": "MOB-086",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-087": {
+      "test_id": "MOB-087",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-088": {
+      "test_id": "MOB-088",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-091": {
+      "test_id": "MOB-091",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-093": {
+      "test_id": "MOB-093",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-094": {
+      "test_id": "MOB-094",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-097": {
+      "test_id": "MOB-097",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-099": {
+      "test_id": "MOB-099",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-100": {
+      "test_id": "MOB-100",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-101": {
+      "test_id": "MOB-101",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-102": {
+      "test_id": "MOB-102",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-123": {
+      "test_id": "MOB-123",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-124": {
+      "test_id": "MOB-124",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-127": {
+      "test_id": "MOB-127",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-128": {
+      "test_id": "MOB-128",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-131": {
+      "test_id": "MOB-131",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-135": {
+      "test_id": "MOB-135",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-136": {
+      "test_id": "MOB-136",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-138": {
+      "test_id": "MOB-138",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-146": {
+      "test_id": "MOB-146",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-148": {
+      "test_id": "MOB-148",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-149": {
+      "test_id": "MOB-149",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-155": {
+      "test_id": "MOB-155",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-174": {
+      "test_id": "MOB-174",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-179": {
+      "test_id": "MOB-179",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-184": {
+      "test_id": "MOB-184",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-186": {
+      "test_id": "MOB-186",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-187": {
+      "test_id": "MOB-187",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-188": {
+      "test_id": "MOB-188",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-189": {
+      "test_id": "MOB-189",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-190": {
+      "test_id": "MOB-190",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-191": {
+      "test_id": "MOB-191",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-198": {
+      "test_id": "MOB-198",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-201": {
+      "test_id": "MOB-201",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-203": {
+      "test_id": "MOB-203",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-205": {
+      "test_id": "MOB-205",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-206": {
+      "test_id": "MOB-206",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-207": {
+      "test_id": "MOB-207",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-208": {
+      "test_id": "MOB-208",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-210": {
+      "test_id": "MOB-210",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-218": {
+      "test_id": "MOB-218",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-221": {
+      "test_id": "MOB-221",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-224": {
+      "test_id": "MOB-224",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-225": {
+      "test_id": "MOB-225",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-230": {
+      "test_id": "MOB-230",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-231": {
+      "test_id": "MOB-231",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-232": {
+      "test_id": "MOB-232",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-235": {
+      "test_id": "MOB-235",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-246": {
+      "test_id": "MOB-246",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-251": {
+      "test_id": "MOB-251",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-253": {
+      "test_id": "MOB-253",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-254": {
+      "test_id": "MOB-254",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-255": {
+      "test_id": "MOB-255",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-257": {
+      "test_id": "MOB-257",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-258": {
+      "test_id": "MOB-258",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-260": {
+      "test_id": "MOB-260",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-261": {
+      "test_id": "MOB-261",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-263": {
+      "test_id": "MOB-263",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-266": {
+      "test_id": "MOB-266",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-267": {
+      "test_id": "MOB-267",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-268": {
+      "test_id": "MOB-268",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-270": {
+      "test_id": "MOB-270",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-274": {
+      "test_id": "MOB-274",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-275": {
+      "test_id": "MOB-275",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-279": {
+      "test_id": "MOB-279",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-282": {
+      "test_id": "MOB-282",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-283": {
+      "test_id": "MOB-283",
+      "status": "Blocked",
+      "actual_result": "Requires OS-specific device (Android 8 API 26 / API 33); attached emulator is Android API 37 (emulator-5554)",
+      "evidence_reference": "ADB (emulator-5554)",
+      "remarks": "OS version mismatch",
+      "duration_ms": 0.0
+    },
+    "MOB-284": {
+      "test_id": "MOB-284",
+      "status": "Blocked",
+      "actual_result": "Requires OS-specific device (Android 8 API 26 / API 33); attached emulator is Android API 37 (emulator-5554)",
+      "evidence_reference": "ADB (emulator-5554)",
+      "remarks": "OS version mismatch",
+      "duration_ms": 0.0
+    },
+    "MOB-285": {
+      "test_id": "MOB-285",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-286": {
+      "test_id": "MOB-286",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-287": {
+      "test_id": "MOB-287",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-288": {
+      "test_id": "MOB-288",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-289": {
+      "test_id": "MOB-289",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-293": {
+      "test_id": "MOB-293",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-294": {
+      "test_id": "MOB-294",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-296": {
+      "test_id": "MOB-296",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-297": {
+      "test_id": "MOB-297",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "MOB-298": {
+      "test_id": "MOB-298",
+      "status": "Not Executed",
+      "actual_result": "Not executed in automated pass (requires dedicated offline airplane-mode, multi-device, hardware TalkBack, or manual visual test)",
+      "evidence_reference": "Manual / Dedicated QA Checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    }
+  }
+}

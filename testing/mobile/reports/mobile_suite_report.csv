@@ -1,10 +1,6 @@
 Test ID,Title,Module,Execution Mode,Status,Severity,Duration (ms),Details,Error Message,Evidence
-MOB-AUTO-01,test_appium_login_scan_and_history_e2e,mobile.tests.test_mobile_appium_e2e,Automated,Passed,Info,29953.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-02,test_appium_incoming_links_and_settings_navigation,mobile.tests.test_mobile_appium_e2e,Automated,Passed,Info,4513.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-03,test_appium_forgot_password_otp_flow_navigation,mobile.tests.test_mobile_appium_e2e,Automated,Passed,Info,24664.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-04,test_android_manifest_security_and_notification_listener,mobile.tests.test_mobile_contracts,Automated,Passed,Info,1.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-05,test_android_gradle_build_config_and_junit_presence,mobile.tests.test_mobile_contracts,Automated,Passed,Info,1.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-06,test_mobile_api_service_matches_php_router_endpoints,mobile.tests.test_mobile_contracts,Automated,Passed,Info,1.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-07,test_mobile_message_scanner_five_mandatory_accuracy_scenarios,mobile.tests.test_mobile_contracts,Automated,Passed,Info,249.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-08,test_mobile_incoming_link_capture_scan_and_delete_lifecycle,mobile.tests.test_mobile_contracts,Automated,Passed,Info,116.0,Automated execution passed,,pytest-mobile-raw.html
-MOB-AUTO-09,test_android_gradle_unit_test_suite,mobile.tests.test_mobile_contracts,Automated,Passed,Info,7295.0,Automated execution passed,,pytest-mobile-raw.html
+MOB-AUTO-01,test_android_manifest_security_and_notification_listener,mobile.tests.test_mobile_contracts,Automated,Passed,Info,1.0,Automated execution passed,,pytest-mobile-raw.html
+MOB-AUTO-02,test_android_gradle_build_config_and_junit_presence,mobile.tests.test_mobile_contracts,Automated,Passed,Info,1.0,Automated execution passed,,pytest-mobile-raw.html
+MOB-AUTO-03,test_mobile_api_service_matches_php_router_endpoints,mobile.tests.test_mobile_contracts,Automated,Passed,Info,1.0,Automated execution passed,,pytest-mobile-raw.html
+MOB-AUTO-04,test_mobile_message_scanner_five_mandatory_accuracy_scenarios,mobile.tests.test_mobile_contracts,Automated,Passed,Info,326.0,Automated execution passed,,pytest-mobile-raw.html
+MOB-AUTO-05,test_mobile_incoming_link_capture_scan_and_delete_lifecycle,mobile.tests.test_mobile_contracts,Automated,Passed,Info,402.0,Automated execution passed,,pytest-mobile-raw.html

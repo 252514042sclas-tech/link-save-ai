@@ -257,6 +257,7 @@ export function SettingsPage() {
                   <button
                     type="button"
                     role="switch"
+                    aria-label={pref.title}
                     aria-checked={pref.active}
                     disabled={savingPrefKey === pref.key}
                     onClick={() => toggleSetting(pref.key)}

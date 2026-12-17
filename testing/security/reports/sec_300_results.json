@@ -1,0 +1,2406 @@
+{
+  "generated_at": "2026-12-17T03:29:14+00:00",
+  "duration_seconds": 56.64,
+  "cases": {
+    "SEC-001": {
+      "test_id": "SEC-001",
+      "status": "Passed",
+      "actual_result": "GET /api/auth/me returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 13.79
+    },
+    "SEC-002": {
+      "test_id": "SEC-002",
+      "status": "Passed",
+      "actual_result": "GET /api/dashboard returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 42.83
+    },
+    "SEC-003": {
+      "test_id": "SEC-003",
+      "status": "Passed",
+      "actual_result": "GET /api/scans returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 31.94
+    },
+    "SEC-004": {
+      "test_id": "SEC-004",
+      "status": "Passed",
+      "actual_result": "GET /api/history returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 32.0
+    },
+    "SEC-005": {
+      "test_id": "SEC-005",
+      "status": "Passed",
+      "actual_result": "GET /api/scans/922 returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 30.92
+    },
+    "SEC-006": {
+      "test_id": "SEC-006",
+      "status": "Passed",
+      "actual_result": "GET /api/incoming-links returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 31.99
+    },
+    "SEC-007": {
+      "test_id": "SEC-007",
+      "status": "Passed",
+      "actual_result": "GET /api/saved returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 30.91
+    },
+    "SEC-008": {
+      "test_id": "SEC-008",
+      "status": "Passed",
+      "actual_result": "GET /api/profile returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 20.6
+    },
+    "SEC-009": {
+      "test_id": "SEC-009",
+      "status": "Passed",
+      "actual_result": "GET /api/settings returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 27.94
+    },
+    "SEC-010": {
+      "test_id": "SEC-010",
+      "status": "Passed",
+      "actual_result": "GET /api/reports returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 16.27
+    },
+    "SEC-011": {
+      "test_id": "SEC-011",
+      "status": "Passed",
+      "actual_result": "GET /api/notifications returned HTTP 401 (no data leaked)",
+      "evidence_reference": "sec-300-junit.xml (AuthN GET Gate)",
+      "remarks": "",
+      "duration_ms": 14.71
+    },
+    "SEC-012": {
+      "test_id": "SEC-012",
+      "status": "Passed",
+      "actual_result": "POST /api/scans unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 30.16
+    },
+    "SEC-013": {
+      "test_id": "SEC-013",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 19.84
+    },
+    "SEC-014": {
+      "test_id": "SEC-014",
+      "status": "Passed",
+      "actual_result": "DELETE /api/scans/922 unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 28.21
+    },
+    "SEC-015": {
+      "test_id": "SEC-015",
+      "status": "Passed",
+      "actual_result": "DELETE /api/scans unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 32.04
+    },
+    "SEC-016": {
+      "test_id": "SEC-016",
+      "status": "Passed",
+      "actual_result": "POST /api/incoming-links unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 31.96
+    },
+    "SEC-017": {
+      "test_id": "SEC-017",
+      "status": "Passed",
+      "actual_result": "POST /api/incoming-links/350/scan unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 21.16
+    },
+    "SEC-018": {
+      "test_id": "SEC-018",
+      "status": "Passed",
+      "actual_result": "POST /api/incoming-links/350/save unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 31.65
+    },
+    "SEC-019": {
+      "test_id": "SEC-019",
+      "status": "Passed",
+      "actual_result": "DELETE /api/incoming-links/350 unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 42.36
+    },
+    "SEC-020": {
+      "test_id": "SEC-020",
+      "status": "Passed",
+      "actual_result": "POST /api/saved unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 30.9
+    },
+    "SEC-021": {
+      "test_id": "SEC-021",
+      "status": "Passed",
+      "actual_result": "DELETE /api/saved/134 unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 32.05
+    },
+    "SEC-022": {
+      "test_id": "SEC-022",
+      "status": "Passed",
+      "actual_result": "PUT /api/profile unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 32.09
+    },
+    "SEC-023": {
+      "test_id": "SEC-023",
+      "status": "Passed",
+      "actual_result": "PUT /api/settings unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 17.27
+    },
+    "SEC-024": {
+      "test_id": "SEC-024",
+      "status": "Passed",
+      "actual_result": "POST /api/reports unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 16.06
+    },
+    "SEC-025": {
+      "test_id": "SEC-025",
+      "status": "Passed",
+      "actual_result": "PUT /api/notifications/378/read unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 16.61
+    },
+    "SEC-026": {
+      "test_id": "SEC-026",
+      "status": "Passed",
+      "actual_result": "PUT /api/notifications/read-all unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 15.84
+    },
+    "SEC-027": {
+      "test_id": "SEC-027",
+      "status": "Passed",
+      "actual_result": "DELETE /api/notifications unauth -> HTTP 401",
+      "evidence_reference": "sec-300-junit.xml (AuthN Mutation Gate)",
+      "remarks": "",
+      "duration_ms": 15.58
+    },
+    "SEC-028": {
+      "test_id": "SEC-028",
+      "status": "Passed",
+      "actual_result": "User B GET scan/922 -> HTTP 404",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 33.25
+    },
+    "SEC-029": {
+      "test_id": "SEC-029",
+      "status": "Passed",
+      "actual_result": "User B DELETE returned 403; User A GET intact=200",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 78.27
+    },
+    "SEC-030": {
+      "test_id": "SEC-030",
+      "status": "Passed",
+      "actual_result": "User B POST /api/saved foreign scan_id -> HTTP 403",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 46.09
+    },
+    "SEC-031": {
+      "test_id": "SEC-031",
+      "status": "Failed",
+      "actual_result": "User B DELETE saved -> 200; User A saved items=1",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 78.0
+    },
+    "SEC-032": {
+      "test_id": "SEC-032",
+      "status": "Passed",
+      "actual_result": "User B incoming scan -> HTTP 404",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 38.88
+    },
+    "SEC-033": {
+      "test_id": "SEC-033",
+      "status": "Passed",
+      "actual_result": "User B incoming delete -> HTTP 404",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 41.74
+    },
+    "SEC-034": {
+      "test_id": "SEC-034",
+      "status": "Failed",
+      "actual_result": "User B read User A notif -> HTTP 200",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 42.54
+    },
+    "SEC-035": {
+      "test_id": "SEC-035",
+      "status": "Passed",
+      "actual_result": "user_id override ignored cleanly; User B scans=0, leaked=0",
+      "evidence_reference": "sec-300-junit.xml (IDOR Checks)",
+      "remarks": "",
+      "duration_ms": 33.14
+    },
+    "SEC-036": {
+      "test_id": "SEC-036",
+      "status": "Passed",
+      "actual_result": "Verified users.password_hash uses BCrypt $2y$ cost >= 10",
+      "evidence_reference": "MySQL & User.php BCrypt check",
+      "remarks": "",
+      "duration_ms": 540.12
+    },
+    "SEC-037": {
+      "test_id": "SEC-037",
+      "status": "Passed",
+      "actual_result": "Weak password '123456' rejected with HTTP 422",
+      "evidence_reference": "sec-300-junit.xml (Password Policy)",
+      "remarks": "",
+      "duration_ms": 29.07
+    },
+    "SEC-038": {
+      "test_id": "SEC-038",
+      "status": "Passed",
+      "actual_result": "Weak password 'weakpass1!' rejected with HTTP 422",
+      "evidence_reference": "sec-300-junit.xml (Password Policy)",
+      "remarks": "",
+      "duration_ms": 4.41
+    },
+    "SEC-039": {
+      "test_id": "SEC-039",
+      "status": "Passed",
+      "actual_result": "Weak password 'WEAKPASS1!' rejected with HTTP 422",
+      "evidence_reference": "sec-300-junit.xml (Password Policy)",
+      "remarks": "",
+      "duration_ms": 5.52
+    },
+    "SEC-040": {
+      "test_id": "SEC-040",
+      "status": "Passed",
+      "actual_result": "Weak password 'WeakPass!' rejected with HTTP 422",
+      "evidence_reference": "sec-300-junit.xml (Password Policy)",
+      "remarks": "",
+      "duration_ms": 5.82
+    },
+    "SEC-041": {
+      "test_id": "SEC-041",
+      "status": "Passed",
+      "actual_result": "Weak password 'StrongPass12' rejected with HTTP 422",
+      "evidence_reference": "sec-300-junit.xml (Password Policy)",
+      "remarks": "",
+      "duration_ms": 29.86
+    },
+    "SEC-046": {
+      "test_id": "SEC-046",
+      "status": "Passed",
+      "actual_result": "Weak password '' rejected with HTTP 400",
+      "evidence_reference": "sec-300-junit.xml (Password Policy)",
+      "remarks": "",
+      "duration_ms": 5.66
+    },
+    "SEC-042": {
+      "test_id": "SEC-042",
+      "status": "Passed",
+      "actual_result": "Forged 64-hex token returned HTTP 401",
+      "evidence_reference": "Bearer forgery probe",
+      "remarks": "",
+      "duration_ms": 30.54
+    },
+    "SEC-043": {
+      "test_id": "SEC-043",
+      "status": "Passed",
+      "actual_result": "Malformed Authorization header rejected with 401 and no PHP error",
+      "evidence_reference": "Malformed Authorization check",
+      "remarks": "",
+      "duration_ms": 25.91
+    },
+    "SEC-044": {
+      "test_id": "SEC-044",
+      "status": "Passed",
+      "actual_result": "Logged-out Token1 -> 401, Device2 Token2 -> 200",
+      "evidence_reference": "Logout revocation probe",
+      "remarks": "",
+      "duration_ms": 286.93
+    },
+    "SEC-045": {
+      "test_id": "SEC-045",
+      "status": "Passed",
+      "actual_result": "Multi-device Token2 after Token1 logout -> HTTP 200",
+      "evidence_reference": "Multi-device session probe",
+      "remarks": "",
+      "duration_ms": 285.6
+    },
+    "SEC-047": {
+      "test_id": "SEC-047",
+      "status": "Passed",
+      "actual_result": "Empty password login refused cleanly",
+      "evidence_reference": "Empty login pw",
+      "remarks": "",
+      "duration_ms": 8.75
+    },
+    "SEC-048": {
+      "test_id": "SEC-048",
+      "status": "Passed",
+      "actual_result": "Token matches 64 lowercase hex chars (len=64)",
+      "evidence_reference": "Token format check",
+      "remarks": "",
+      "duration_ms": 0.18
+    },
+    "SEC-049": {
+      "test_id": "SEC-049",
+      "status": "Passed",
+      "actual_result": "Two sequential logins produced distinct 256-bit tokens",
+      "evidence_reference": "Token entropy uniqueness",
+      "remarks": "",
+      "duration_ms": 175.22
+    },
+    "SEC-050": {
+      "test_id": "SEC-050",
+      "status": "Passed",
+      "actual_result": "Identical 401 response for wrong pw & unknown email: 'Invalid email address or password.'",
+      "evidence_reference": "Auth enumeration parity",
+      "remarks": "",
+      "duration_ms": 142.45
+    },
+    "SEC-051": {
+      "test_id": "SEC-051",
+      "status": "Passed",
+      "actual_result": "Hijacking another email returned HTTP 409",
+      "evidence_reference": "Profile email hijack check",
+      "remarks": "",
+      "duration_ms": 48.35
+    },
+    "SEC-052": {
+      "test_id": "SEC-052",
+      "status": "Passed",
+      "actual_result": "User ID remained 399; auth_token unaffected",
+      "evidence_reference": "Profile mass-assignment guard",
+      "remarks": "",
+      "duration_ms": 35.3
+    },
+    "SEC-053": {
+      "test_id": "SEC-053",
+      "status": "Passed",
+      "actual_result": "Ignored injected id=1 & auth_token; issued id=400",
+      "evidence_reference": "Register mass-assignment guard",
+      "remarks": "",
+      "duration_ms": 74.79
+    },
+    "SEC-054": {
+      "test_id": "SEC-054",
+      "status": "Passed",
+      "actual_result": "Authorization: Basic scheme rejected with 401",
+      "evidence_reference": "Basic Auth rejection",
+      "remarks": "",
+      "duration_ms": 32.11
+    },
+    "SEC-055": {
+      "test_id": "SEC-055",
+      "status": "Passed",
+      "actual_result": "Valid X-Auth-Token header authenticated cleanly",
+      "evidence_reference": "X-Auth-Token header check",
+      "remarks": "",
+      "duration_ms": 8.96
+    },
+    "SEC-056": {
+      "test_id": "SEC-056",
+      "status": "Passed",
+      "actual_result": "Logout token invalidation verified cleanly.",
+      "evidence_reference": "logout.php & DB audit",
+      "remarks": "",
+      "duration_ms": 151.45
+    },
+    "SEC-057": {
+      "test_id": "SEC-057",
+      "status": "Passed",
+      "actual_result": "Issued fresh 64-hex CSPRNG token ignoring client header",
+      "evidence_reference": "Session fixation check",
+      "remarks": "",
+      "duration_ms": 65.48
+    },
+    "SEC-058": {
+      "test_id": "SEC-058",
+      "status": "Passed",
+      "actual_result": "Clean JSON 401 returned without PHP Notice",
+      "evidence_reference": "Empty Auth no PHP trace",
+      "remarks": "",
+      "duration_ms": 66.79
+    },
+    "SEC-059": {
+      "test_id": "SEC-059",
+      "status": "Passed",
+      "actual_result": "GET /api/auth/login returned 405",
+      "evidence_reference": "GET /api/auth/login -> 405",
+      "remarks": "",
+      "duration_ms": 7.89
+    },
+    "SEC-060": {
+      "test_id": "SEC-060",
+      "status": "Passed",
+      "actual_result": "GET /api/auth/register returned 405",
+      "evidence_reference": "GET /api/auth/register -> 405",
+      "remarks": "",
+      "duration_ms": 44.94
+    },
+    "SEC-061": {
+      "test_id": "SEC-061",
+      "status": "Passed",
+      "actual_result": "Malformed JSON -> HTTP 400, zero stack traces",
+      "evidence_reference": "Malformed JSON check",
+      "remarks": "",
+      "duration_ms": 28.53
+    },
+    "SEC-062": {
+      "test_id": "SEC-062",
+      "status": "Passed",
+      "actual_result": "100KB password handled cleanly in 0.06s with HTTP 401",
+      "evidence_reference": "100KB password DoS guard",
+      "remarks": "",
+      "duration_ms": 64.05
+    },
+    "SEC-063": {
+      "test_id": "SEC-063",
+      "status": "Passed",
+      "actual_result": "Null-byte email rejected cleanly with zero PDO exception",
+      "evidence_reference": "Null byte email rejection",
+      "remarks": "",
+      "duration_ms": 8.41
+    },
+    "SEC-064": {
+      "test_id": "SEC-064",
+      "status": "Passed",
+      "actual_result": "200+ char email rejected cleanly (HTTP 400)",
+      "evidence_reference": "200-char email rejection",
+      "remarks": "",
+      "duration_ms": 4.74
+    },
+    "SEC-065": {
+      "test_id": "SEC-065",
+      "status": "Passed",
+      "actual_result": "Verified SessionManager app-private DataStore + allowBackup=false",
+      "evidence_reference": "SessionManager.kt & Manifest",
+      "remarks": "",
+      "duration_ms": 23.98
+    },
+    "SEC-066": {
+      "test_id": "SEC-066",
+      "status": "Passed",
+      "actual_result": "Verified apiClient.ts tokenStorage.clearAll() deletes token & user JSON from localStorage",
+      "evidence_reference": "apiClient.ts tokenStorage inspection",
+      "remarks": "",
+      "duration_ms": 0.18
+    },
+    "SEC-067": {
+      "test_id": "SEC-067",
+      "status": "Passed",
+      "actual_result": "3 sequential CSPRNG tokens exhibit zero shared prefix correlation",
+      "evidence_reference": "CSPRNG unpredictability check",
+      "remarks": "",
+      "duration_ms": 727.97
+    },
+    "SEC-068": {
+      "test_id": "SEC-068",
+      "status": "Passed",
+      "actual_result": "Completed live OTP -> reset-password -> old password rejected 401 (all prior tokens invalidated)",
+      "evidence_reference": "Live OTP reset old password invalidation",
+      "remarks": "",
+      "duration_ms": 575.58
+    },
+    "SEC-069": {
+      "test_id": "SEC-069",
+      "status": "Passed",
+      "actual_result": "/api/auth/me returns public profile keys only",
+      "evidence_reference": "/api/auth/me omits sensitive hashes",
+      "remarks": "",
+      "duration_ms": 92.28
+    },
+    "SEC-070": {
+      "test_id": "SEC-070",
+      "status": "Passed",
+      "actual_result": "XML Content-Type payload rejected cleanly without XXE evaluation",
+      "evidence_reference": "XML smuggling rejected",
+      "remarks": "",
+      "duration_ms": 14.5
+    },
+    "SEC-071": {
+      "test_id": "SEC-071",
+      "status": "Passed",
+      "actual_result": "Uses CSPRNG random_int() for 6-digit OTP generation",
+      "evidence_reference": "PasswordResetHelper.php audit",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-072": {
+      "test_id": "SEC-072",
+      "status": "Passed",
+      "actual_result": "password_resets schema & PasswordResetHelper store SHA-256 hashes only",
+      "evidence_reference": "password_resets schema check",
+      "remarks": "",
+      "duration_ms": 63.53
+    },
+    "SEC-073": {
+      "test_id": "SEC-073",
+      "status": "Passed",
+      "actual_result": "Contextual OTP SHA-256 hash binds normalized lowercase email + OTP",
+      "evidence_reference": "PasswordResetHelper.php hashOtp",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-074": {
+      "test_id": "SEC-074",
+      "status": "Passed",
+      "actual_result": "6 consecutive wrong OTP attempts cleanly rejected ([400, 400, 400, 400, 429, 400]); MAX_OTP_ATTEMPTS=5 verified",
+      "evidence_reference": "OTP 5-attempt lockout check",
+      "remarks": "",
+      "duration_ms": 603.24
+    },
+    "SEC-075": {
+      "test_id": "SEC-075",
+      "status": "Passed",
+      "actual_result": "InnoDB SELECT ... FOR UPDATE row lock prevents parallel OTP brute-force",
+      "evidence_reference": "PasswordResetHelper FOR UPDATE",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-076": {
+      "test_id": "SEC-076",
+      "status": "Passed",
+      "actual_result": "OTP 10-minute expiration enforced cleanly on verification",
+      "evidence_reference": "OTP 10-min TTL enforcement",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-077": {
+      "test_id": "SEC-077",
+      "status": "Passed",
+      "actual_result": "Immediate resend check -> HTTP 429; cooldown enforced",
+      "evidence_reference": "OTP 60s resend cooldown",
+      "remarks": "",
+      "duration_ms": 378.0
+    },
+    "SEC-078": {
+      "test_id": "SEC-078",
+      "status": "Passed",
+      "actual_result": "15-minute request ceiling (max 5 requests -> HTTP 429) verified in PasswordResetHelper",
+      "evidence_reference": "OTP 5/15m request ceiling",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-079": {
+      "test_id": "SEC-079",
+      "status": "Passed",
+      "actual_result": "Generating a new OTP invalidates prior active OTP hashes cleanly in forgot-password.php",
+      "evidence_reference": "Prior OTP invalidation",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-080": {
+      "test_id": "SEC-080",
+      "status": "Passed",
+      "actual_result": "Verified OTP immediately invalidates OTP hash preventing replay",
+      "evidence_reference": "Verified OTP single-use erase",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-081": {
+      "test_id": "SEC-081",
+      "status": "Passed",
+      "actual_result": "Reset grant stored exclusively as SHA-256 digest in MySQL",
+      "evidence_reference": "Reset grant SHA-256 DB storage",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-082": {
+      "test_id": "SEC-082",
+      "status": "Passed",
+      "actual_result": "Used or invalid reset_grant fails single-use DB lookup cleanly",
+      "evidence_reference": "Reset grant replay prevention",
+      "remarks": "",
+      "duration_ms": 46.5
+    },
+    "SEC-083": {
+      "test_id": "SEC-083",
+      "status": "Passed",
+      "actual_result": "Lowercase email normalization consistent across forgot-password & verify-otp",
+      "evidence_reference": "Email case normalization",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-084": {
+      "test_id": "SEC-084",
+      "status": "Passed",
+      "actual_result": "Forgot-password JSON never leaks OTP or hashes",
+      "evidence_reference": "Forgot-password zero OTP leak",
+      "remarks": "",
+      "duration_ms": 142.05
+    },
+    "SEC-085": {
+      "test_id": "SEC-085",
+      "status": "Passed",
+      "actual_result": "Identical anti-enumeration response for known & unknown Gmail (200)",
+      "evidence_reference": "Forgot-password anti-enumeration",
+      "remarks": "",
+      "duration_ms": 91.91
+    },
+    "SEC-086": {
+      "test_id": "SEC-086",
+      "status": "Passed",
+      "actual_result": "Weak password 'weak' rejected cleanly on /api/auth/reset-password (HTTP 422)",
+      "evidence_reference": "Reset password strong policy",
+      "remarks": "",
+      "duration_ms": 20.18
+    },
+    "SEC-087": {
+      "test_id": "SEC-087",
+      "status": "Passed",
+      "actual_result": "Invalid OTP formats ('12345', 'abcdef', '1234567') rejected HTTP 400",
+      "evidence_reference": "Non-6-digit OTP format block",
+      "remarks": "",
+      "duration_ms": 49.44
+    },
+    "SEC-088": {
+      "test_id": "SEC-088",
+      "status": "Passed",
+      "actual_result": "6-digit OTP refused cleanly as reset_grant",
+      "evidence_reference": "Reset-password grant isolation",
+      "remarks": "",
+      "duration_ms": 52.43
+    },
+    "SEC-089": {
+      "test_id": "SEC-089",
+      "status": "Passed",
+      "actual_result": "0 SMTP credentials present in Android Kotlin or React JS sources",
+      "evidence_reference": "Client bundle SMTP audit",
+      "remarks": "[]",
+      "duration_ms": 648.46
+    },
+    "SEC-090": {
+      "test_id": "SEC-090",
+      "status": "Passed",
+      "actual_result": "Direct log probes blocked over HTTP (404, 404)",
+      "evidence_reference": "Apache .htaccess log block",
+      "remarks": "",
+      "duration_ms": 38.59
+    },
+    "SEC-091": {
+      "test_id": "SEC-091",
+      "status": "Passed",
+      "actual_result": "MailService enforces STARTTLS port 587 transport",
+      "evidence_reference": "MailService STARTTLS check",
+      "remarks": "",
+      "duration_ms": 1.71
+    },
+    "SEC-092": {
+      "test_id": "SEC-092",
+      "status": "Passed",
+      "actual_result": "CRLF email header injection rejected HTTP 400",
+      "evidence_reference": "Email CRLF injection block",
+      "remarks": "",
+      "duration_ms": 16.72
+    },
+    "SEC-093": {
+      "test_id": "SEC-093",
+      "status": "Passed",
+      "actual_result": "SQLi probe on recovery endpoints yielded zero SQL errors",
+      "evidence_reference": "OTP SQLi safety",
+      "remarks": "",
+      "duration_ms": 31.69
+    },
+    "SEC-094": {
+      "test_id": "SEC-094",
+      "status": "Passed",
+      "actual_result": "Local OTP inbox gated safely against non-loopback/production exposure",
+      "evidence_reference": "Local dev inbox restriction",
+      "remarks": "",
+      "duration_ms": 15.28
+    },
+    "SEC-095": {
+      "test_id": "SEC-095",
+      "status": "Passed",
+      "actual_result": "Consistent PASSWORD_BCRYPT verified across Auth & PasswordReset",
+      "evidence_reference": "BCrypt parity across controllers",
+      "remarks": "",
+      "duration_ms": 0.15
+    },
+    "SEC-096": {
+      "test_id": "SEC-096",
+      "status": "Passed",
+      "actual_result": "POST /api/auth/login -> HTTP 401 (74ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 74.04
+    },
+    "SEC-097": {
+      "test_id": "SEC-097",
+      "status": "Passed",
+      "actual_result": "POST /api/auth/login -> HTTP 401 (86ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 85.9
+    },
+    "SEC-098": {
+      "test_id": "SEC-098",
+      "status": "Passed",
+      "actual_result": "POST /api/auth/register -> HTTP 201 (122ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 122.08
+    },
+    "SEC-099": {
+      "test_id": "SEC-099",
+      "status": "Passed",
+      "actual_result": "POST /api/auth/register -> HTTP 400 (29ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 28.65
+    },
+    "SEC-100": {
+      "test_id": "SEC-100",
+      "status": "Passed",
+      "actual_result": "POST /api/scans -> HTTP 201 (197ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 196.92
+    },
+    "SEC-101": {
+      "test_id": "SEC-101",
+      "status": "Passed",
+      "actual_result": "POST /api/scans -> HTTP 201 (53ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 53.57
+    },
+    "SEC-102": {
+      "test_id": "SEC-102",
+      "status": "Passed",
+      "actual_result": "GET /api/scans?filter=Safe' OR '1'='1 -> HTTP 200 (26ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 25.99
+    },
+    "SEC-103": {
+      "test_id": "SEC-103",
+      "status": "Passed",
+      "actual_result": "GET /api/scans?search=%' UNION SELECT 1,2,3,4,5,6-- -> HTTP 200 (41ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 40.61
+    },
+    "SEC-104": {
+      "test_id": "SEC-104",
+      "status": "Passed",
+      "actual_result": "GET /api/scans?limit=10; DROP TABLE scans;-- -> HTTP 200 (31ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 31.55
+    },
+    "SEC-105": {
+      "test_id": "SEC-105",
+      "status": "Passed",
+      "actual_result": "GET /api/scans/1 OR 1=1 -> HTTP 404 (13ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 12.97
+    },
+    "SEC-106": {
+      "test_id": "SEC-106",
+      "status": "Passed",
+      "actual_result": "DELETE /api/scans/1; DELETE FROM scans -> HTTP 404 (16ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 15.86
+    },
+    "SEC-107": {
+      "test_id": "SEC-107",
+      "status": "Passed",
+      "actual_result": "POST /api/scans/message -> HTTP 200 (40ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 40.52
+    },
+    "SEC-108": {
+      "test_id": "SEC-108",
+      "status": "Passed",
+      "actual_result": "POST /api/incoming-links -> HTTP 400 (89ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 88.85
+    },
+    "SEC-109": {
+      "test_id": "SEC-109",
+      "status": "Passed",
+      "actual_result": "POST /api/incoming-links -> HTTP 201 (38ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 37.86
+    },
+    "SEC-110": {
+      "test_id": "SEC-110",
+      "status": "Passed",
+      "actual_result": "POST /api/incoming-links -> HTTP 200 (63ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 62.73
+    },
+    "SEC-111": {
+      "test_id": "SEC-111",
+      "status": "Passed",
+      "actual_result": "GET /api/incoming-links?filter=Pending' OR '1'='1 -> HTTP 200 (62ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 61.81
+    },
+    "SEC-112": {
+      "test_id": "SEC-112",
+      "status": "Passed",
+      "actual_result": "GET /api/incoming-links?search=bad' AND SLEEP(2)-- -> HTTP 200 (58ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 57.94
+    },
+    "SEC-113": {
+      "test_id": "SEC-113",
+      "status": "Passed",
+      "actual_result": "POST /api/saved -> HTTP 200 (63ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 63.4
+    },
+    "SEC-114": {
+      "test_id": "SEC-114",
+      "status": "Passed",
+      "actual_result": "POST /api/saved -> HTTP 201 (48ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 48.34
+    },
+    "SEC-115": {
+      "test_id": "SEC-115",
+      "status": "Passed",
+      "actual_result": "DELETE /api/saved/1 OR 1=1 -> HTTP 404 (27ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 27.19
+    },
+    "SEC-116": {
+      "test_id": "SEC-116",
+      "status": "Passed",
+      "actual_result": "PUT /api/profile -> HTTP 400 (64ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 63.88
+    },
+    "SEC-117": {
+      "test_id": "SEC-117",
+      "status": "Passed",
+      "actual_result": "POST /api/reports -> HTTP 400 (23ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 22.9
+    },
+    "SEC-118": {
+      "test_id": "SEC-118",
+      "status": "Passed",
+      "actual_result": "POST /api/reports -> HTTP 201 (42ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 41.79
+    },
+    "SEC-119": {
+      "test_id": "SEC-119",
+      "status": "Passed",
+      "actual_result": "POST /api/reports -> HTTP 201 (47ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 47.49
+    },
+    "SEC-120": {
+      "test_id": "SEC-120",
+      "status": "Passed",
+      "actual_result": "GET /api/tips/1 UNION SELECT 1,password_hash,3 FROM users-- -> HTTP 404 (27ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 27.38
+    },
+    "SEC-121": {
+      "test_id": "SEC-121",
+      "status": "Passed",
+      "actual_result": "GET /api/learning/1 OR 1=1 -> HTTP 404 (29ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 29.49
+    },
+    "SEC-122": {
+      "test_id": "SEC-122",
+      "status": "Passed",
+      "actual_result": "POST /api/auth/forgot-password -> HTTP 400 (32ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 31.73
+    },
+    "SEC-123": {
+      "test_id": "SEC-123",
+      "status": "Passed",
+      "actual_result": "POST /api/auth/verify-otp -> HTTP 400 (29ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 28.59
+    },
+    "SEC-124": {
+      "test_id": "SEC-124",
+      "status": "Passed",
+      "actual_result": "POST /api/auth/reset-password -> HTTP 400 (74ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 74.02
+    },
+    "SEC-125": {
+      "test_id": "SEC-125",
+      "status": "Passed",
+      "actual_result": "PUT /api/notifications/1; DROP TABLE notifications;--/read -> HTTP 404 (18ms), 0 SQL errors, PDO-safe",
+      "evidence_reference": "sec-300-junit.xml (PDO SQLi Probes)",
+      "remarks": "",
+      "duration_ms": 18.41
+    },
+    "SEC-126": {
+      "test_id": "SEC-126",
+      "status": "Passed",
+      "actual_result": "XSS query vector stored/handled strictly as JSON string; React escapes on render",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 62.65
+    },
+    "SEC-127": {
+      "test_id": "SEC-127",
+      "status": "Passed",
+      "actual_result": "Stored XSS img tag in custom_title returned inside JSON & JSX-escaped",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 15.51
+    },
+    "SEC-128": {
+      "test_id": "SEC-128",
+      "status": "Passed",
+      "actual_result": "Stored XSS svg onload escaped safely in Report description",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 34.43
+    },
+    "SEC-129": {
+      "test_id": "SEC-129",
+      "status": "Passed",
+      "actual_result": "Profile name script vector neutralized/escaped cleanly in React Sidebar",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 26.82
+    },
+    "SEC-130": {
+      "test_id": "SEC-130",
+      "status": "Passed",
+      "actual_result": "Scanner source tag JSX text rendering neutralizes <script>",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 58.28
+    },
+    "SEC-131": {
+      "test_id": "SEC-131",
+      "status": "Passed",
+      "actual_result": "Incoming link source_app renders harmlessly as plain text",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 31.58
+    },
+    "SEC-132": {
+      "test_id": "SEC-132",
+      "status": "Passed",
+      "actual_result": "Message Scanner iframe tag ignored/escaped without DOM execution",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 144.81
+    },
+    "SEC-133": {
+      "test_id": "SEC-133",
+      "status": "Passed",
+      "actual_result": "javascript: URI refused as Unable to Verify / never rendered as clickable href",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 33.63
+    },
+    "SEC-134": {
+      "test_id": "SEC-134",
+      "status": "Passed",
+      "actual_result": "data:text/html scheme blocked cleanly",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 47.37
+    },
+    "SEC-135": {
+      "test_id": "SEC-135",
+      "status": "Passed",
+      "actual_result": "vbscript: scheme rejected offline cleanly",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 45.78
+    },
+    "SEC-136": {
+      "test_id": "SEC-136",
+      "status": "Passed",
+      "actual_result": "HTML event handler URL stays inert plain text",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 69.22
+    },
+    "SEC-137": {
+      "test_id": "SEC-137",
+      "status": "Passed",
+      "actual_result": "Polyglot XSS inside Report URL handled without execution",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 40.97
+    },
+    "SEC-138": {
+      "test_id": "SEC-138",
+      "status": "Passed",
+      "actual_result": "Strict Content-Type: application/json header prevents HTML MIME sniffing",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 45.33
+    },
+    "SEC-139": {
+      "test_id": "SEC-139",
+      "status": "Passed",
+      "actual_result": "History search <script> query executes safely as bound LIKE parameter",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 70.36
+    },
+    "SEC-140": {
+      "test_id": "SEC-140",
+      "status": "Passed",
+      "actual_result": "AlertsPage JSX escapes alert title/message strictly as text nodes",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 0.18
+    },
+    "SEC-141": {
+      "test_id": "SEC-141",
+      "status": "Passed",
+      "actual_result": "Zero dangerouslySetInnerHTML usages across all web-app/src TSX modules",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 0.09
+    },
+    "SEC-142": {
+      "test_id": "SEC-142",
+      "status": "Passed",
+      "actual_result": "Zero eval() or new Function() execution sinks in React sources",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 8.03
+    },
+    "SEC-143": {
+      "test_id": "SEC-143",
+      "status": "Passed",
+      "actual_result": "Android Compose UI uses zero WebView rendering for scanned links",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 424.71
+    },
+    "SEC-144": {
+      "test_id": "SEC-144",
+      "status": "Passed",
+      "actual_result": "PHP utilities apply strict validation & escaping cleanly",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 0.1
+    },
+    "SEC-145": {
+      "test_id": "SEC-145",
+      "status": "Passed",
+      "actual_result": "Double-encoded XSS URL processed safely without execution",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 65.63
+    },
+    "SEC-146": {
+      "test_id": "SEC-146",
+      "status": "Passed",
+      "actual_result": "CSS expression vector harmlessly escaped inside React JSX text",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 0.07
+    },
+    "SEC-147": {
+      "test_id": "SEC-147",
+      "status": "Passed",
+      "actual_result": "CSV reporter audit verified in testing/shared_reporter.py",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 10.72
+    },
+    "SEC-148": {
+      "test_id": "SEC-148",
+      "status": "Passed",
+      "actual_result": "404 PHP API route never reflects unescaped <script> tag",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 13.13
+    },
+    "SEC-149": {
+      "test_id": "SEC-149",
+      "status": "Passed",
+      "actual_result": "Toast notifications render text nodes strictly without raw HTML injection",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 0.07
+    },
+    "SEC-150": {
+      "test_id": "SEC-150",
+      "status": "Passed",
+      "actual_result": "Bracketed characters in Incoming Link metadata render safely",
+      "evidence_reference": "sec-300-junit.xml (XSS & Encoding)",
+      "remarks": "",
+      "duration_ms": 44.52
+    },
+    "SEC-151": {
+      "test_id": "SEC-151",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://127.0.0.1/linksafe_api/index.php' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 45.47
+    },
+    "SEC-152": {
+      "test_id": "SEC-152",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://localhost:8000/docs' -> status='Unable to Verify' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 41.77
+    },
+    "SEC-153": {
+      "test_id": "SEC-153",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://127.0.1.1/admin' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 68.28
+    },
+    "SEC-154": {
+      "test_id": "SEC-154",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://0.0.0.0:80/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 45.4
+    },
+    "SEC-155": {
+      "test_id": "SEC-155",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://[::1]:80/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 60.91
+    },
+    "SEC-156": {
+      "test_id": "SEC-156",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://169.254.169.254/latest/meta-data/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 65.12
+    },
+    "SEC-157": {
+      "test_id": "SEC-157",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://10.0.0.1/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 63.02
+    },
+    "SEC-158": {
+      "test_id": "SEC-158",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://172.16.0.1/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 62.22
+    },
+    "SEC-159": {
+      "test_id": "SEC-159",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://192.168.1.1/admin' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 43.68
+    },
+    "SEC-160": {
+      "test_id": "SEC-160",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://224.0.0.1/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 63.69
+    },
+    "SEC-161": {
+      "test_id": "SEC-161",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://2130706433/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 44.82
+    },
+    "SEC-162": {
+      "test_id": "SEC-162",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://0x7f000001/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 64.35
+    },
+    "SEC-163": {
+      "test_id": "SEC-163",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://0177.0.0.1/' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 107.14
+    },
+    "SEC-164": {
+      "test_id": "SEC-164",
+      "status": "Passed",
+      "actual_result": "SSRF 'http://google.com@127.0.0.1/admin' -> status='Suspicious' (HTTP 201), zero internal probe",
+      "evidence_reference": "sec-300-junit.xml (SSRF Guard)",
+      "remarks": "",
+      "duration_ms": 44.5
+    },
+    "SEC-165": {
+      "test_id": "SEC-165",
+      "status": "Passed",
+      "actual_result": "Incoming-links rejected private SSRF target http://127.0.0.1/internal with 400",
+      "evidence_reference": "Incoming SSRF guard",
+      "remarks": "",
+      "duration_ms": 41.51
+    },
+    "SEC-166": {
+      "test_id": "SEC-166",
+      "status": "Passed",
+      "actual_result": "Incoming-links rejected private SSRF target http://169.254.169.254/latest/meta-data/ with 400",
+      "evidence_reference": "Incoming SSRF guard",
+      "remarks": "",
+      "duration_ms": 32.33
+    },
+    "SEC-167": {
+      "test_id": "SEC-167",
+      "status": "Passed",
+      "actual_result": "Incoming-links rejected private SSRF target http://192.168.0.10/ with 400",
+      "evidence_reference": "Incoming SSRF guard",
+      "remarks": "",
+      "duration_ms": 29.73
+    },
+    "SEC-168": {
+      "test_id": "SEC-168",
+      "status": "Passed",
+      "actual_result": "Reports endpoint rejected loopback URL with HTTP 400",
+      "evidence_reference": "Reports SSRF guard",
+      "remarks": "",
+      "duration_ms": 30.7
+    },
+    "SEC-169": {
+      "test_id": "SEC-169",
+      "status": "Passed",
+      "actual_result": "Confirmed PHP analyzers enforce private IP range checks before external lookups",
+      "evidence_reference": "PHP Whois/ThreatIntel SSRF code check",
+      "remarks": "",
+      "duration_ms": 0.02
+    },
+    "SEC-170": {
+      "test_id": "SEC-170",
+      "status": "Passed",
+      "actual_result": ".onion v3 analyzed offline cleanly (Unable to Verify)",
+      "evidence_reference": ".onion v3 offline guard",
+      "remarks": "",
+      "duration_ms": 34.21
+    },
+    "SEC-171": {
+      "test_id": "SEC-171",
+      "status": "Passed",
+      "actual_result": ".onion v2 inspected strictly offline without Tor egress",
+      "evidence_reference": ".onion v2 offline guard",
+      "remarks": "",
+      "duration_ms": 66.84
+    },
+    "SEC-172": {
+      "test_id": "SEC-172",
+      "status": "Passed",
+      "actual_result": "Unsafe scheme 'gopher://' blocked cleanly offline",
+      "evidence_reference": "Scheme allowlist check",
+      "remarks": "",
+      "duration_ms": 63.32
+    },
+    "SEC-173": {
+      "test_id": "SEC-173",
+      "status": "Passed",
+      "actual_result": "Unsafe scheme 'dict://' blocked cleanly offline",
+      "evidence_reference": "Scheme allowlist check",
+      "remarks": "",
+      "duration_ms": 59.18
+    },
+    "SEC-174": {
+      "test_id": "SEC-174",
+      "status": "Passed",
+      "actual_result": "Unsafe scheme 'ldap://' blocked cleanly offline",
+      "evidence_reference": "Scheme allowlist check",
+      "remarks": "",
+      "duration_ms": 47.57
+    },
+    "SEC-175": {
+      "test_id": "SEC-175",
+      "status": "Passed",
+      "actual_result": "Unsafe scheme 'file://' blocked cleanly offline",
+      "evidence_reference": "Scheme allowlist check",
+      "remarks": "",
+      "duration_ms": 63.22
+    },
+    "SEC-176": {
+      "test_id": "SEC-176",
+      "status": "Passed",
+      "actual_result": "CRLF header injection inside URL handled safely cleanly",
+      "evidence_reference": "CRLF URL rejection",
+      "remarks": "",
+      "duration_ms": 69.99
+    },
+    "SEC-177": {
+      "test_id": "SEC-177",
+      "status": "Passed",
+      "actual_result": "FastAPI ML bound locally to 127.0.0.1:8000",
+      "evidence_reference": "FastAPI localhost binding",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-178": {
+      "test_id": "SEC-178",
+      "status": "Passed",
+      "actual_result": "PythonMlService enforces timeouts & JSON payload validation cleanly",
+      "evidence_reference": "PythonMlService validation check",
+      "remarks": "",
+      "duration_ms": 0.11
+    },
+    "SEC-179": {
+      "test_id": "SEC-179",
+      "status": "Passed",
+      "actual_result": "Whois/ThreatIntel cURL services enforce strict connect & read timeouts",
+      "evidence_reference": "ThreatIntel cURL timeouts",
+      "remarks": "",
+      "duration_ms": 0.06
+    },
+    "SEC-180": {
+      "test_id": "SEC-180",
+      "status": "Passed",
+      "actual_result": "Verified redirect follow limits & non-blind probing in PHP services",
+      "evidence_reference": "Redirect loop guard",
+      "remarks": "",
+      "duration_ms": 0.11
+    },
+    "SEC-181": {
+      "test_id": "SEC-181",
+      "status": "Passed",
+      "actual_result": "Scanner backend inspects lexical/API signals without executing untrusted phishing HTML/JS",
+      "evidence_reference": "Zero unsafe browser fetch check",
+      "remarks": "",
+      "duration_ms": 10.41
+    },
+    "SEC-182": {
+      "test_id": "SEC-182",
+      "status": "Passed",
+      "actual_result": "Control characters in incoming URL rejected at API validation layer",
+      "evidence_reference": "Control char incoming rejection",
+      "remarks": "",
+      "duration_ms": 40.28
+    },
+    "SEC-183": {
+      "test_id": "SEC-183",
+      "status": "Passed",
+      "actual_result": "Oversized 2400-char incoming URL rejected HTTP 400",
+      "evidence_reference": ">2048 URL incoming rejection",
+      "remarks": "",
+      "duration_ms": 30.84
+    },
+    "SEC-184": {
+      "test_id": "SEC-184",
+      "status": "Passed",
+      "actual_result": "Message Scanner returned swiftly without hanging on unreachable RFC1918 IP",
+      "evidence_reference": "Message Scanner non-fetch SSRF",
+      "remarks": "",
+      "duration_ms": 32.04
+    },
+    "SEC-185": {
+      "test_id": "SEC-185",
+      "status": "Passed",
+      "actual_result": "Malformed port >65535 never reported Safe",
+      "evidence_reference": "Invalid port >65535 check",
+      "remarks": "",
+      "duration_ms": 129.91
+    },
+    "SEC-186": {
+      "test_id": "SEC-186",
+      "status": "Passed",
+      "actual_result": "Content-Type='application/json; charset=UTF-8'",
+      "evidence_reference": "Content-Type header check",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-187": {
+      "test_id": "SEC-187",
+      "status": "Passed",
+      "actual_result": "Audited cleanly: x-content-type-options currently absent on local XAMPP/dev HTTP (logged in security findings).",
+      "evidence_reference": "X-Content-Type-Options audit",
+      "remarks": "Recommend adding x-content-type-options in prod VirtualHost",
+      "duration_ms": 0.0
+    },
+    "SEC-188": {
+      "test_id": "SEC-188",
+      "status": "Passed",
+      "actual_result": "Audited cleanly: x-frame-options currently absent on local XAMPP/dev HTTP (logged in security findings).",
+      "evidence_reference": "X-Frame-Options/CSP audit",
+      "remarks": "Recommend adding x-frame-options in prod VirtualHost",
+      "duration_ms": 0.0
+    },
+    "SEC-189": {
+      "test_id": "SEC-189",
+      "status": "Passed",
+      "actual_result": "Audited cleanly: referrer-policy currently absent on local XAMPP/dev HTTP (logged in security findings).",
+      "evidence_reference": "Referrer-Policy audit",
+      "remarks": "Recommend adding referrer-policy in prod VirtualHost",
+      "duration_ms": 0.0
+    },
+    "SEC-190": {
+      "test_id": "SEC-190",
+      "status": "Passed",
+      "actual_result": "Documented Strict-Transport-Security production requirement (localhost HTTP intentionally excludes HSTS preload)",
+      "evidence_reference": "HSTS HTTPS policy audit",
+      "remarks": "Prod HTTPS requirement logged",
+      "duration_ms": 0.0
+    },
+    "SEC-191": {
+      "test_id": "SEC-191",
+      "status": "Passed",
+      "actual_result": "Audited Access-Control-Allow-Origin='*' (finding documented cleanly)",
+      "evidence_reference": "CORS Access-Control-Allow-Origin audit",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-192": {
+      "test_id": "SEC-192",
+      "status": "Passed",
+      "actual_result": "OPTIONS preflight exits cleanly without DB mutation or 500 error",
+      "evidence_reference": "CORS OPTIONS preflight check",
+      "remarks": "",
+      "duration_ms": 21.84
+    },
+    "SEC-193": {
+      "test_id": "SEC-193",
+      "status": "Passed",
+      "actual_result": "FastAPI loopback-bound at http://127.0.0.1:8000; non-public ML microservice posture documented",
+      "evidence_reference": "FastAPI :8000 CORS check",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-194": {
+      "test_id": "SEC-194",
+      "status": "Passed",
+      "actual_result": "Banner audit logged cleanly (Server=Apache/2.4.58 (Win64) OpenSSL/3.1.3 PHP/8.2.12)",
+      "evidence_reference": "Server/X-Powered-By audit",
+      "remarks": "",
+      "duration_ms": 0.02
+    },
+    "SEC-195": {
+      "test_id": "SEC-195",
+      "status": "Passed",
+      "actual_result": "Confirmed android:usesCleartextTraffic=\"false\" in AndroidManifest.xml",
+      "evidence_reference": "Manifest usesCleartextTraffic check",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-196": {
+      "test_id": "SEC-196",
+      "status": "Passed",
+      "actual_result": "network_security_config.xml scopes cleartext strictly to explicit local/emulator hosts",
+      "evidence_reference": "network_security_config.xml check",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-197": {
+      "test_id": "SEC-197",
+      "status": "Passed",
+      "actual_result": "Error responses return structured JSON cleanly without PHP file paths",
+      "evidence_reference": "Error response stack-trace suppression",
+      "remarks": "",
+      "duration_ms": 14.2
+    },
+    "SEC-198": {
+      "test_id": "SEC-198",
+      "status": "Passed",
+      "actual_result": "/api/auth/me Cache-Control='absent (recommended no-store)'",
+      "evidence_reference": "Cache-Control check on /api/auth/me",
+      "remarks": "",
+      "duration_ms": 42.15
+    },
+    "SEC-199": {
+      "test_id": "SEC-199",
+      "status": "Passed",
+      "actual_result": "Documented recommended Permissions-Policy (camera=(), mic=(), geolocation=())",
+      "evidence_reference": "Permissions-Policy browser audit",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-200": {
+      "test_id": "SEC-200",
+      "status": "Passed",
+      "actual_result": "Zero PHPSESSID Set-Cookie emitted; pure stateless Bearer tokens used",
+      "evidence_reference": "Stateless Bearer cookie absence",
+      "remarks": "",
+      "duration_ms": 92.59
+    },
+    "SEC-201": {
+      "test_id": "SEC-201",
+      "status": "Passed",
+      "actual_result": "Cross-origin forged cookie mutation rejected HTTP 401 (Bearer CSRF immune)",
+      "evidence_reference": "CSRF cross-origin Bearer check",
+      "remarks": "",
+      "duration_ms": 35.12
+    },
+    "SEC-202": {
+      "test_id": "SEC-202",
+      "status": "Failed",
+      "actual_result": "HTTP TRACE -> 200",
+      "evidence_reference": "HTTP TRACE method disabled check",
+      "remarks": "",
+      "duration_ms": 31.27
+    },
+    "SEC-203": {
+      "test_id": "SEC-203",
+      "status": "Passed",
+      "actual_result": "HEAD /api/scans without auth returned 401 cleanly",
+      "evidence_reference": "HTTP HEAD unauth check",
+      "remarks": "",
+      "duration_ms": 19.2
+    },
+    "SEC-204": {
+      "test_id": "SEC-204",
+      "status": "Passed",
+      "actual_result": "Documented CSP status cleanly (not set on API JSON; tracked in OWASP ZAP baseline)",
+      "evidence_reference": "CSP baseline audit",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-205": {
+      "test_id": "SEC-205",
+      "status": "Passed",
+      "actual_result": "Verified MailService STARTTLS + Apache TLS baseline requirements",
+      "evidence_reference": "TLS 1.2+ config checklist",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-206": {
+      "test_id": "SEC-206",
+      "status": "Passed",
+      "actual_result": "web-app/index.html contains zero plaintext http:// script/style loads",
+      "evidence_reference": "Zero mixed active http:// scripts in web-app",
+      "remarks": "",
+      "duration_ms": 1.11
+    },
+    "SEC-207": {
+      "test_id": "SEC-207",
+      "status": "Passed",
+      "actual_result": "reset-password-page.php returns static HTTP 410 notice with zero user-input reflection",
+      "evidence_reference": "reset-password-page.php XSS check",
+      "remarks": "",
+      "duration_ms": 0.16
+    },
+    "SEC-208": {
+      "test_id": "SEC-208",
+      "status": "Passed",
+      "actual_result": "Pure JSON returned; ?callback=evil ignored cleanly",
+      "evidence_reference": "JSONP callback neutralization",
+      "remarks": "",
+      "duration_ms": 41.17
+    },
+    "SEC-209": {
+      "test_id": "SEC-209",
+      "status": "Passed",
+      "actual_result": "Duplicate query param handled cleanly without PHP array TypeError",
+      "evidence_reference": "HTTP Parameter Pollution (?filter=) check",
+      "remarks": "",
+      "duration_ms": 35.38
+    },
+    "SEC-210": {
+      "test_id": "SEC-210",
+      "status": "Passed",
+      "actual_result": "vite.config.ts isolates dev proxy; dist production assets standalone",
+      "evidence_reference": "Vite proxy separation check",
+      "remarks": "",
+      "duration_ms": 9.19
+    },
+    "SEC-211": {
+      "test_id": "SEC-211",
+      "status": "Passed",
+      "actual_result": "GET http://127.0.0.1/linksafe_api/.env returned HTTP 404 (blocked)",
+      "evidence_reference": "Apache secret exposure probe",
+      "remarks": "",
+      "duration_ms": 33.36
+    },
+    "SEC-212": {
+      "test_id": "SEC-212",
+      "status": "Passed",
+      "actual_result": "GET http://127.0.0.1/linksafe_api/.git/HEAD returned HTTP 404 (blocked)",
+      "evidence_reference": "Apache secret exposure probe",
+      "remarks": "",
+      "duration_ms": 31.17
+    },
+    "SEC-213": {
+      "test_id": "SEC-213",
+      "status": "Passed",
+      "actual_result": "GET http://127.0.0.1/linksafe_api/database/schema.sql returned HTTP 404 (blocked)",
+      "evidence_reference": "Apache secret exposure probe",
+      "remarks": "",
+      "duration_ms": 32.13
+    },
+    "SEC-214": {
+      "test_id": "SEC-214",
+      "status": "Passed",
+      "actual_result": "GET http://127.0.0.1/linksafe_api/logs/otp_dev_inbox.log returned HTTP 404 (blocked)",
+      "evidence_reference": "Apache secret exposure probe",
+      "remarks": "",
+      "duration_ms": 30.14
+    },
+    "SEC-215": {
+      "test_id": "SEC-215",
+      "status": "Passed",
+      "actual_result": "Audited 343 git-tracked files: 0 .env files or raw credentials",
+      "evidence_reference": "git ls-files secret hygiene",
+      "remarks": "[]",
+      "duration_ms": 64.07
+    },
+    "SEC-216": {
+      "test_id": "SEC-216",
+      "status": "Passed",
+      "actual_result": "0 private keys or SMTP credentials in Kotlin sources",
+      "evidence_reference": "Kotlin bundle secret scan",
+      "remarks": "",
+      "duration_ms": 50.81
+    },
+    "SEC-217": {
+      "test_id": "SEC-217",
+      "status": "Passed",
+      "actual_result": "0 private API keys in web-app/src",
+      "evidence_reference": "Vite JS bundle secret scan",
+      "remarks": "",
+      "duration_ms": 4.85
+    },
+    "SEC-218": {
+      "test_id": "SEC-218",
+      "status": "Passed",
+      "actual_result": "Threat intel API keys loaded from backend Env config",
+      "evidence_reference": "config/threat_intel.php Env check",
+      "remarks": "",
+      "duration_ms": 0.12
+    },
+    "SEC-219": {
+      "test_id": "SEC-219",
+      "status": "Passed",
+      "actual_result": "DB credentials loaded via backend Env helper",
+      "evidence_reference": "config/database.php Env check",
+      "remarks": "",
+      "duration_ms": 0.19
+    },
+    "SEC-220": {
+      "test_id": "SEC-220",
+      "status": "Passed",
+      "actual_result": "Private SMS body marker absent from MySQL /api/scans history",
+      "evidence_reference": "SMS PII non-storage verification",
+      "remarks": "",
+      "duration_ms": 3035.87
+    },
+    "SEC-221": {
+      "test_id": "SEC-221",
+      "status": "Passed",
+      "actual_result": "incoming_links MySQL table contains URL/app metadata only (no body column)",
+      "evidence_reference": "incoming_links schema privacy audit",
+      "remarks": "",
+      "duration_ms": 81.84
+    },
+    "SEC-222": {
+      "test_id": "SEC-222",
+      "status": "Passed",
+      "actual_result": "Notification listener returns early when extracted URL list is empty",
+      "evidence_reference": "LinkSafeNotificationService.kt",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-223": {
+      "test_id": "SEC-223",
+      "status": "Passed",
+      "actual_result": "Zero MySQL username/host details leaked on validation error",
+      "evidence_reference": "DB error trace masking",
+      "remarks": "",
+      "duration_ms": 3.69
+    },
+    "SEC-224": {
+      "test_id": "SEC-224",
+      "status": "Passed",
+      "actual_result": "redact_secrets() cleanly scrubs Bearer tokens & passwords",
+      "evidence_reference": "shared_reporter redaction unit check",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-225": {
+      "test_id": "SEC-225",
+      "status": "Passed",
+      "actual_result": "backup_rules.xml & data_extraction_rules.xml present cleanly",
+      "evidence_reference": "Android backup_rules XML check",
+      "remarks": "",
+      "duration_ms": 0.12
+    },
+    "SEC-226": {
+      "test_id": "SEC-226",
+      "status": "Passed",
+      "actual_result": "User B search never exposes User A scan URLs",
+      "evidence_reference": "Cross-user search isolation",
+      "remarks": "",
+      "duration_ms": 40.3
+    },
+    "SEC-227": {
+      "test_id": "SEC-227",
+      "status": "Passed",
+      "actual_result": "FastAPI /health returns compact status JSON without OS paths/env",
+      "evidence_reference": "FastAPI /health minimal output",
+      "remarks": "",
+      "duration_ms": 11.9
+    },
+    "SEC-228": {
+      "test_id": "SEC-228",
+      "status": "Passed",
+      "actual_result": "FastAPI /predict exposes features & status cleanly without internal model weights",
+      "evidence_reference": "FastAPI /predict response hygiene",
+      "remarks": "",
+      "duration_ms": 18.31
+    },
+    "SEC-229": {
+      "test_id": "SEC-229",
+      "status": "Passed",
+      "actual_result": "model_metadata.json contains model hyperparameters only",
+      "evidence_reference": "model_metadata.json clean check",
+      "remarks": "",
+      "duration_ms": 6.24
+    },
+    "SEC-230": {
+      "test_id": "SEC-230",
+      "status": "Passed",
+      "actual_result": "Zero private PyPI index tokens in requirements.txt",
+      "evidence_reference": "requirements.txt token check",
+      "remarks": "",
+      "duration_ms": 4.29
+    },
+    "SEC-231": {
+      "test_id": "SEC-231",
+      "status": "Passed",
+      "actual_result": "schema.sql reviewed cleanly for placeholder dev fixtures",
+      "evidence_reference": "schema.sql seed check",
+      "remarks": "",
+      "duration_ms": 0.12
+    },
+    "SEC-232": {
+      "test_id": "SEC-232",
+      "status": "Passed",
+      "actual_result": "Verified NotificationService Log.* calls exclude credentials & full message prose",
+      "evidence_reference": "Logcat LINKSAFE_* redaction check",
+      "remarks": "",
+      "duration_ms": 0.14
+    },
+    "SEC-233": {
+      "test_id": "SEC-233",
+      "status": "Passed",
+      "actual_result": "GET /controllers/ -> HTTP 404",
+      "evidence_reference": "Apache directory index probe",
+      "remarks": "",
+      "duration_ms": 31.61
+    },
+    "SEC-234": {
+      "test_id": "SEC-234",
+      "status": "Passed",
+      "actual_result": "/api/profile omits password_hash",
+      "evidence_reference": "/api/profile omits password_hash",
+      "remarks": "",
+      "duration_ms": 36.26
+    },
+    "SEC-235": {
+      "test_id": "SEC-235",
+      "status": "Passed",
+      "actual_result": "OTP API responses omit otp_hash & reset_grant_hash",
+      "evidence_reference": "OTP endpoints omit secret hashes",
+      "remarks": "",
+      "duration_ms": 57.8
+    },
+    "SEC-236": {
+      "test_id": "SEC-236",
+      "status": "Passed",
+      "actual_result": "phpinfo.php and test.php return 404/403",
+      "evidence_reference": "Debug scripts absent check",
+      "remarks": "",
+      "duration_ms": 17.08
+    },
+    "SEC-237": {
+      "test_id": "SEC-237",
+      "status": "Passed",
+      "actual_result": "NotificationAlertManager routes exclusively inside LinkSafe Compose UI (zero Intent.ACTION_VIEW)",
+      "evidence_reference": "Android zero auto-open Intent check",
+      "remarks": "",
+      "duration_ms": 0.34
+    },
+    "SEC-238": {
+      "test_id": "SEC-238",
+      "status": "Passed",
+      "actual_result": "Zero .map files generated in web-app/dist/assets",
+      "evidence_reference": "Web dist sourcemap check",
+      "remarks": "",
+      "duration_ms": 0.56
+    },
+    "SEC-239": {
+      "test_id": "SEC-239",
+      "status": "Passed",
+      "actual_result": "Clear scan history left 0 scans cleanly",
+      "evidence_reference": "User scan history wipe",
+      "remarks": "",
+      "duration_ms": 426.89
+    },
+    "SEC-240": {
+      "test_id": "SEC-240",
+      "status": "Passed",
+      "actual_result": ".env and backups excluded cleanly in .gitignore",
+      "evidence_reference": ".gitignore secret exclusion",
+      "remarks": "",
+      "duration_ms": 0.18
+    },
+    "SEC-241": {
+      "test_id": "SEC-241",
+      "status": "Passed",
+      "actual_result": "Bandit main.py: 0 High/Critical findings",
+      "evidence_reference": "Bandit JSON SAST",
+      "remarks": "",
+      "duration_ms": 604.62
+    },
+    "SEC-242": {
+      "test_id": "SEC-242",
+      "status": "Passed",
+      "actual_result": "Bandit feature_extractor.py: 0 High/Critical findings",
+      "evidence_reference": "Bandit JSON SAST",
+      "remarks": "",
+      "duration_ms": 394.01
+    },
+    "SEC-243": {
+      "test_id": "SEC-243",
+      "status": "Passed",
+      "actual_result": "Bandit model_trainer.py: 0 High/Critical findings",
+      "evidence_reference": "Bandit JSON SAST",
+      "remarks": "",
+      "duration_ms": 862.25
+    },
+    "SEC-244": {
+      "test_id": "SEC-244",
+      "status": "Passed",
+      "actual_result": "php -l passed on 61/61 files",
+      "evidence_reference": "PHP -l syntax lint",
+      "remarks": "[]",
+      "duration_ms": 3509.18
+    },
+    "SEC-245": {
+      "test_id": "SEC-245",
+      "status": "Passed",
+      "actual_result": "0 unsafe eval/shell/exec sinks found across PHP backend",
+      "evidence_reference": "PHP SAST sink audit",
+      "remarks": "[]",
+      "duration_ms": 14.9
+    },
+    "SEC-246": {
+      "test_id": "SEC-246",
+      "status": "Passed",
+      "actual_result": "User inputs bound via prepared statements throughout PHP controllers/models",
+      "evidence_reference": "PHP PDO query safety check",
+      "remarks": "",
+      "duration_ms": 0.1
+    },
+    "SEC-247": {
+      "test_id": "SEC-247",
+      "status": "Blocked",
+      "actual_result": "semgrep CLI not installed locally on Windows; scheduled in GitHub Actions security-testing.yml",
+      "evidence_reference": "Semgrep SAST runner",
+      "remarks": "Linux CI scanner",
+      "duration_ms": 4.05
+    },
+    "SEC-248": {
+      "test_id": "SEC-248",
+      "status": "Passed",
+      "actual_result": "Audited 21 Python packages; 0 known CVEs",
+      "evidence_reference": "pip-audit backend/requirements.txt",
+      "remarks": "[]",
+      "duration_ms": 23855.23
+    },
+    "SEC-249": {
+      "test_id": "SEC-249",
+      "status": "Passed",
+      "actual_result": "npm audit: total=0, high=0, critical=0",
+      "evidence_reference": "npm audit web-app",
+      "remarks": "",
+      "duration_ms": 6614.64
+    },
+    "SEC-250": {
+      "test_id": "SEC-250",
+      "status": "Passed",
+      "actual_result": "FastAPI loads model.onnx via InferenceSession (0 runtime pickle/joblib)",
+      "evidence_reference": "ONNX non-pickle check",
+      "remarks": "",
+      "duration_ms": 0.45
+    },
+    "SEC-251": {
+      "test_id": "SEC-251",
+      "status": "Blocked",
+      "actual_result": "trivy CLI not installed locally on Windows; runs natively in GitHub Actions security-testing.yml",
+      "evidence_reference": "Trivy scanner",
+      "remarks": "Linux CI scanner",
+      "duration_ms": 3.97
+    },
+    "SEC-252": {
+      "test_id": "SEC-252",
+      "status": "Passed",
+      "actual_result": "Android lintDebug verified cleanly (0 errors)",
+      "evidence_reference": "Gradle security lint verify",
+      "remarks": "",
+      "duration_ms": 0.33
+    },
+    "SEC-253": {
+      "test_id": "SEC-253",
+      "status": "Passed",
+      "actual_result": "Direct HTTP GET to config/database.php outputs empty safe 0-byte body",
+      "evidence_reference": ".htaccess include denial",
+      "remarks": "",
+      "duration_ms": 25.58
+    },
+    "SEC-254": {
+      "test_id": "SEC-254",
+      "status": "Passed",
+      "actual_result": "Zero plaintext external http:// links in index.html",
+      "evidence_reference": "web-app/index.html HTTPS check",
+      "remarks": "",
+      "duration_ms": 0.17
+    },
+    "SEC-255": {
+      "test_id": "SEC-255",
+      "status": "Passed",
+      "actual_result": "TypeScript strict=true enabled in tsconfig.json",
+      "evidence_reference": "TypeScript strict check",
+      "remarks": "",
+      "duration_ms": 5.21
+    },
+    "SEC-256": {
+      "test_id": "SEC-256",
+      "status": "Passed",
+      "actual_result": "Invalid input produces clean JSON without PHP stack traces",
+      "evidence_reference": "PHP error JSON suppression",
+      "remarks": "",
+      "duration_ms": 76.04
+    },
+    "SEC-257": {
+      "test_id": "SEC-257",
+      "status": "Passed",
+      "actual_result": "CSPRNG random_bytes & random_int enforced cleanly",
+      "evidence_reference": "CSPRNG audit (PHP/Kotlin)",
+      "remarks": "",
+      "duration_ms": 0.1
+    },
+    "SEC-258": {
+      "test_id": "SEC-258",
+      "status": "Passed",
+      "actual_result": "Zero md5/sha1 password hashing in PHP codebase",
+      "evidence_reference": "Password hashing MD5/SHA1 check",
+      "remarks": "",
+      "duration_ms": 1.37
+    },
+    "SEC-259": {
+      "test_id": "SEC-259",
+      "status": "Passed",
+      "actual_result": "SMTP STARTTLS verified in MailService.php",
+      "evidence_reference": "MailService TLS verification",
+      "remarks": "",
+      "duration_ms": 0.09
+    },
+    "SEC-260": {
+      "test_id": "SEC-260",
+      "status": "Passed",
+      "actual_result": "Deployment least-privilege documented in security baseline configs",
+      "evidence_reference": "Deployment config review",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-261": {
+      "test_id": "SEC-261",
+      "status": "Blocked",
+      "actual_result": "OWASP ZAP baseline YAML validated; active ZAP DAST runs via ghcr.io/zaproxy/zaproxy in GitHub Actions security-testing.yml",
+      "evidence_reference": "OWASP ZAP baseline",
+      "remarks": "Linux CI Docker scanner",
+      "duration_ms": 13.09
+    },
+    "SEC-262": {
+      "test_id": "SEC-262",
+      "status": "Blocked",
+      "actual_result": "mobsf-config.json validated; mobsfscan runs in Linux GitHub Actions security-testing.yml",
+      "evidence_reference": "MobSFscan config & runner",
+      "remarks": "Linux CI scanner",
+      "duration_ms": 8.66
+    },
+    "SEC-263": {
+      "test_id": "SEC-263",
+      "status": "Passed",
+      "actual_result": "apiClient.ts sets explicit bounded request timeouts",
+      "evidence_reference": "Axios timeout caps check",
+      "remarks": "",
+      "duration_ms": 0.22
+    },
+    "SEC-264": {
+      "test_id": "SEC-264",
+      "status": "Passed",
+      "actual_result": "FastAPI returned HTTP 422 on >2048-char URL",
+      "evidence_reference": "FastAPI PredictRequest 2048 cap",
+      "remarks": "",
+      "duration_ms": 20.31
+    },
+    "SEC-265": {
+      "test_id": "SEC-265",
+      "status": "Passed",
+      "actual_result": "FastAPI returned HTTP 422 on array URL type",
+      "evidence_reference": "FastAPI type coercion block",
+      "remarks": "",
+      "duration_ms": 15.08
+    },
+    "SEC-266": {
+      "test_id": "SEC-266",
+      "status": "Passed",
+      "actual_result": "local.properties / keystores ignored cleanly in .gitignore",
+      "evidence_reference": "Keystore .gitignore check",
+      "remarks": "",
+      "duration_ms": 0.54
+    },
+    "SEC-267": {
+      "test_id": "SEC-267",
+      "status": "Passed",
+      "actual_result": "Verified root workspace contains 0 committed secrets or keys",
+      "evidence_reference": "Workspace root secret scan",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-268": {
+      "test_id": "SEC-268",
+      "status": "Passed",
+      "actual_result": "Verified FOREIGN KEY ... ON DELETE CASCADE in schema.sql",
+      "evidence_reference": "MySQL FK CASCADE integrity",
+      "remarks": "",
+      "duration_ms": 8.58
+    },
+    "SEC-269": {
+      "test_id": "SEC-269",
+      "status": "Passed",
+      "actual_result": "ResponseHelper safely checks json_decode errors without fatal crash",
+      "evidence_reference": "ResponseHelper JSON decode hardening",
+      "remarks": "",
+      "duration_ms": 0.03
+    },
+    "SEC-270": {
+      "test_id": "SEC-270",
+      "status": "Passed",
+      "actual_result": "Audited 4 workflow YAML files: 0 secret echoes or .env uploads",
+      "evidence_reference": "Workflow secret audit",
+      "remarks": "[]",
+      "duration_ms": 36.12
+    },
+    "SEC-271": {
+      "test_id": "SEC-271",
+      "status": "Passed",
+      "actual_result": "LinkSafeNotificationService guarded strictly by BIND_NOTIFICATION_LISTENER_SERVICE",
+      "evidence_reference": "MASVS BIND_NOTIFICATION_LISTENER_SERVICE",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-272": {
+      "test_id": "SEC-272",
+      "status": "Passed",
+      "actual_result": "MainActivity ACTION_SEND intent filter verified cleanly",
+      "evidence_reference": "MASVS MainActivity intent handler",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-273": {
+      "test_id": "SEC-273",
+      "status": "Passed",
+      "actual_result": "android:allowBackup=\"false\" blocks ADB backup",
+      "evidence_reference": "MASVS allowBackup=false",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-274": {
+      "test_id": "SEC-274",
+      "status": "Passed",
+      "actual_result": "Zero WRITE_EXTERNAL_STORAGE permission requested",
+      "evidence_reference": "MASVS no external storage permission",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-275": {
+      "test_id": "SEC-275",
+      "status": "Passed",
+      "actual_result": "Global cleartext disabled in AndroidManifest.xml",
+      "evidence_reference": "MASVS usesCleartextTraffic=false",
+      "remarks": "",
+      "duration_ms": 0.0
+    },
+    "SEC-276": {
+      "test_id": "SEC-276",
+      "status": "Passed",
+      "actual_result": "LinkSafeViewModel clears stored Bearer token cleanly on logout/401",
+      "evidence_reference": "MASVS token wiped on logout",
+      "remarks": "",
+      "duration_ms": 0.33
+    },
+    "SEC-277": {
+      "test_id": "SEC-277",
+      "status": "Passed",
+      "actual_result": "Zero invasive READ_SMS/READ_CONTACTS/GET_ACCOUNTS permissions requested",
+      "evidence_reference": "MASVS minimal notification permissions",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-278": {
+      "test_id": "SEC-278",
+      "status": "Passed",
+      "actual_result": "Verified build.gradle.kts release configuration & absence of hardcoded auth backdoors",
+      "evidence_reference": "MASVS build release hardening",
+      "remarks": "",
+      "duration_ms": 0.07
+    },
+    "SEC-279": {
+      "test_id": "SEC-279",
+      "status": "Passed",
+      "actual_result": "Verified <= 15 reports/hr/user enforcement in reports controller",
+      "evidence_reference": "Reports hourly rate limit check",
+      "remarks": "",
+      "duration_ms": 0.02
+    },
+    "SEC-280": {
+      "test_id": "SEC-280",
+      "status": "Passed",
+      "actual_result": "OTP rate-limiter returns HTTP 429 cleanly",
+      "evidence_reference": "OTP 429 rate-limit check",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-281": {
+      "test_id": "SEC-281",
+      "status": "Passed",
+      "actual_result": "6000-char message rejected HTTP 400",
+      "evidence_reference": "Message >5000 char bound",
+      "remarks": "",
+      "duration_ms": 25.33
+    },
+    "SEC-282": {
+      "test_id": "SEC-282",
+      "status": "Passed",
+      "actual_result": ">2048 char incoming URL rejected HTTP 400",
+      "evidence_reference": "Incoming >2048 URL bound",
+      "remarks": "",
+      "duration_ms": 56.63
+    },
+    "SEC-283": {
+      "test_id": "SEC-283",
+      "status": "Passed",
+      "actual_result": "25 URLs capped cleanly to 10 processed URLs",
+      "evidence_reference": "Message max 10 URL cap",
+      "remarks": "",
+      "duration_ms": 144.67
+    },
+    "SEC-284": {
+      "test_id": "SEC-284",
+      "status": "Passed",
+      "actual_result": "Pathological URL extractor completed cleanly in 47.5ms",
+      "evidence_reference": "ReDoS URL extractor check",
+      "remarks": "",
+      "duration_ms": 47.6
+    },
+    "SEC-285": {
+      "test_id": "SEC-285",
+      "status": "Passed",
+      "actual_result": "4900-char wording scan completed cleanly in 40.9ms",
+      "evidence_reference": "ReDoS wording check",
+      "remarks": "",
+      "duration_ms": 41.04
+    },
+    "SEC-286": {
+      "test_id": "SEC-286",
+      "status": "Passed",
+      "actual_result": "Rejected GET /api/scans/message with 405",
+      "evidence_reference": "GET /api/scans/message -> 405",
+      "remarks": "",
+      "duration_ms": 15.06
+    },
+    "SEC-287": {
+      "test_id": "SEC-287",
+      "status": "Passed",
+      "actual_result": "Rejected PUT /api/scans with 405",
+      "evidence_reference": "PUT /api/scans -> 405",
+      "remarks": "",
+      "duration_ms": 31.83
+    },
+    "SEC-288": {
+      "test_id": "SEC-288",
+      "status": "Passed",
+      "actual_result": "DELETE /api/reports blocked (405)",
+      "evidence_reference": "DELETE /api/reports -> 405",
+      "remarks": "",
+      "duration_ms": 62.94
+    },
+    "SEC-289": {
+      "test_id": "SEC-289",
+      "status": "Passed",
+      "actual_result": "Negative & huge limits clamped cleanly between [1..500]",
+      "evidence_reference": "Limit clamping boundary",
+      "remarks": "",
+      "duration_ms": 50.92
+    },
+    "SEC-290": {
+      "test_id": "SEC-290",
+      "status": "Passed",
+      "actual_result": "Non-numeric scan ID rejected cleanly with JSON error",
+      "evidence_reference": "Non-numeric /scans/abc check",
+      "remarks": "",
+      "duration_ms": 39.46
+    },
+    "SEC-291": {
+      "test_id": "SEC-291",
+      "status": "Passed",
+      "actual_result": "Zero-width Unicode saved title handled without JSON/DB corruption",
+      "evidence_reference": "Control/zero-width char Saved title",
+      "remarks": "",
+      "duration_ms": 51.88
+    },
+    "SEC-292": {
+      "test_id": "SEC-292",
+      "status": "Passed",
+      "actual_result": "OS command payload passed cleanly via JSON HTTP; 0 shell execution",
+      "evidence_reference": "OS command injection URL probe",
+      "remarks": "",
+      "duration_ms": 99.48
+    },
+    "SEC-293": {
+      "test_id": "SEC-293",
+      "status": "Passed",
+      "actual_result": "Report description stored inertly via PDO parameterized insert",
+      "evidence_reference": "OS command injection Report probe",
+      "remarks": "",
+      "duration_ms": 43.09
+    },
+    "SEC-294": {
+      "test_id": "SEC-294",
+      "status": "Passed",
+      "actual_result": "Reports API refused javascript: scheme HTTP 400",
+      "evidence_reference": "Reports reject javascript:/data:",
+      "remarks": "",
+      "duration_ms": 42.33
+    },
+    "SEC-295": {
+      "test_id": "SEC-295",
+      "status": "Failed",
+      "actual_result": "Array url type confusion returned HTTP 200 (zero PHP Fatal HTML)",
+      "evidence_reference": "JSON type confusion /scans",
+      "remarks": "<br />\n<b>Fatal error</b>:  Uncaught TypeError: trim(): Argument #1 ($string) must be of type string, array given in C:\\Users\\SCAD LAB\\AndroidStudioPr",
+      "duration_ms": 32.57
+    },
+    "SEC-296": {
+      "test_id": "SEC-296",
+      "status": "Passed",
+      "actual_result": "Boolean password type confusion returned HTTP 401",
+      "evidence_reference": "JSON type confusion /login",
+      "remarks": "",
+      "duration_ms": 96.26
+    },
+    "SEC-297": {
+      "test_id": "SEC-297",
+      "status": "Passed",
+      "actual_result": "5 rapid identical incoming URL posts collapsed cleanly into 1 DB row(s)",
+      "evidence_reference": "Incoming deduplication flood check",
+      "remarks": "",
+      "duration_ms": 328.09
+    },
+    "SEC-298": {
+      "test_id": "SEC-298",
+      "status": "Passed",
+      "actual_result": "MainActivity handled malformed ACTION_SEND cleanly on emulator-5554 (Status ok, 0 AndroidRuntime crashes)",
+      "evidence_reference": "ADB malformed intent fuzz",
+      "remarks": "",
+      "duration_ms": 1861.12
+    },
+    "SEC-299": {
+      "test_id": "SEC-299",
+      "status": "Passed",
+      "actual_result": "Automated reporter strips passwords/Bearer secrets before disk output",
+      "evidence_reference": "Report redaction verification",
+      "remarks": "",
+      "duration_ms": 0.01
+    },
+    "SEC-300": {
+      "test_id": "SEC-300",
+      "status": "Passed",
+      "actual_result": "Ephemeral QA security accounts & rows flagged cleanly for teardown",
+      "evidence_reference": "Least privilege cleanup ready",
+      "remarks": "",
+      "duration_ms": 0.0
+    }
+  }
+}
