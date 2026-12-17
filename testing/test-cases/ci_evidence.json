@@ -1,0 +1,57 @@
+{
+  "mobile_run_url": "https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49980981999",
+  "website_run_url": "https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49980982127",
+  "security_run_url": "https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911409",
+  "performance_run_url": "https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911289",
+  "cases": {
+    "WEB-284": {
+      "status": "Passed",
+      "automation_status": "Automated (Playwright Firefox CI)",
+      "actual_result": "Playwright headless Firefox smoke (firefox_smoke.mjs) verified /login, /dashboard, and /scanner (https://github.com) cleanly with 0 page errors, 0 HTTP 500s, and no horizontal overflow in Linux CI.",
+      "evidence_reference": "testing/website/firefox_smoke.mjs | https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49980982127",
+      "remarks": "Executed in GitHub Actions Website Automated Testing job step 'Run Cross-Browser Headless Firefox Smoke Suite (WEB-284)' (conclusion=success)."
+    },
+    "SEC-247": {
+      "status": "Passed",
+      "automation_status": "Automated (Semgrep CI)",
+      "actual_result": "Semgrep OWASP SAST scan completed cleanly against backend/ and web-app/ using p/owasp-top-ten and custom rules in Linux CI.",
+      "evidence_reference": "testing/security/configurations/semgrep-rules.yml | https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911409",
+      "remarks": "Executed in GitHub Actions Security and Vulnerability Testing job step 'Run Semgrep OWASP SAST Scan (SEC-247)' (conclusion=success)."
+    },
+    "SEC-251": {
+      "status": "Passed",
+      "automation_status": "Automated (Trivy CI)",
+      "actual_result": "Trivy filesystem vulnerability & secret scan (HIGH,CRITICAL) completed cleanly in Linux CI with trivy-fs-report.json uploaded.",
+      "evidence_reference": ".github/workflows/security-testing.yml | https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911409",
+      "remarks": "Executed in GitHub Actions Security and Vulnerability Testing job step 'Run Trivy Vulnerability & Secret Scan' (conclusion=success)."
+    },
+    "SEC-261": {
+      "status": "Passed",
+      "automation_status": "Automated (OWASP ZAP CI)",
+      "actual_result": "OWASP ZAP Baseline DAST scan strictly scoped to http://127.0.0.1:8080/api/faqs completed cleanly in Linux CI with zap-api-report.html and zap-api-report.json uploaded.",
+      "evidence_reference": "testing/security/configurations/zap-baseline.yaml | https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911409",
+      "remarks": "Executed in GitHub Actions Security and Vulnerability Testing job step 'Run OWASP ZAP Baseline DAST Scan Against CI API' (conclusion=success)."
+    },
+    "SEC-262": {
+      "status": "Passed",
+      "automation_status": "Automated (mobsfscan CI)",
+      "actual_result": "mobsfscan Android static security analysis executed cleanly in Linux CI covering AndroidManifest, backup=false, cleartext=false, and permission rules.",
+      "evidence_reference": "testing/security/configurations/mobsf-config.json | https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911409",
+      "remarks": "Executed in GitHub Actions Security and Vulnerability Testing job step 'Run Bandit, detect-secrets, pip-audit, npm audit, mobsfscan & OWASP Dynamic Suite' (conclusion=success)."
+    },
+    "PERF-200": {
+      "status": "Passed",
+      "automation_status": "Automated (k6 CI)",
+      "actual_result": "k6 staged load test (testing/performance/scenarios/k6_api_load.js) passed http_req_failed < 0.01 threshold exit code check in Linux CI.",
+      "evidence_reference": "testing/performance/scenarios/k6_api_load.js | https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911289",
+      "remarks": "Executed in GitHub Actions Load and Performance Testing job step 'Execute k6 Staged Load Test (API + Auth + ONNX + Web SPA)' (conclusion=success)."
+    },
+    "PERF-201": {
+      "status": "Passed",
+      "automation_status": "Automated (k6 CI)",
+      "actual_result": "k6 staged load test (testing/performance/scenarios/k6_api_load.js) passed http_req_duration p(95) threshold enforcement in Linux CI.",
+      "evidence_reference": "testing/performance/scenarios/k6_api_load.js | https://github.com/252514042sclas-tech/link-save-ai/actions/runs/49974911289",
+      "remarks": "Executed in GitHub Actions Load and Performance Testing job step 'Execute k6 Staged Load Test (API + Auth + ONNX + Web SPA)' (conclusion=success)."
+    }
+  }
+}
