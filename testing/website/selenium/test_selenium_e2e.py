@@ -132,6 +132,7 @@ def test_selenium_auth_negative_positive_otp_and_logout(chrome_driver: webdriver
     # 3. Valid login opens Dashboard
     _login_ui(chrome_driver, selenium_user["email"], selenium_user["password"])
     wait.until(lambda d: "/dashboard" in d.current_url)
+    wait.until(lambda d: "Security Score" in d.page_source or "Total Scans" in d.page_source)
     assert "Security Score" in chrome_driver.page_source or "Total Scans" in chrome_driver.page_source
 
     # 4. Forgot Password OTP navigation
@@ -242,6 +243,7 @@ def test_selenium_registration_logout_content_and_incoming_actions(chrome_driver
         pi.send_keys(password)
     chrome_driver.find_element(By.XPATH, '//button[contains(., "Create") or contains(., "Register") or contains(., "Sign Up")]').click()
     wait.until(lambda d: "/dashboard" in d.current_url)
+    wait.until(lambda d: "Security Score" in d.page_source or "Total Scans" in d.page_source)
     token = chrome_driver.execute_script("return window.localStorage.getItem('linksafe_auth_token') || '';")
     assert len(token) >= 32
 
@@ -262,17 +264,17 @@ def test_selenium_registration_logout_content_and_incoming_actions(chrome_driver
         chrome_driver.get(f"{WEB_BASE}/scanner")
         inp = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "#universal-scanner-input")))
         inp.send_keys("http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion")
-        chrome_driver.find_element(By.XPATH, '//button[contains(., "Scan Now")]').click()
+        wait.until(EC.element_to_be_clickable((By.XPATH, '//button[contains(., "Scan Now")]'))).click()
         wait.until(lambda d: "unable to verify" in d.find_element(By.TAG_NAME, "main").text.lower())
 
         wait.until(EC.element_to_be_clickable((By.XPATH, '//button[normalize-space(.)="Clear"]'))).click()
         chrome_driver.find_element(By.CSS_SELECTOR, "#universal-scanner-input").send_keys("Hey! How are you? We are meeting tomorrow at college.")
-        chrome_driver.find_element(By.XPATH, '//button[contains(., "Scan Now")]').click()
+        wait.until(EC.element_to_be_clickable((By.XPATH, '//button[contains(., "Scan Now")]'))).click()
         wait.until(lambda d: "low risk" in d.find_element(By.TAG_NAME, "main").text.lower())
 
         wait.until(EC.element_to_be_clickable((By.XPATH, '//button[normalize-space(.)="Clear"]'))).click()
         chrome_driver.find_element(By.CSS_SELECTOR, "#universal-scanner-input").send_keys("https://github.com")
-        chrome_driver.find_element(By.XPATH, '//button[contains(., "Scan Now")]').click()
+        wait.until(EC.element_to_be_clickable((By.XPATH, '//button[contains(., "Scan Now")]'))).click()
         save_btn = wait.until(EC.presence_of_element_located((By.XPATH, '//main//button[normalize-space(.)="Save Link"]')))
         chrome_driver.execute_script("arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", save_btn)
         wait.until(EC.presence_of_element_located((By.XPATH, '//main//button[normalize-space(.)="Saved"]')))
@@ -306,6 +308,11 @@ def test_selenium_responsive_desktop_mobile_and_basic_accessibility(chrome_drive
         for route in routes:
             chrome_driver.get(f"{WEB_BASE}{route}")
             wait.until(EC.presence_of_element_located((By.TAG_NAME, "main")))
+            wait.until(
+                lambda d: d.execute_script(
+                    "return document.querySelectorAll('h1, h2, h3').length >= 1"
+                )
+            )
             metrics = chrome_driver.execute_script(
                 """
                 const overflow = document.documentElement.scrollWidth > window.innerWidth + 4;

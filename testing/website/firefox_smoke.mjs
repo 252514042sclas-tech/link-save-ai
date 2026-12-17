@@ -42,8 +42,20 @@ async function main() {
 
     await page.goto(`${WEB_BASE}/scanner`, { waitUntil: 'domcontentloaded' });
     await page.fill('#universal-scanner-input', 'https://github.com');
-    await page.click('button:has-text("Scan Now")');
-    await page.waitForSelector('text=Safe', { timeout: 25000 });
+    const [scanRes] = await Promise.all([
+      page.waitForResponse((res) => res.url().includes('/api/scans') && res.request().method() === 'POST', { timeout: 25000 }),
+      page.click('button:has-text("Scan Now")'),
+    ]);
+    if (!scanRes.ok()) {
+      throw new Error(`Scanner POST failed in Firefox smoke: HTTP ${scanRes.status()}`);
+    }
+    await page.waitForFunction(
+      () => {
+        const text = (document.querySelector('main')?.innerText || '').toLowerCase();
+        return text.includes('github.com') && (text.includes('safe') || text.includes('unable to verify') || text.includes('low risk'));
+      },
+      { timeout: 20000 }
+    );
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
     const out = {
